@@ -3,391 +3,758 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Storeback Protocol — The Sovereign Knowledge Vending Protocol (x402 & XRPL/Base)</title>
-  <meta name="description" content="Open-source protocol for autonomous AI agent knowledge monetization using HTTP 402 Payment Required, XRP Ledger drops, and Base USDC. Zero cloud custody.">
+  <title>Storeback.org — Open HTTP 402 Micropayment Protocol &amp; SDKs (RFC-0402 v1.1)</title>
+  <meta name="description" content="Open Apache-2.0 specification (RFC-0402 v1.1) and Rust, Python, and TypeScript SDKs letting businesses sell live structured data to AI agents per query over HTTP 402, XRPL, and Base USDC.">
+  <link rel="canonical" href="https://storeback.org/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Storeback Protocol">
+  <meta property="og:title" content="Storeback.org — Open HTTP 402 Micropayment Protocol &amp; SDKs">
+  <meta property="og:description" content="Let AI agents pay per query for structured local business data over HTTP 402, XRP Ledger drops, and Base USDC — without uploading raw databases to the cloud.">
+  <meta property="og:url" content="https://storeback.org/">
+  <meta property="og:image" content="https://storeback.org/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Storeback.org — Open HTTP 402 Micropayment Protocol & Client SDKs">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Storeback.org — Open HTTP 402 Micropayment Protocol &amp; SDKs">
+  <meta name="twitter:description" content="Open RFC-0402 v1.1 wire spec and Rust, Python, and TypeScript SDKs for pay-per-query AI data access.">
+  <meta name="twitter:image" content="https://storeback.org/og.png">
+
   <style>
     :root {
       --bg: #090a0f;
-      --card-bg: rgba(255, 255, 255, 0.03);
-      --card-border: rgba(255, 255, 255, 0.08);
+      --card-bg: rgba(15, 23, 42, 0.72);
+      --card-border: rgba(71, 85, 105, 0.52);
       --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.2);
-      --text: #f1f5f9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
     body {
       background: var(--bg);
       color: var(--text);
       font-family: var(--font-sans);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
-      padding: 0 1.5rem 5rem;
+      padding: 0 1.25rem 4.5rem;
+      overflow-x: clip;
     }
-    header {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 2.5rem 0 4rem;
+
+    a, button, input {
+      font-family: inherit;
+    }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Domain Split Banner */
+    .domain-strip {
+      max-width: 1080px;
+      margin: 0.85rem auto 0;
+      padding: 0.55rem 0.9rem;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--card-border);
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 0.5rem 1rem;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+    .domain-strip strong { color: var(--accent); }
+    .domain-strip a {
+      color: var(--emerald);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .domain-strip a:hover { text-decoration: underline; }
+
+    header {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.5rem 0 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
       border-bottom: 1px solid var(--card-border);
     }
     .logo {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.55rem;
     }
     .logo-badge {
       font-size: 0.75rem;
-      background: rgba(56, 189, 248, 0.15);
+      font-family: var(--font-mono);
+      background: var(--accent-soft);
       color: var(--accent);
       padding: 0.2rem 0.6rem;
       border-radius: 999px;
       font-weight: 600;
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      white-space: nowrap;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem 1.25rem;
     }
     nav a {
-      color: var(--text-muted);
+      color: var(--text-secondary);
       text-decoration: none;
       font-size: 0.9rem;
-      margin-left: 1.5rem;
-      transition: color 0.2s;
+      transition: color 0.15s;
     }
     nav a:hover { color: var(--text); }
+
+    /* Hero */
     .hero {
-      max-width: 900px;
-      margin: 5rem auto 4rem;
+      max-width: 920px;
+      margin: 3.5rem auto 3rem;
       text-align: center;
     }
+    .hero-eyebrow {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
     .hero h1 {
-      font-size: 3.2rem;
+      font-size: clamp(1.95rem, 5.2vw, 3.15rem);
       line-height: 1.15;
       font-weight: 800;
       letter-spacing: -0.03em;
-      margin-bottom: 1.5rem;
-      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      margin-bottom: 1.1rem;
+      color: var(--text);
     }
-    .hero p {
-      font-size: 1.25rem;
-      color: var(--text-muted);
+    .hero-lead {
+      font-size: clamp(1.02rem, 2.4vw, 1.22rem);
+      color: var(--text-secondary);
       max-width: 760px;
-      margin: 0 auto 2.5rem;
+      margin: 0 auto 0.95rem;
     }
+    .hero-example {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      max-width: 740px;
+      margin: 0 auto 1.85rem;
+    }
+    .hero-example strong { color: var(--text); }
+
     .cta-group {
       display: flex;
-      gap: 1rem;
+      gap: 0.8rem;
       justify-content: center;
       flex-wrap: wrap;
     }
     .btn {
-      padding: 0.8rem 1.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.78rem 1.4rem;
       border-radius: 8px;
       font-size: 0.95rem;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
-      transition: all 0.2s;
-      border: none;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+      word-break: break-word;
     }
     .btn-primary {
-      background: var(--text);
-      color: var(--bg);
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 700;
     }
-    .btn-primary:hover { background: #e2e8f0; }
+    .btn-primary:hover { background: #7dd3fc; }
     .btn-outline {
       background: var(--card-bg);
       color: var(--text);
-      border: 1px solid var(--card-border);
+      border-color: var(--card-border);
     }
-    .btn-outline:hover { background: rgba(255, 255, 255, 0.08); }
-    
-    /* Interactive Simulator */
+    .btn-outline:hover { border-color: var(--text-secondary); }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Simulator */
     .simulator-section {
-      max-width: 1000px;
-      margin: 4rem auto;
+      max-width: 1080px;
+      margin: 0 auto 3.5rem;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
     }
     .sim-header {
-      padding: 1.25rem 1.5rem;
-      background: rgba(255, 255, 255, 0.02);
+      padding: 1rem 1.4rem;
+      background: rgba(255, 255, 255, 0.025);
       border-bottom: 1px solid var(--card-border);
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 0.65rem;
     }
     .sim-title {
       font-size: 0.95rem;
-      font-weight: 600;
+      font-weight: 700;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.55rem;
+    }
+    .sim-badge-demo {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--amber);
+      font-weight: 700;
+    }
+    .sim-meta {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
     }
     .sim-body {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      min-height: 480px;
-    }
-    @media (max-width: 800px) {
-      .sim-body { grid-template-columns: 1fr; }
+      grid-template-columns: 1fr 1.1fr;
     }
     .sim-controls {
-      padding: 2rem;
+      padding: 1.5rem;
       border-right: 1px solid var(--card-border);
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
+      gap: 1.25rem;
     }
     .sim-step {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: 0.45rem;
     }
-    .sim-step label {
-      font-size: 0.8rem;
+    .sim-step-label {
+      font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       font-weight: 700;
     }
     .sim-rail-selector {
       display: flex;
+      flex-wrap: wrap;
       gap: 0.5rem;
-      margin-top: 0.25rem;
+      margin-top: 0.15rem;
     }
     .rail-btn {
-      padding: 0.35rem 0.8rem;
+      padding: 0.38rem 0.8rem;
       border-radius: 6px;
       font-size: 0.8rem;
       font-family: var(--font-mono);
-      background: rgba(255,255,255,0.05);
-      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
       border: 1px solid var(--card-border);
       cursor: pointer;
     }
     .rail-btn.active {
-      background: rgba(56, 189, 248, 0.15);
+      background: var(--accent-soft);
       color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.4);
+      border-color: rgba(56, 189, 248, 0.45);
     }
     .sim-display {
-      background: #040507;
-      padding: 1.5rem;
+      background: #04060c;
+      padding: 1.4rem;
       overflow-x: auto;
       font-family: var(--font-mono);
-      font-size: 0.85rem;
-      color: #38bdf8;
+      font-size: 0.82rem;
+      color: var(--accent);
       display: flex;
       flex-direction: column;
     }
-    pre { white-space: pre-wrap; word-break: break-all; }
-    
-    /* Specs & Code Grid */
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.5;
+    }
+
+    /* Specs & SDK Grid */
+    .section-heading {
+      max-width: 1080px;
+      margin: 0 auto 1.25rem;
+    }
+    .section-heading h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.3rem;
+    }
+    .section-heading p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
     .grid-section {
-      max-width: 1000px;
-      margin: 4rem auto;
+      max-width: 1080px;
+      margin: 0 auto 3.5rem;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 1.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+      gap: 1.2rem;
     }
     .card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 12px;
-      padding: 1.75rem;
+      padding: 1.5rem;
     }
     .card h3 {
-      font-size: 1.15rem;
-      margin-bottom: 0.75rem;
+      font-size: 1.1rem;
+      margin-bottom: 0.6rem;
       color: var(--text);
     }
     .card p {
       font-size: 0.9rem;
-      color: var(--text-muted);
-      margin-bottom: 1rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.9rem;
     }
+    .card a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .card a:hover { text-decoration: underline; }
     .card code {
       font-family: var(--font-mono);
-      background: rgba(255, 255, 255, 0.06);
-      padding: 0.2rem 0.4rem;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 0.18rem 0.4rem;
       border-radius: 4px;
-      font-size: 0.85rem;
-      color: #38bdf8;
+      font-size: 0.8rem;
+      color: var(--accent);
+      overflow-wrap: anywhere;
     }
+    .sdk-block {
+      background: #04060c;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+      margin-top: 0.5rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /* Onboarding Grid */
+    .act-grid {
+      max-width: 1080px;
+      margin: 0 auto 2.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+      gap: 1.25rem;
+    }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .onboard-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+    .form-input {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      background: rgba(4, 6, 12, 0.8);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .form-feedback {
+      font-size: 0.84rem;
+      min-height: 1.25rem;
+      color: var(--emerald);
+    }
+
     footer {
-      max-width: 1000px;
-      margin: 6rem auto 0;
+      max-width: 1080px;
+      margin: 4rem auto 0;
       text-align: center;
-      font-size: 0.85rem;
-      color: var(--text-muted);
+      font-size: 0.86rem;
+      color: var(--text-secondary);
       border-top: 1px solid var(--card-border);
       padding-top: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 820px) {
+      .sim-body { grid-template-columns: 1fr; }
+      .sim-controls {
+        border-right: none;
+        border-bottom: 1px solid var(--card-border);
+      }
+    }
+    @media (max-width: 720px) {
+      body { padding: 0 1rem 3.5rem; }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1.15rem 0 1.25rem;
+        gap: 0.75rem;
+      }
+      .card, .sim-controls, .sim-display { padding: 1.2rem; }
     }
   </style>
 </head>
 <body>
 
+  <div class="domain-strip" role="region" aria-label="Site guide">
+    <span><strong>storeback.org</strong> — Open RFC-0402 v1.1 Protocol Spec &amp; Client SDKs</span>
+    <span>Looking for the live edge relay &amp; directory? <a href="https://storeback.io">Visit storeback.io &rarr;</a></span>
+  </div>
+
   <header>
     <div class="logo">
-      <span>Storeback</span>
+      <span>Storeback Protocol</span>
       <span class="logo-badge">RFC-0402 v1.1</span>
     </div>
-    <nav>
-      <a href="#simulator">x402 Simulator</a>
-      <a href="#specification">RFC Specs</a>
+    <nav aria-label="Primary">
+      <a href="#simulator">402 Walkthrough</a>
+      <a href="#specification">RFC-0402 Spec</a>
       <a href="#sdks">Client SDKs</a>
-      <a href="https://github.com/digitaura-ai/storeback-protocol" target="_blank">GitHub</a>
-      <a href="https://storeback.io" style="color: var(--accent);">Live Network (storeback.io) &rarr;</a>
+      <a href="#get-started">List / Query</a>
+      <a href="https://github.com/digitaura-ai/storeback-protocol" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://storeback.io" style="color: var(--emerald); font-weight: 600;">Directory (storeback.io) &rarr;</a>
     </nav>
   </header>
 
   <main>
     <section class="hero">
-      <h1>Sovereign Knowledge Vending for Autonomous Agents</h1>
-      <p>
-        Monetize structured, high-value enterprise knowledge directly to AI agents over HTTP 402 with XRP Ledger drops and Base USDC settlement. Zero cloud hosting, zero data custody surrender.
+      <span class="hero-eyebrow">Apache-2.0 Open HTTP 402 Standard</span>
+      <h1>Let AI Agents Pay Per Query for Your Local Business Data</h1>
+      <p class="hero-lead">
+        Storeback is an open wire protocol (`RFC-0402 v1.1`) that turns a local database into a pay-per-query endpoint over HTTP 402, settled directly in XRP Ledger drops or Base USDC — without uploading raw records to a third-party cloud.
+      </p>
+      <p class="hero-example">
+        <strong>Who sells what, to whom, for how much:</strong> A machine shop lets external AI procurement agents pay <strong>$0.50</strong> per query to check stock and lead times, returning privacy-scrubbed JSON directly from the shop's own computer.
       </p>
       <div class="cta-group">
-        <a href="#simulator" class="btn btn-primary">Try x402 Handshake</a>
-        <a href="https://github.com/digitaura-ai/storeback-protocol" class="btn btn-outline" target="_blank">View GitHub Repository</a>
+        <a href="#get-started" class="btn btn-primary">List Your Data</a>
+        <a href="#sdks" class="btn btn-outline">Query as an Agent (SDKs)</a>
+        <a href="#simulator" class="btn btn-outline">Run Simulated 402 Flow</a>
       </div>
     </section>
 
-    <!-- Interactive Handshake Simulator -->
+    <!-- Honest Badged Protocol Walkthrough + Real Relay Health Ping -->
     <section class="simulator-section" id="simulator">
       <div class="sim-header">
         <div class="sim-title">
-          <span style="color: #22c55e;">●</span> Interactive x402 Wire Handshake Simulator
+          <span>HTTP 402 Wire Handshake Walkthrough</span>
+          <span class="sim-badge-demo">SIMULATED IN-BROWSER DEMO</span>
         </div>
-        <div style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">
-          Node: austin-node.storeback.io:8090
+        <div class="sim-meta">
+          Example Host: example-shop.local (Simulated — no live node traffic)
         </div>
       </div>
       <div class="sim-body">
         <div class="sim-controls">
           <div class="sim-step">
-            <label>Step 1: Unauthenticated Buyer Request</label>
-            <p style="font-size: 0.85rem; color: var(--text-muted);">
-              External AI Agent issues GET query without payment proof.
+            <span class="sim-step-label">Step 1: Unauthenticated Agent Probe</span>
+            <p style="font-size: 0.86rem; color: var(--text-secondary);">
+              Simulate an AI agent requesting a dataset slug without payment headers.
             </p>
-            <button class="btn btn-outline" id="btn-request" onclick="runSimStep1()">
-              GET /v1/vault/storeback/query?slug=inventory-precision-parts
+            <button type="button" class="btn btn-outline" id="btn-request" onclick="runSimStep1()" style="text-align: left;">
+              Simulate GET /v1/vault/storeback/query
             </button>
           </div>
 
           <div class="sim-step">
-            <label>Step 2: Settlement Rail Selection</label>
-            <div class="sim-rail-selector">
-              <button class="rail-btn active" id="rail-xrpl" onclick="selectRail('xrpl')">XRPL (Drops)</button>
-              <button class="rail-btn" id="rail-base" onclick="selectRail('base')">Base (USDC)</button>
+            <span class="sim-step-label">Step 2: Settlement Rail Selection</span>
+            <div class="sim-rail-selector" role="group" aria-label="Select settlement rail">
+              <button type="button" class="rail-btn active" id="rail-xrpl" onclick="selectRail('xrpl')">XRPL (Drops)</button>
+              <button type="button" class="rail-btn" id="rail-base" onclick="selectRail('base')">Base (USDC)</button>
             </div>
-            <p style="font-size: 0.85rem; color: var(--text-muted);" id="rail-desc">
-              Buyer signs 500,000 drops (0.50 XRP) micropayment to host address on XRPL.
+            <p style="font-size: 0.86rem; color: var(--text-secondary);" id="rail-desc">
+              Simulates signing a 500,000 drops (0.50 XRP) payment proof bound to the challenge nonce.
             </p>
-            <button class="btn btn-primary" id="btn-pay" onclick="runSimStep2()" disabled>
-              Sign & Settle Micropayment
+            <button type="button" class="btn btn-primary" id="btn-pay" onclick="runSimStep2()" disabled>
+              Simulate Payment Proof &amp; Retry
             </button>
           </div>
 
           <div class="sim-step">
-            <label>Step 3: Verification & Synthetic Stream</label>
-            <p style="font-size: 0.85rem; color: var(--text-muted);">
-              Host node verifies on-chain drops, executes deterministic differential privacy, and streams synthetic JSON.
+            <span class="sim-step-label">Step 3: Dispute Receipt Header Format (RFC-0402 §4)</span>
+            <p style="font-size: 0.86rem; color: var(--text-secondary);">
+              Inspect the signed <code>X-402-Refund-*</code> response headers defined in <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/RFC-0402.md#4-hardware-attested-dispute--micro-refund-headers" target="_blank" rel="noopener" style="color: var(--accent);">RFC-0402 §4</a>.
             </p>
+            <button type="button" class="btn btn-outline" id="btn-refund" onclick="runSimStep4()" disabled>
+              Inspect Refund Receipt Headers
+            </button>
+          </div>
+
+          <div class="sim-step" style="border-top: 1px solid var(--card-border); padding-top: 1rem;">
+            <span class="sim-step-label" style="color: var(--emerald);">Live Infrastructure Check (Real Network Call)</span>
+            <p style="font-size: 0.86rem; color: var(--text-secondary);">
+              Fetch the live JSON status directly from <code>https://relay.storeback.io/v1/storeback/health</code>.
+            </p>
+            <button type="button" class="btn btn-outline" onclick="pingLiveRelay()">
+              Ping Live Edge Relay (/health)
+            </button>
           </div>
         </div>
 
         <div class="sim-display">
-          <div style="color: #64748b; margin-bottom: 0.75rem; font-size: 0.75rem; text-transform: uppercase;">
-            Live Wire Stream:
+          <div style="color: var(--text-muted); margin-bottom: 0.75rem; font-size: 0.75rem; text-transform: uppercase;">
+            Wire Trace Inspector:
           </div>
-          <pre id="sim-output">// Click 'GET /v1/vault/storeback/query' to initiate the protocol handshake...</pre>
+          <pre id="sim-output" aria-live="polite">// Simulated walkthrough — runs locally in your browser (no funds moved).
+// Click "Simulate GET /v1/vault/storeback/query" to inspect RFC-0402 v1.1 headers,
+// or click "Ping Live Edge Relay (/health)" to query the live Cloudflare relay.</pre>
         </div>
       </div>
     </section>
 
-    <!-- RFC Specs & Quickstarts -->
-    <section class="grid-section" id="specification">
+    <!-- Protocol Specification Cards with Linked Proof -->
+    <div class="section-heading" id="specification">
+      <h2>RFC-0402 v1.1 Architecture &amp; Verifiable Artifacts</h2>
+      <p>Every wire claim below links directly to its open-source specification, schema, or live endpoint.</p>
+    </div>
+
+    <section class="grid-section">
       <div class="card">
-        <h3>Dual-Rail HTTP 402 Wire Format</h3>
-        <p>Standardized challenge headers supporting both XRP Ledger drops and Base USDC micro-units:</p>
+        <h3>Dual-Rail HTTP 402 Headers</h3>
+        <p>
+          Challenge headers use exact 64-bit integer units (<code>Drops(u64)</code> on XRPL and <code>UsdcMicro(u64)</code> on Base) to avoid floating-point rounding errors.
+        </p>
+        <code>X-402-Version: 1.1</code><br><br>
         <code>X-402-Price-Drops: 500000</code><br><br>
-        <code>X-402-Price-USDC-Micro: 500000</code><br><br>
-        <code>X-402-Nonce: 7f2e1a9b...</code><br><br>
-        <code>X-402-Digest: 9a8b7c6d...</code>
+        <code>X-402-Price-USDC-Micros: 500000</code>
+        <p style="margin-top: 0.85rem; margin-bottom: 0; font-size: 0.84rem;">
+          Spec: <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/RFC-0402.md" target="_blank" rel="noopener">Read RFC-0402.md &rarr;</a>
+        </p>
       </div>
 
       <div class="card">
-        <h3>Deterministic Differential Privacy</h3>
-        <p>HMAC-SHA256 seeded Laplacian noise defeats Law-of-Large-Numbers averaging attacks across repeated queries:</p>
-        <code>seed = HMAC(salt, id:field:val)</code><br><br>
-        <code>u = uniform(seed) - 0.5</code><br><br>
-        <p style="font-size: 0.85rem; color: #38bdf8;">Context-free entity scrubbing with referential graph linkage (L=1.0).</p>
+        <h3>Local-Host Query Synthesis</h3>
+        <p>
+          Instead of uploading raw PDFs or SQL tables to a central marketplace, the seller's own node projects allowlisted fields in memory and scrubs counterparty names before responding.
+        </p>
+        <code>data_residency_in_edge: false</code><br><br>
+        <code>payload_caching: false</code>
+        <p style="margin-top: 0.85rem; margin-bottom: 0; font-size: 0.84rem;">
+          Verify live: <a href="https://relay.storeback.io/v1/storeback/health" target="_blank" rel="noopener">relay.storeback.io/v1/storeback/health &rarr;</a>
+        </p>
       </div>
 
       <div class="card">
-        <h3>Live Vault Query Engine</h3>
-        <p>Strict schema allowlists query local SQLite stores with zero raw OCR or purchase line item leakage:</p>
-        <code>inventory_items &rarr; INV-xxxx</code><br><br>
-        <code>catalog_services &rarr; SVC-xxxx</code><br><br>
-        <p style="font-size: 0.85rem; color: #38bdf8;">Real-time dynamic dataset counts in JSON-LD catalog manifests.</p>
+        <h3>Manifest &amp; Quality Schema</h3>
+        <p>
+          Seller nodes publish a signed JSON-LD <code>DataCatalog</code> declaring schema fields, pricing, differential privacy epsilon (<code>ε</code>), and composite Transformation Quality Index (TQI) metrics.
+        </p>
+        <code>TQI = 100 · P^0.35 · C^0.15 · F^0.15 · U^0.15 · L^0.20</code>
+        <p style="margin-top: 0.85rem; margin-bottom: 0; font-size: 0.84rem;">
+          Schema: <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/schemas/datacatalog.json" target="_blank" rel="noopener">schemas/datacatalog.json &rarr;</a>
+        </p>
       </div>
 
-      <div class="card" id="sdks">
-        <h3>Official Client SDKs</h3>
-        <p>Integrate Storeback knowledge queries into any autonomous agent framework:</p>
-        <code>cargo add x402-engine</code><br><br>
-        <code>pip install storeback</code><br><br>
-        <code>npm i @storeback/sdk</code>
+      <div class="card">
+        <h3>Signed Dispute Receipts</h3>
+        <p>
+          When a buyer agent reports <code>schema_mismatch</code> or <code>payload_corrupted</code>, compliant hosts return a signed <code>X402RefundReceipt</code> (designed for sub-500ms local signing in reference tests).
+        </p>
+        <code>X-402-Refund-Reason: schema_mismatch</code>
+        <p style="margin-top: 0.85rem; margin-bottom: 0; font-size: 0.84rem;">
+          Crate source: <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/crates/x402-engine/src/lib.rs" target="_blank" rel="noopener">crates/x402-engine &rarr;</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Working Client SDKs (GitHub Installs) -->
+    <div class="section-heading" id="sdks">
+      <h2>Client SDKs &amp; Wire Crates (RFC-0402 v1.1)</h2>
+      <p>Install directly from the public Apache-2.0 GitHub repository today (package registry publishing follows v1.1 interop testing).</p>
+    </div>
+
+    <section class="grid-section">
+      <div class="card">
+        <h3>Python SDK (<code>storeback</code> v1.1.0)</h3>
+        <p>Negotiates <code>HTTP 402</code> challenges and signs payments via custom signer callbacks, <code>xrpl-py</code>, or <code>web3</code>:</p>
+        <div class="sdk-block">pip install "git+https://github.com/digitaura-ai/storeback-protocol.git#subdirectory=sdks/python"
+
+from storeback import StorebackClient
+
+client = StorebackClient(
+    base_url="http://localhost:8090",
+    xrpl_seed="sEd..." # requires pip install xrpl-py, or pass payment_signer=...
+)
+data = client.query("inventory-precision-parts")</div>
+      </div>
+
+      <div class="card">
+        <h3>TypeScript SDK (<code>@storeback/sdk</code> v1.1.0)</h3>
+        <p>Works across Node.js 18+ and browsers with pluggable wallet signers or optional <code>xrpl</code> peer signing:</p>
+        <div class="sdk-block">npm install github:digitaura-ai/storeback-protocol
+
+import { StorebackClient } from "@storeback/sdk";
+
+const client = new StorebackClient({
+  baseUrl: "http://localhost:8090",
+  paymentSigner: async (challenge) => signWithWallet(challenge),
+});
+const res = await client.query("inventory-precision-parts");</div>
+      </div>
+
+      <div class="card">
+        <h3>Rust Crate (<code>x402-engine</code> v0.1.1)</h3>
+        <p>Zero-float integer types (<code>Drops</code>, <code>UsdcMicro</code>), challenge builders, and refund receipt serializers:</p>
+        <div class="sdk-block">cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine
+
+use x402_engine::{Drops, X402Challenge};
+
+let challenge = X402Challenge::new_xrpl(
+    "inventory-precision-parts",
+    Drops(500_000),
+    "rSellerWallet...".into(),
+);
+let hdr = challenge.to_header_value();</div>
+      </div>
+    </section>
+
+    <!-- Dual Onboarding CTAs -->
+    <div class="section-heading" id="get-started">
+      <h2>Start Vending or Querying</h2>
+      <p>Join the early operator cohort to publish a dataset, or register your AI agent team for live directory updates.</p>
+    </div>
+
+    <section class="act-grid">
+      <div class="card">
+        <h3>List Your Data (Seller Nodes)</h3>
+        <p> Request onboarding to run a local Storeback gatekeeper and announce signed manifests to <a href="https://storeback.io">storeback.io</a>.</p>
+        <form class="onboard-form" onsubmit="submitInterest(event, 'seller')">
+          <label for="org-seller-email" class="visually-hidden">Operator email</label>
+          <input id="org-seller-email" name="email" type="email" required class="form-input" placeholder="you@company.com" />
+          <label for="org-seller-note" class="visually-hidden">Dataset description</label>
+          <input id="org-seller-note" name="note" type="text" class="form-input" placeholder="Dataset topic &amp; target price per query (optional)" />
+          <button type="submit" class="btn btn-primary">Request Node Onboarding</button>
+          <div class="form-feedback" id="seller-feedback" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Query as an Agent (Buyer Teams)</h3>
+        <p>Building procurement, research, or supply-chain agents? Tell us which datasets your agents want to buy per query.</p>
+        <form class="onboard-form" onsubmit="submitInterest(event, 'agent_builder')">
+          <label for="org-buyer-email" class="visually-hidden">Developer email</label>
+          <input id="org-buyer-email" name="email" type="email" required class="form-input" placeholder="dev@agent-team.ai" />
+          <label for="org-buyer-note" class="visually-hidden">Target datasets</label>
+          <input id="org-buyer-note" name="note" type="text" class="form-input" placeholder="What structured data would your agent pay for? (optional)" />
+          <button type="submit" class="btn btn-outline">Register Agent Team</button>
+          <div class="form-feedback" id="buyer-feedback" aria-live="polite"></div>
+        </form>
       </div>
     </section>
   </main>
 
   <footer>
-    <p>Storeback Open Protocol Specification (RFC-0402) · Hosted on Cloudflare Pages · Apache 2.0 Open Standard</p>
+    <p>
+      <strong>Two-Domain Guide:</strong> <strong>storeback.org</strong> hosts the open RFC-0402 v1.1 protocol specification &amp; SDKs · <a href="https://storeback.io"><strong>storeback.io</strong></a> hosts the live Cloudflare edge relay &amp; node directory.
+    </p>
+    <p>
+      Authored &amp; stewarded by <a href="https://getdigitaura.com" target="_blank" rel="noopener">Digitaura AI, Inc.</a> · Released under the <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/LICENSE" target="_blank" rel="noopener">Apache 2.0 License</a> · Contact <a href="mailto:protocol@digitaura.ai">protocol@digitaura.ai</a>
+    </p>
   </footer>
 
   <script>
-    let currentRail = 'xrpl';
-    let simNonce = "7f2e1a9b4c0d8e6f";
+    let currentRail = "xrpl";
+    let simNonce = "";
+
+    function randomHex(bytesLen) {
+      const arr = new Uint8Array(bytesLen);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(arr);
+      } else {
+        for (let i = 0; i < bytesLen; i++) arr[i] = Math.floor(Math.random() * 256);
+      }
+      return Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
+    }
 
     function selectRail(rail) {
       currentRail = rail;
-      document.getElementById('rail-xrpl').classList.toggle('active', rail === 'xrpl');
-      document.getElementById('rail-base').classList.toggle('active', rail === 'base');
-      
-      const desc = document.getElementById('rail-desc');
-      if (rail === 'xrpl') {
-        desc.textContent = "Buyer signs 500,000 drops (0.50 XRP) micropayment to host address on XRPL.";
-      } else {
-        desc.textContent = "Buyer signs 500,000 micro-USDC ($0.50) transfer on Base L2.";
-      }
-      
-      if (!document.getElementById('btn-pay').disabled) {
-        document.getElementById('btn-pay').textContent = rail === 'xrpl' 
-          ? "Sign & Settle 0.50 XRP (500,000 Drops)" 
-          : "Sign & Settle 0.50 USDC (500,000 Micro-USDC)";
+      document.getElementById("rail-xrpl").classList.toggle("active", rail === "xrpl");
+      document.getElementById("rail-base").classList.toggle("active", rail === "base");
+
+      const desc = document.getElementById("rail-desc");
+      desc.textContent = rail === "xrpl"
+        ? "Simulates signing a 500,000 drops (0.50 XRP) payment proof bound to the challenge nonce."
+        : "Simulates signing a 500,000 micro-USDC ($0.50) Base L2 transfer bound to the challenge nonce.";
+
+      const payBtn = document.getElementById("btn-pay");
+      if (!payBtn.disabled) {
+        payBtn.textContent = rail === "xrpl"
+          ? "Simulate 0.50 XRP Proof & Retry"
+          : "Simulate 0.50 USDC Proof & Retry";
       }
     }
 
     function runSimStep1() {
+      simNonce = randomHex(16);
+      const expires = Math.floor(Date.now() / 1000) + 300;
       const out = document.getElementById("sim-output");
       out.style.color = "#fbbf24";
-      out.textContent = 
-`> GET /v1/vault/storeback/query?slug=inventory-precision-parts HTTP/1.1
-> Host: austin-node.storeback.io
-> User-Agent: AutonomousBuyerAgent/1.0
+      out.textContent =
+`// [SIMULATED WALKTHROUGH — NO LIVE NETWORK TRAFFIC]
+> GET /v1/vault/storeback/query?slug=inventory-precision-parts HTTP/1.1
+> Host: example-shop.local
+> User-Agent: StorebackBuyerSDK/1.1.0
 
 < HTTP/1.1 402 Payment Required
 < WWW-Authenticate: x402 realm="Storeback Sovereign Data Vending"
@@ -395,61 +762,47 @@
 < X-402-Slug: inventory-precision-parts
 < X-402-Price-Drops: 500000
 < X-402-Price-XRP: 0.500000
-< X-402-Recipient-XRPL: rDigitauraSovereignEnclave77
-< X-402-Price-USDC-Micro: 500000
-< X-402-Recipient-Base: 0x8aF29C8B56e729a4918e11F1889C23f0aF934271
+< X-402-Price-USDC-Micros: 500000
+< X-402-Price-USDC: 0.50
+< X-402-Recipient-XRPL: rExampleSellerWalletAddress
+< X-402-Recipient-Base-USDC: 0x000000000000000000000000000000000000dEaD
 < X-402-Nonce: ${simNonce}
-< X-402-Expires: 1774567200
-< X-402-Digest: 9a8b7c6d5e4f3a2b1c8d7e6f5a4b3c2d1e0f
+< X-402-Expires: ${expires}
 < Content-Type: application/json
 
 {
   "error": "Payment Required",
   "status_code": 402,
+  "protocol": "x402/1.1",
   "challenge": {
+    "slug": "inventory-precision-parts",
     "pricing": {
-      "xrpl": { "drops": 500000, "xrp": 0.50 },
-      "base": { "usdc_micro": 500000, "usdc": 0.50 }
+      "xrpl": { "drops": 500000, "amount_xrp": 0.50 },
+      "base_usdc": { "usdc_micros": 500000, "amount_usdc": 0.50 }
     },
-    "recipients": {
-      "xrpl": "rDigitauraSovereignEnclave77",
-      "base": "0x8aF29C8B56e729a4918e11F1889C23f0aF934271"
-    },
-    "nonce": "${simNonce}"
+    "nonce": "${simNonce}",
+    "expires_at": ${expires}
   }
 }`;
       const payBtn = document.getElementById("btn-pay");
       payBtn.disabled = false;
-      payBtn.textContent = currentRail === 'xrpl' 
-        ? "Sign & Settle 0.50 XRP (500,000 Drops)" 
-        : "Sign & Settle 0.50 USDC (500,000 Micro-USDC)";
+      document.getElementById("btn-refund").disabled = true;
+      payBtn.textContent = currentRail === "xrpl"
+        ? "Simulate 0.50 XRP Proof & Retry"
+        : "Simulate 0.50 USDC Proof & Retry";
     }
 
     function runSimStep2() {
       const out = document.getElementById("sim-output");
       out.style.color = "#38bdf8";
+      const simTx = "0xSIMULATED_" + randomHex(12).toUpperCase();
+      const authHeader = `Authorization: x402 tx_hash=${simTx} nonce=${simNonce} chain=${currentRail}`;
 
-      const authHeader = currentRail === 'xrpl' 
-        ? `Authorization: x402 tx_hash=0x9B42E7A... nonce=${simNonce}`
-        : `X-PAYMENT: eyJuZXR3b3JrIjoiYmFzZSIsInR4X2hhc2giOiIweDk4NzYiLCJub25jZSI6IjdkMmUxYTkifQ==`;
-
-      const networkNote = currentRail === 'xrpl'
-        ? `✓ XRPL settlement verified: 500,000 drops (0.50 XRP) confirmed on-chain`
-        : `✓ Base L2 USDC settlement verified: 500,000 micro-units ($0.50) confirmed on-chain`;
-
-      out.textContent = 
-`> GET /v1/vault/storeback/query?slug=inventory-precision-parts HTTP/1.1
-> Host: austin-node.storeback.io
+      out.textContent =
+`// [SIMULATED WALKTHROUGH — ILLUSTRATES RFC-0402 v1.1 RETRY]
+> GET /v1/vault/storeback/query?slug=inventory-precision-parts HTTP/1.1
+> Host: example-shop.local
 > ${authHeader}
-
-[On-Device Node Verification]:
-${networkNote}
-✓ SQLite Atomic Replay Defense: Nonce consumed and locked in VaultStore
-✓ Double-Entry GL Voucher: Debit Asset:1030 / Credit Revenue:4030
-✓ Safe Vault Query: Live query executed against 'inventory_items' (0 OCR leakage)
-✓ Context-Free Entity Scrubbing: Vendor masked to deterministic synthetic persona
-✓ Deterministic Differential Privacy: HMAC-SHA256 seeded Laplace noise applied
-✓ 5-Pillar TQI Score: 99.4/100 (Linkage F1: 1.0, Zero PII leaks)
 
 < HTTP/1.1 200 OK
 < Content-Type: application/json
@@ -457,23 +810,17 @@ ${networkNote}
 {
   "status": "success",
   "resource_slug": "inventory-precision-parts",
-  "title": "Precision Parts Inventory",
-  "source": "live_vault",
+  "data_source": "synthetic_seed",
   "privacy_standard": {
     "engine": "Storeback Deterministic Differential Privacy (HMAC-SHA256)",
     "epsilon": 1.0,
-    "context_free_scrubbing": true,
-    "tqi": {
-      "privacy_score": 1.0,
-      "linkage_f1": 1.0,
-      "tqi_score": 99.4
-    }
+    "pii_scrubbed": true
   },
   "settlement": {
-    "network": "${currentRail}",
-    "verified_on_chain": true,
+    "chain": "${currentRail}",
+    "tx_hash": "${simTx}",
     "gross_amount": 0.50,
-    "currency": "${currentRail === 'xrpl' ? 'XRP' : 'USDC'}"
+    "currency": "${currentRail === "xrpl" ? "XRP" : "USDC"}"
   },
   "data": [
     {
@@ -481,12 +828,103 @@ ${networkNote}
       "sku": "SKU-INC-01",
       "item_name": "Precision Inconel Valve",
       "supplier": "Persona-AerospaceAlloy-4A",
-      "material": "Inconel 718 Superalloy",
       "unit_cost": 318.42,
-      "quantity_on_hand": 42.0
+      "quantity_on_hand": 42
     }
   ]
 }`;
+      document.getElementById("btn-refund").disabled = false;
+    }
+
+    function runSimStep4() {
+      const out = document.getElementById("sim-output");
+      out.style.color = "#34d399";
+      const dropsRefunded = currentRail === "xrpl" ? 500000 : 0;
+      const usdcRefunded = currentRail === "base" ? 500000 : 0;
+
+      out.textContent =
+`// [SIMULATED WALKTHROUGH — RFC-0402 §4 REFUND HEADER FORMAT]
+> POST /v1/vault/storeback/refund HTTP/1.1
+> Host: example-shop.local
+> Content-Type: application/json
+
+{
+  "original_tx_hash": "0xSIMULATED_ORIG_TX",
+  "chain": "${currentRail}",
+  "reason": "schema_mismatch"
+}
+
+< HTTP/1.1 200 OK
+< X-402-Refund-Id: rfd_sim_01
+< X-402-Refund-Chain: ${currentRail}
+< X-402-Refund-Reason: schema_mismatch
+< X-402-Refund-Drops: ${dropsRefunded}
+< X-402-Refund-USDC-Micros: ${usdcRefunded}
+< X-402-Enclave-Key: secp256r1_example_key
+< X-402-Hardware-Sig: <hex-signature>
+< Content-Type: application/json
+
+{
+  "status": "refunded",
+  "chain": "${currentRail}",
+  "reason": "schema_mismatch",
+  "refunded_drops": ${dropsRefunded},
+  "refunded_usdc_micros": ${usdcRefunded}
+}`;
+    }
+
+    async function pingLiveRelay() {
+      const out = document.getElementById("sim-output");
+      out.style.color = "#34d399";
+      out.textContent = "// Querying LIVE endpoint https://relay.storeback.io/v1/storeback/health ...";
+      try {
+        const res = await fetch("https://relay.storeback.io/v1/storeback/health");
+        const data = await res.json();
+        out.textContent =
+`// [REAL LIVE RESPONSE FROM https://relay.storeback.io/v1/storeback/health]
+< HTTP/1.1 ${res.status} OK
+< Content-Type: application/json
+
+` + JSON.stringify(data, null, 2);
+      } catch (err) {
+        out.style.color = "#fbbf24";
+        out.textContent = "// Could not reach https://relay.storeback.io/v1/storeback/health from this browser context.";
+      }
+    }
+
+    async function submitInterest(event, role) {
+      event.preventDefault();
+      const form = event.target;
+      const email = form.email.value.trim();
+      const note = form.note.value.trim();
+      const feedback = document.getElementById(role === "seller" ? "seller-feedback" : "buyer-feedback");
+      feedback.style.color = "var(--text-secondary)";
+      feedback.textContent = "Submitting...";
+
+      try {
+        const res = await fetch("https://relay.storeback.io/v1/storeback/onboarding/interest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, role, note })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          feedback.style.color = "var(--emerald)";
+          feedback.textContent = data.message || "Registered! We will follow up shortly.";
+          form.reset();
+          return;
+        }
+      } catch (_) {
+        // Fallback to mailto prefill if Worker route has not propagated yet
+      }
+
+      const subject = encodeURIComponent(
+        role === "seller" ? "Storeback Node Operator Onboarding" : "Storeback Agent Builder Registration"
+      );
+      const body = encodeURIComponent(`Email: ${email}\nRole: ${role}\nNotes: ${note || "N/A"}`);
+      window.location.href = `mailto:protocol@digitaura.ai?subject=${subject}&body=${body}`;
+      feedback.style.color = "var(--emerald)";
+      feedback.textContent = "Opened your email client to protocol@digitaura.ai.";
     }
   </script>
 </body>

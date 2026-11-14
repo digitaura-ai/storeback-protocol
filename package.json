@@ -1,0 +1,25 @@
+{
+  "name": "@storeback/sdk",
+  "version": "1.1.0",
+  "description": "Official TypeScript/JavaScript SDK for the Storeback Protocol (RFC-0402 v1.1 HTTP 402 Micropayment Vending)",
+  "main": "./sdks/typescript/dist/index.js",
+  "types": "./sdks/typescript/dist/index.d.ts",
+  "files": [
+    "sdks/typescript/dist",
+    "sdks/typescript/src"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/digitaura-ai/storeback-protocol.git"
+  },
+  "author": "Digitaura AI, Inc.",
+  "license": "Apache-2.0",
+  "peerDependencies": {
+    "xrpl": ">=3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "xrpl": {
+      "optional": true
+    }
+  }
+}

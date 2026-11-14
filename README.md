@@ -1,72 +1,89 @@
-# Storeback Protocol (`x402`)
+# Storeback Protocol (`RFC-0402 v1.1`)
 
-> **Autonomous Machine-to-Machine Knowledge Vending & Micropayment Settlement over HTTP 402 and XRPL**
+> **Let AI agents pay per query for structured local business data over HTTP 402, XRP Ledger drops, and Base USDC — without uploading your database to a cloud marketplace.**
 
-[![Protocol Version](https://img.shields.io/badge/protocol-x402%20v1.0-blue.svg)](https://storeback.org)
-[![License](https://img.shields.io/badge/license-Apache%202.0-green.svg)](LICENSE)
-[![Network](https://img.shields.io/badge/relay-storeback.io-orange.svg)](https://storeback.io)
+[![Protocol Version](https://img.shields.io/badge/protocol-RFC--0402%20v1.1-0284c7.svg)](https://storeback.org)
+[![License](https://img.shields.io/badge/license-Apache%202.0-10b981.svg)](LICENSE)
+[![Live Relay](https://img.shields.io/badge/relay-storeback.io-0f766e.svg)](https://storeback.io)
 
-Storeback standardizes how sovereign edge databases, local-first vaults, and AI model agents monetize structured private knowledge without central cloud custody, open firewall ports, or data leakage.
+**Plain-English Example:** A precision machine shop runs a Storeback gatekeeper on its own workstation and charges visiting AI procurement agents **$0.50** (`500,000` XRPL drops or `500,000` micro-USDC on Base) per query to check real-time alloy stock and lead times. Raw records stay on the seller's machine; only allowlisted, privacy-scrubbed JSON is returned after settlement.
 
 ---
 
-## ⚡ Core Concept: The Outbound Vending Machine
+## 🌐 Two-Domain Architecture
 
-While existing data platforms require users to upload confidential documents to third-party multitenant clouds (where they can be scraped, leaked, or subpoenaed), **Storeback** turns any local device into an outbound-only vending machine:
+| Domain | Purpose |
+| :--- | :--- |
+| **[storeback.org](https://storeback.org)** | Open `RFC-0402 v1.1` wire specification, client SDK quickstarts, and interactive in-browser `HTTP 402` header walkthrough (`site/`). |
+| **[storeback.io](https://storeback.io)** | Live Cloudflare Anycast edge relay (`relay.storeback.io`) and public directory of active seller manifests (`site-radar/`). |
 
-1. **Autonomous Machine-to-Machine Negotiation**: External AI agents (Claude, OpenAI Swarms, autonomous procurement bots) query protected datasets.
-2. **Standardized HTTP 402 Challenge**: The node responds with `HTTP 402 Payment Required`, challenge nonces, and drop pricing.
-3. **Instant Micro-Settlement**: The buyer signs a micro-payment on the XRP Ledger (XRPL).
-4. **Identity-Preserving Synthetic Transformation**: The host maps entities into coherent synthetic twins, preserves referential graph linkage ($L \ge 0.95$), defends domain decoys, and injects calibrated Laplacian differential privacy ($\varepsilon=1.0$) in volatile RAM before streaming. Evaluated via the 5-Pillar Transformation Quality Index (TQI).
-5. **Zero Cloud Custody**: Raw databases never leave the sovereign host.
+Live relay endpoints:
+- Health & rail status: [`https://relay.storeback.io/v1/storeback/health`](https://relay.storeback.io/v1/storeback/health)
+- Active manifest directory: [`https://relay.storeback.io/v1/storeback/directory/manifests`](https://relay.storeback.io/v1/storeback/directory/manifests)
 
 ---
 
 ## 📖 Specifications & Schemas
-- [RFC-0402: HTTP 402 Micropayment Rails](RFC-0402.md)
-- [Zero-Knowledge Directory Manifest Schema (`schemas/datacatalog.json`)](schemas/datacatalog.json)
+
+- [`RFC-0402.md`](RFC-0402.md) — `RFC-0402 v1.1` HTTP 402 Micropayment & Dispute Receipt Wire Specification
+- [`schemas/datacatalog.json`](schemas/datacatalog.json) — Signed JSON-LD `DataCatalog` manifest & 5-Pillar TQI schema
 
 ---
 
-## 📦 Client SDKs & Wire Engine
+## 📦 Client SDKs & Wire Crates (Install from GitHub)
 
-### Rust (`crates/x402-engine`)
-```toml
-[dependencies]
-x402-engine = "0.1"
-```
-```rust
-use x402_engine::{X402Challenge, X402Proof, Drops, UsdcMicro};
+> **Note on Package Registries:** Until `v1.1` multi-vendor interop testing concludes, install directly from this GitHub repository using the commands below rather than PyPI, npm, or crates.io.
 
-let challenge = X402Challenge::new_xrpl("inventory-precision-parts", Drops(500_000), "rEnclave...".into());
-let header_val = challenge.to_header_value();
-```
-
-### Python
+### Python (`sdks/python` — `storeback` v1.1.0)
 ```bash
-pip install storeback
+pip install "git+https://github.com/digitaura-ai/storeback-protocol.git#subdirectory=sdks/python"
+# Optional for direct on-chain XRPL signing:
+pip install xrpl-py
 ```
 ```python
 from storeback import StorebackClient
 
-client = StorebackClient(xrpl_seed="sEd...")
+client = StorebackClient(
+    base_url="http://localhost:8090",
+    xrpl_seed="sEd...",  # or pass payment_signer=lambda challenge: ...
+)
 data = client.query("inventory-precision-parts")
 print(data)
 ```
 
-### TypeScript / Node.js
+### TypeScript / Node.js (`sdks/typescript` — `@storeback/sdk` v1.1.0)
 ```bash
-npm install @storeback/sdk
+npm install github:digitaura-ai/storeback-protocol
 ```
 ```typescript
 import { StorebackClient } from "@storeback/sdk";
 
-const client = new StorebackClient({ baseUrl: "http://localhost:8090" });
+const client = new StorebackClient({
+  baseUrl: "http://localhost:8090",
+  paymentSigner: async (challenge) => myWalletSign(challenge),
+});
 const response = await client.query("inventory-precision-parts");
 console.log(response);
 ```
 
+### Rust (`crates/x402-engine` & `crates/safety-guards`)
+```bash
+cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine
+```
+```rust
+use x402_engine::{Drops, X402Challenge};
+
+let challenge = X402Challenge::new_xrpl(
+    "inventory-precision-parts",
+    Drops(500_000),
+    "rSellerWalletAddress...".into(),
+);
+let header_val = challenge.to_header_value();
+```
+
 ---
 
-## 📜 Governance & License
-The Storeback wire protocol, schemas, and client SDKs are released under the [Apache 2.0 License](LICENSE).
+## 📜 Attribution & License
+
+Authored and stewarded by **Digitaura AI, Inc.** ([getdigitaura.com](https://getdigitaura.com)) · Contact: `protocol@digitaura.ai`.  
+All specifications, schemas, web templates, and SDKs in this repository are released under the [Apache 2.0 License](LICENSE).

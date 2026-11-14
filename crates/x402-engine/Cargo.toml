@@ -1,8 +1,8 @@
 [package]
 name = "x402-engine"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
-description = "Storeback Protocol RFC-0402 Wire Engine: Drops checked arithmetic, HTTP 402 challenge/proof serialization, and settlement types"
+description = "Storeback Protocol RFC-0402 v1.1 Wire Engine: Drops checked arithmetic, HTTP 402 challenge/proof serialization, and settlement types"
 license = "Apache-2.0"
 
 [dependencies]

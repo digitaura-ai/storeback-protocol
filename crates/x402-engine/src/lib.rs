@@ -171,6 +171,59 @@ pub struct X402Challenge {
 }
 
 impl X402Challenge {
+    /// Creates a standard XRPL-priced RFC-0402 v1.1 challenge descriptor
+    pub fn new_xrpl(slug: impl Into<String>, price_drops: Drops, recipient_xrpl: String) -> Self {
+        Self {
+            version: "1.1".into(),
+            realm: "Storeback Sovereign Data Vending".into(),
+            slug: slug.into(),
+            price_drops,
+            price_usdc_micros: UsdcMicro::ZERO,
+            recipient_xrpl,
+            recipient_base_usdc: String::new(),
+            nonce: "0000000000000000".into(),
+            expires_at: 0,
+            digest: None,
+        }
+    }
+
+    /// Creates a dual-rail (XRPL Drops + Base USDC Micros) RFC-0402 v1.1 challenge descriptor
+    pub fn new_dual_rail(
+        slug: impl Into<String>,
+        price_drops: Drops,
+        recipient_xrpl: impl Into<String>,
+        price_usdc_micros: UsdcMicro,
+        recipient_base_usdc: impl Into<String>,
+        nonce: impl Into<String>,
+        expires_at: u64,
+    ) -> Self {
+        Self {
+            version: "1.1".into(),
+            realm: "Storeback Sovereign Data Vending".into(),
+            slug: slug.into(),
+            price_drops,
+            price_usdc_micros,
+            recipient_xrpl: recipient_xrpl.into(),
+            recipient_base_usdc: recipient_base_usdc.into(),
+            nonce: nonce.into(),
+            expires_at,
+            digest: None,
+        }
+    }
+
+    /// Formats compact WWW-Authenticate challenge header value
+    pub fn to_header_value(&self) -> String {
+        format!(
+            "x402 realm=\"{}\", version=\"{}\", slug=\"{}\", drops=\"{}\", recipient_xrpl=\"{}\", nonce=\"{}\"",
+            self.realm,
+            self.version,
+            self.slug,
+            self.price_drops.as_u64(),
+            self.recipient_xrpl,
+            self.nonce
+        )
+    }
+
     /// Serializes challenge into standard HTTP response headers
     pub fn to_headers(&self) -> Vec<(String, String)> {
         let mut headers = vec![
@@ -220,7 +273,7 @@ impl X402Challenge {
         let version = map
             .get("x-402-version")
             .cloned()
-            .unwrap_or_else(|| "1.0".into());
+            .unwrap_or_else(|| "1.1".into());
         let slug = map
             .get("x-402-slug")
             .cloned()
@@ -233,6 +286,7 @@ impl X402Challenge {
 
         let micros_val = map
             .get("x-402-price-usdc-micros")
+            .or_else(|| map.get("x-402-price-usdc-micro"))
             .and_then(|v| v.parse::<u64>().ok())
             .unwrap_or(0);
 
@@ -243,6 +297,7 @@ impl X402Challenge {
 
         let recipient_base_usdc = map
             .get("x-402-recipient-base-usdc")
+            .or_else(|| map.get("x-402-recipient-base"))
             .cloned()
             .unwrap_or_default();
 
@@ -378,6 +433,66 @@ impl X402Proof {
     }
 }
 
+/// Standardized Dispute Reason codes for Hardware-Attested Micro-Refunds (Patent Family 6)
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DisputeReason {
+    SchemaMismatch,
+    PayloadCorrupted,
+    TqiBelowThreshold,
+    TimeoutBreach,
+}
+
+impl fmt::Display for DisputeReason {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            DisputeReason::SchemaMismatch => write!(f, "schema_mismatch"),
+            DisputeReason::PayloadCorrupted => write!(f, "payload_corrupted"),
+            DisputeReason::TqiBelowThreshold => write!(f, "tqi_below_threshold"),
+            DisputeReason::TimeoutBreach => write!(f, "timeout_breach"),
+        }
+    }
+}
+
+/// Hardware-Attested Micro-Refund Receipt (sub-500ms automated dispute resolution)
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct X402RefundReceipt {
+    pub refund_id: String,
+    pub original_tx_hash: String,
+    pub chain: PaymentChain,
+    pub reason: DisputeReason,
+    pub refunded_drops: Drops,
+    pub refunded_usdc_micros: UsdcMicro,
+    pub enclave_key_id: String,
+    pub hardware_signature_hex: String,
+    pub issued_at: u64,
+}
+
+impl X402RefundReceipt {
+    pub fn to_headers(&self) -> Vec<(String, String)> {
+        vec![
+            ("X-402-Refund-Id".into(), self.refund_id.clone()),
+            ("X-402-Refund-Orig-Tx".into(), self.original_tx_hash.clone()),
+            ("X-402-Refund-Chain".into(), self.chain.to_string()),
+            ("X-402-Refund-Reason".into(), self.reason.to_string()),
+            (
+                "X-402-Refund-Drops".into(),
+                self.refunded_drops.as_u64().to_string(),
+            ),
+            (
+                "X-402-Refund-USDC-Micros".into(),
+                self.refunded_usdc_micros.as_u64().to_string(),
+            ),
+            ("X-402-Enclave-Key".into(), self.enclave_key_id.clone()),
+            (
+                "X-402-Hardware-Sig".into(),
+                self.hardware_signature_hex.clone(),
+            ),
+            ("X-402-Refund-Issued".into(), self.issued_at.to_string()),
+        ]
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -484,5 +599,37 @@ mod tests {
 
         let res2 = X402Proof::from_authorization_header("x402 missing_fields");
         assert!(res2.is_err());
+    }
+
+    #[test]
+    fn test_hardware_attested_refund_receipt() {
+        let receipt = X402RefundReceipt {
+            refund_id: "rfd_001".into(),
+            original_tx_hash: "0xdeadbeef1234".into(),
+            chain: PaymentChain::Xrpl,
+            reason: DisputeReason::SchemaMismatch,
+            refunded_drops: Drops(500_000),
+            refunded_usdc_micros: UsdcMicro::ZERO,
+            enclave_key_id: "secp256r1_enclave_root".into(),
+            hardware_signature_hex: "aabbccddeeff00112233".into(),
+            issued_at: 1760000100,
+        };
+        let hdrs = receipt.to_headers();
+        assert!(hdrs.iter().any(|(k, v)| k == "X-402-Refund-Drops" && v == "500000"));
+        assert!(hdrs.iter().any(|(k, v)| k == "X-402-Refund-Reason" && v == "schema_mismatch"));
+    }
+
+    #[test]
+    fn test_new_xrpl_and_header_value() {
+        let challenge = X402Challenge::new_xrpl(
+            "inventory-precision-parts",
+            Drops(500_000),
+            "rStorebackNode123".into(),
+        );
+        assert_eq!(challenge.version, "1.1");
+        let header_val = challenge.to_header_value();
+        assert!(header_val.contains("version=\"1.1\""));
+        assert!(header_val.contains("slug=\"inventory-precision-parts\""));
+        assert!(header_val.contains("drops=\"500000\""));
     }
 }
