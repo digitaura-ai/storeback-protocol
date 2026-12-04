@@ -1,12 +1,12 @@
-# Storeback Protocol (`RFC-0402 v1.1`)
+# Storeback
 
-> **Let AI agents pay per query for structured local business data over HTTP 402, XRP Ledger drops, and Base USDC — without uploading your database to a cloud marketplace.**
+> **Get paid when AI uses your business data — without ever uploading your private files to the cloud.**
 
 [![Protocol Version](https://img.shields.io/badge/protocol-RFC--0402%20v1.1-0284c7.svg)](https://storeback.org)
 [![License](https://img.shields.io/badge/license-Apache%202.0-10b981.svg)](LICENSE)
 [![Live Relay](https://img.shields.io/badge/relay-storeback.io-0f766e.svg)](https://storeback.io)
 
-**Plain-English Example:** A precision machine shop runs a Storeback gatekeeper on its own workstation and charges visiting AI procurement agents **$0.50** (`500,000` XRPL drops or `500,000` micro-USDC on Base) per query to check real-time alloy stock and lead times. Raw records stay on the seller's machine; only allowlisted, privacy-scrubbed JSON is returned after settlement.
+**How it works in plain English:** Storeback is an automatic vending machine at your office door. A business runs Storeback on its own computer and charges visiting AI software **$0.50 (or €0.25)** per question to check live stock, song rights, or research. Payment settles in 3 seconds, private files never leave the building, and only safe, approved answers are sent back.
 
 ---
 
@@ -85,5 +85,5 @@ let header_val = challenge.to_header_value();
 
 ## 📜 Attribution & License
 
-Authored and stewarded by **Digitaura AI, Inc.** ([getdigitaura.com](https://getdigitaura.com)) · Contact: `protocol@digitaura.ai`.  
+Authored and stewarded by **Digitaura, Inc.** ([getdigitaura.com](https://getdigitaura.com)) · Contact: `protocol@digitaura.ai`.  
 All specifications, schemas, web templates, and SDKs in this repository are released under the [Apache 2.0 License](LICENSE).

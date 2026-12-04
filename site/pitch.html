@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storeback — Investor Pitch Deck (Digitaura, Inc. &amp; Storeback Labs SIA)</title>
+  <style>
+    :root {
+      --bg: #090a0f;
+      --card: #0f172a;
+      --border: #334155;
+      --accent: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.9rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 10, 15, 0.92);
+    }
+    .topbar a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+    .controls { display: flex; gap: 0.6rem; align-items: center; }
+    .btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .btn-primary { background: var(--accent); color: #090a0f; border-color: var(--accent); }
+    .deck {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+    }
+    .slide {
+      display: none;
+      max-width: 960px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 3rem;
+      min-height: 500px;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .slide.active { display: flex; }
+    .slide-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+    .slide h1 {
+      font-size: clamp(1.8rem, 3.5vw, 2.75rem);
+      line-height: 1.18;
+      margin-bottom: 1.25rem;
+    }
+    .slide p.lead {
+      font-size: 1.2rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 760px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1.75rem;
+    }
+    .box {
+      background: rgba(9, 10, 15, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    .box h3 { font-size: 1.05rem; margin-bottom: 0.45rem; color: var(--text); }
+    .box p { font-size: 0.92rem; color: var(--muted); line-height: 1.45; }
+    .metric { font-size: 1.9rem; font-weight: 800; color: var(--emerald); margin-bottom: 0.3rem; }
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(51, 65, 85, 0.5);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    @media print {
+      .topbar { display: none; }
+      .deck { display: block; padding: 0; }
+      .slide { display: flex !important; page-break-after: always; margin-bottom: 1.5rem; min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="/">← Back to Storeback.org</a>
+    <div class="controls">
+      <button class="btn" onclick="prevSlide()">← Prev</button>
+      <span id="counter" style="font-size:0.88rem; color:var(--muted);">1 / 12</span>
+      <button class="btn" onclick="nextSlide()">Next →</button>
+      <button class="btn btn-primary" onclick="window.print()">Save as PDF</button>
+    </div>
+  </div>
+
+  <main class="deck">
+    <section class="slide active">
+      <div>
+        <div class="slide-tag">Slide 1 · Storeback</div>
+        <h1>The Automatic Tollbooth Where AI Pays Businesses for Answers.</h1>
+        <p class="lead">Companies keep their private files on their own computers. Visiting AI software pays €0.10 to €5.00 per question.</p>
+      </div>
+      <div class="slide-footer"><span>Digitaura, Inc. (US) · Storeback Labs SIA (Riga, Latvia)</span><span>1 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <div class="slide-tag">Slide 2 · The Problem</div>
+        <h1>Valuable Business Data Is Locked Away.</h1>
+        <p class="lead">AI apps need real-time business data, but companies refuse to upload private files to US clouds because of GDPR and trade-secret risk.</p>
+        <div class="grid-3">
+          <div class="box"><h3>For Businesses</h3><p>Uploading files to cloud brokers risks leaks and breaks EU privacy rules.</p></div>
+          <div class="box"><h3>For AI Software</h3><p>Public web scraping is stale, noisy, and increasingly blocked.</p></div>
+          <div class="box"><h3>Result</h3><p>Billions in specialized knowledge sits unused and unmonetized.</p></div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Problem</span><span>2 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <div class="slide-tag">Slide 3 · The Solution</div>
+        <h1>A Vending Machine at Your Office Door.</h1>
+        <div class="grid-3">
+          <div class="box"><h3>1. Keep Files Home</h3><p>Your database stays on your own computer. Nothing is uploaded.</p></div>
+          <div class="box"><h3>2. Paid at the Door</h3><p>Visiting AI pays €0.25–€2.00 automatically in 3 seconds.</p></div>
+          <div class="box"><h3>3. Safe Answer Out</h3><p>Privacy filters remove names and secrets before sending the answer.</p></div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Solution</span><span>3 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <div class="slide-tag">Slide 4 · Real-World Use Cases</div>
+        <h1>Passive Revenue Across Three Industries.</h1>
+        <div class="grid-3">
+          <div class="box"><h3>🎵 Music &amp; Media</h3><p>AI apps pay €0.25 to check song rights. Master audio never leaves the studio.</p></div>
+          <div class="box"><h3>⚙️ Manufacturing</h3><p>Buyer bots pay €0.50 to check Riga stock levels. Supplier costs stay private.</p></div>
+          <div class="box"><h3>⚖️ Legal &amp; Tax</h3><p>Accounting apps pay €2.00 for verified VAT rules. Client files stay locked.</p></div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Use Cases</span><span>4 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <div class="slide-tag">Slide 5 · Live Product Today</div>
+        <h1>Built and Running — Not Slideware.</h1>
+        <p class="lead">Our open standard, software kits, and global relay are already live today.</p>
+        <div class="grid-3">
+          <div class="box"><div class="metric">Live</div><p>storeback.org &amp; storeback.io global relay</p></div>
+          <div class="box"><div class="metric">3 SDKs</div><p>Ready for Rust, Python, and TypeScript teams</p></div>
+          <div class="box"><div class="metric">3 Sec</div><p>Instant micro-payment settlement</p></div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Traction &amp; Readiness</span><span>5 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <div class="slide-tag">Slide 6 · Why Europe &amp; Why Now</div>
+        <h1>GDPR Makes Local-First Mandatory.</h1>
+        <p class="lead">AI is shifting from chatting to buying. Europe's strict privacy laws turn Storeback from a nice-to-have into the only compliant path.</p>
+      </div>
+      <div class="slide-footer"><span>Market Timing</span><span>6 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <div class="slide-tag">Slide 7 · Business Model</div>
+        <h1>Simple, High-Margin Software &amp; Toll Fees.</h1>
+        <div class="grid-3">
+          <div class="box"><div class="metric">Free</div><p>Open standard so every AI developer adopts it fast.</p></div>
+          <div class="box"><div class="metric">0.5%–1%</div><p>Small fee on every paid answer routed through our relay.</p></div>
+          <div class="box"><div class="metric">€199–€499</div><p>Monthly business software for Euro payouts &amp; GDPR filters.</p></div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Business Model · &gt;92% Gross Margin</span><span>7 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <div class="slide-tag">Slide 8 · Defensible Moat</div>
+        <h1>No Speculative Tokens. Pure B2B Infrastructure.</h1>
+        <p class="lead">We settle in regulated Euros and Dollars, protect privacy on-device, and hold core patents with US parent Digitaura, Inc.</p>
+      </div>
+      <div class="slide-footer"><span>Moat &amp; IP</span><span>8 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <div class="slide-tag">Slide 9 · Why Riga, Latvia</div>
+        <h1>Our European Hub: Storeback Labs SIA.</h1>
+        <div class="grid-3">
+          <div class="box"><div class="metric">€531/mo</div><p>Flat startup tax regime + 45% LIAA R&amp;D reimbursement on future hires.</p></div>
+          <div class="box"><div class="metric">0% Tax</div><p>Zero corporate income tax on reinvested profits in Latvia.</p></div>
+          <div class="box"><div class="metric">Shipyard AI</div><p>Direct access to Riga's AI builders &amp; music.inc pilot ecosystem.</p></div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Latvia Advantage</span><span>9 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <div class="slide-tag">Slide 10 · Go-To-Market</div>
+        <h1>Start With Baltic Lighthouse Pilots.</h1>
+        <p class="lead">1. Partner with Riga tech leaders (music.inc, Shipyard AI). 2. Onboard 50 European SMEs. 3. Scale across Nordic &amp; EU B2B networks.</p>
+      </div>
+      <div class="slide-footer"><span>Go-To-Market</span><span>10 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <div class="slide-tag">Slide 11 · AI-Native Operating Model</div>
+        <h1>Solo-Founder Speed + Clean US/EU Structure.</h1>
+        <p class="lead">Investors back <strong>Digitaura, Inc. (US)</strong>. Wholly-owned <strong>Storeback Labs SIA (Riga)</strong> runs ultra-lean: an AI-native solo founder shipping what used to take a 5-person team.</p>
+      </div>
+      <div class="slide-footer"><span>Structure &amp; Capital Efficiency</span><span>11 / 12</span></div>
+    </section>
+
+    <section class="slide">
+      <div>
+        <div class="slide-tag">Slide 12 · The Ask</div>
+        <h1>Raising €150k–€250k Pre-Seed for 24 Months Runway.</h1>
+        <p class="lead">Because the core protocol and SDKs are already built, €150k–€250k + Latvia's Startup Law incentives fund <strong>24 months of runway</strong> to scale European pilots to 500 paid nodes.</p>
+      </div>
+      <div class="slide-footer"><span>Contact: protocol@digitaura.ai</span><span>12 / 12</span></div>
+    </section>
+  </main>
+
+  <script>
+    let current = 0;
+    const slides = document.querySelectorAll(".slide");
+    const counter = document.getElementById("counter");
+    function showSlide(i) {
+      slides[current].classList.remove("active");
+      current = (i + slides.length) % slides.length;
+      slides[current].classList.add("active");
+      counter.textContent = `${current + 1} / ${slides.length}`;
+    }
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") nextSlide();
+      if (e.key === "ArrowLeft") prevSlide();
+    });
+  </script>
+</body>
+</html>

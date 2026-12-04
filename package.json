@@ -12,7 +12,7 @@
     "type": "git",
     "url": "https://github.com/digitaura-ai/storeback-protocol.git"
   },
-  "author": "Digitaura AI, Inc.",
+  "author": "Digitaura, Inc.",
   "license": "Apache-2.0",
   "peerDependencies": {
     "xrpl": ">=3.0.0"

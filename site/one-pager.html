@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storeback — 1-Page Executive Summary</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+    .page {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 2.5rem;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+    }
+    .header h1 { font-size: 1.75rem; line-height: 1.15; }
+    .header p { color: #475569; font-size: 0.95rem; margin-top: 0.35rem; }
+    .badge {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 0.4rem; color: #0f172a; }
+    .card p { font-size: 0.9rem; color: #334155; }
+    .section { margin-bottom: 1.25rem; }
+    .section h2 { font-size: 1.05rem; margin-bottom: 0.45rem; color: #0f172a; }
+    .section p { font-size: 0.92rem; color: #334155; }
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.88rem;
+    }
+    .btn {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .page { border: none; padding: 0; }
+      .no-print { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <article class="page">
+    <header class="header">
+      <div>
+        <h1>Storeback: Pay-Per-Question Data for AI</h1>
+        <p>US Parent: <strong>Digitaura, Inc.</strong> · Riga R&amp;D Subsidiary: <strong>Storeback Labs SIA</strong></p>
+      </div>
+      <span class="badge">Live at storeback.org</span>
+    </header>
+
+    <div class="section">
+      <h2>The Idea in One Sentence</h2>
+      <p>Storeback is an automatic vending machine at your office door: visiting AI software pays <strong>€0.10 to €5.00 per question</strong>, and only safe, privacy-filtered answers leave your computer.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. The Problem</h2>
+        <p>Businesses refuse to upload private files to US clouds because of GDPR and trade secrets. Valuable company data sits unused.</p>
+      </div>
+      <div class="card">
+        <h2>2. How Storeback Works</h2>
+        <p>Files stay on the company's own computer. Visiting AI pays automatically in 3 seconds, and private names are removed before sending.</p>
+      </div>
+      <div class="card">
+        <h2>3. Real Examples</h2>
+        <p><strong>Music:</strong> €0.25 per song-rights check.<br><strong>Factories:</strong> €0.50 per stock check.<br><strong>Legal:</strong> €2.00 per tax-rule check.</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Business Model (&gt;92% Margin)</h2>
+        <p>Free open standard for fast adoption + <strong>0.5%–1.0%</strong> relay fee + <strong>€199–€499/mo</strong> business software for Euro payouts and GDPR filters.</p>
+      </div>
+      <div class="card">
+        <h2>The Ask &amp; AI-Native Leverage</h2>
+        <p>Raising <strong>€150k–€250k Pre-Seed</strong> into Digitaura, Inc. Core tech is already built by an AI-native solo founder; paired with Latvia's flat <strong>€531/mo</strong> startup tax &amp; LIAA support for <strong>Storeback Labs SIA</strong>, this funds <strong>24 months of runway</strong>.</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <span>Contact: <strong>protocol@digitaura.ai</strong> · <a href="/pitch.html">View 12-Slide Deck</a></span>
+      <button class="btn no-print" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </article>
+</body>
+</html>

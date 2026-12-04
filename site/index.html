@@ -3,27 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Storeback.org — Open HTTP 402 Micropayment Protocol &amp; SDKs (RFC-0402 v1.1)</title>
-  <meta name="description" content="Open Apache-2.0 specification (RFC-0402 v1.1) and Rust, Python, and TypeScript SDKs letting businesses sell live structured data to AI agents per query over HTTP 402, XRPL, and Base USDC.">
+  <title>Storeback — Get Paid When AI Uses Your Business Data</title>
+  <meta name="description" content="Free software and open standard letting businesses charge visiting AI software a small fee per question (€0.10 to €5.00) while keeping all private files on their own computer.">
   <link rel="canonical" href="https://storeback.org/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" href="/favicon.ico" sizes="any">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Storeback Protocol">
-  <meta property="og:title" content="Storeback.org — Open HTTP 402 Micropayment Protocol &amp; SDKs">
-  <meta property="og:description" content="Let AI agents pay per query for structured local business data over HTTP 402, XRP Ledger drops, and Base USDC — without uploading raw databases to the cloud.">
+  <meta property="og:site_name" content="Storeback">
+  <meta property="og:title" content="Storeback — Get Paid When AI Uses Your Business Data">
+  <meta property="og:description" content="An automatic vending machine at your office door: visiting AI software pays per question, and your private files never leave your computer.">
   <meta property="og:url" content="https://storeback.org/">
   <meta property="og:image" content="https://storeback.org/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Storeback.org — Open HTTP 402 Micropayment Protocol & Client SDKs">
+  <meta property="og:image:alt" content="Storeback — Get Paid When AI Uses Your Business Data">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Storeback.org — Open HTTP 402 Micropayment Protocol &amp; SDKs">
-  <meta name="twitter:description" content="Open RFC-0402 v1.1 wire spec and Rust, Python, and TypeScript SDKs for pay-per-query AI data access.">
+  <meta name="twitter:title" content="Storeback — Get Paid When AI Uses Your Business Data">
+  <meta name="twitter:description" content="Visiting AI software pays €0.10 to €5.00 per question while your private files stay on your own computer.">
   <meta name="twitter:image" content="https://storeback.org/og.png">
 
   <style>
@@ -381,6 +381,136 @@
       overflow-wrap: anywhere;
     }
 
+    /* Audience Mode Switch & Business View */
+    .mode-bar {
+      max-width: 1080px;
+      margin: 1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 0.25rem;
+      gap: 0.25rem;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 0.45rem 0.9rem;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mode-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .biz-hero {
+      max-width: 1080px;
+      margin: 2rem auto 2rem;
+      text-align: center;
+    }
+    .biz-hero h1 {
+      font-size: clamp(2rem, 4.2vw, 3.1rem);
+      line-height: 1.15;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+    .biz-hero p {
+      max-width: 680px;
+      margin: 0 auto 1.5rem;
+      font-size: 1.12rem;
+      color: var(--text-secondary);
+    }
+    .vending-sim {
+      max-width: 1080px;
+      margin: 0 auto 2.5rem;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.75rem;
+    }
+    .vending-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .vtab-btn {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .vtab-btn.active {
+      background: var(--emerald-soft);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--emerald);
+    }
+    .vending-flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .vstep {
+      background: rgba(4, 6, 12, 0.72);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1.15rem;
+    }
+    .vstep-num {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+    .vstep h3 {
+      font-size: 1rem;
+      margin-bottom: 0.45rem;
+    }
+    .vstep p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+    .vstep-price {
+      display: inline-block;
+      margin-top: 0.5rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .vstep-lock {
+      display: inline-block;
+      margin-top: 0.5rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
     /* Onboarding Grid */
     .act-grid {
       max-width: 1080px;
@@ -458,43 +588,115 @@
 <body>
 
   <div class="domain-strip" role="region" aria-label="Site guide">
-    <span><strong>storeback.org</strong> — Open RFC-0402 v1.1 Protocol Spec &amp; Client SDKs</span>
-    <span>Looking for the live edge relay &amp; directory? <a href="https://storeback.io">Visit storeback.io &rarr;</a></span>
+    <span><strong>storeback.org</strong> — Get paid when AI uses your business data</span>
+    <span>Looking for the live network directory? <a href="https://storeback.io">Visit storeback.io &rarr;</a></span>
   </div>
 
   <header>
     <div class="logo">
-      <span>Storeback Protocol</span>
-      <span class="logo-badge">RFC-0402 v1.1</span>
+      <span>Storeback</span>
+      <span class="logo-badge">Open Standard</span>
     </div>
     <nav aria-label="Primary">
-      <a href="#simulator">402 Walkthrough</a>
-      <a href="#specification">RFC-0402 Spec</a>
-      <a href="#sdks">Client SDKs</a>
-      <a href="#get-started">List / Query</a>
+      <a href="/pitch.html">Pitch Deck</a>
+      <a href="/one-pager.html">1-Page Summary</a>
+      <a href="#get-started" onclick="setAudienceMode('dev')">For Developers</a>
       <a href="https://github.com/digitaura-ai/storeback-protocol" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://storeback.io" style="color: var(--emerald); font-weight: 600;">Directory (storeback.io) &rarr;</a>
+      <a href="https://storeback.io" style="color: var(--emerald); font-weight: 600;">Live Directory (storeback.io) &rarr;</a>
     </nav>
   </header>
 
   <main>
-    <section class="hero">
-      <span class="hero-eyebrow">Apache-2.0 Open HTTP 402 Standard</span>
-      <h1>Let AI Agents Pay Per Query for Your Local Business Data</h1>
-      <p class="hero-lead">
-        Storeback is an open wire protocol (`RFC-0402 v1.1`) that turns a local database into a pay-per-query endpoint over HTTP 402, settled directly in XRP Ledger drops or Base USDC — without uploading raw records to a third-party cloud.
+  <div class="mode-bar">
+    <div class="mode-switch" role="group" aria-label="Audience mode">
+      <button type="button" class="mode-btn active" id="mode-biz" onclick="setAudienceMode('biz')">🏢 Business &amp; Investors (Simple View)</button>
+      <button type="button" class="mode-btn" id="mode-dev" onclick="setAudienceMode('dev')">💻 Technical &amp; Developer Docs</button>
+    </div>
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; font-size:0.86rem;">
+      <a href="/pitch.html" style="color:var(--accent); text-decoration:none; font-weight:600;">📊 View Investor Pitch Deck →</a>
+      <a href="/one-pager.html" style="color:var(--emerald); text-decoration:none; font-weight:600;">📄 1-Page Summary →</a>
+    </div>
+  </div>
+
+  <!-- BUSINESS & INVESTORS VIEW (DEFAULT — PLAIN ENGLISH) -->
+  <div id="biz-view">
+    <section class="biz-hero">
+      <h1>Get Paid When AI Uses Your Business Data.<br><span style="color:var(--accent);">Without Ever Uploading Your Files.</span></h1>
+      <p>
+        Storeback is free software that turns your computer into an automatic vending machine for AI. Visiting AI apps pay €0.10 to €5.00 per question, and only safe, approved answers leave your office.
       </p>
-      <p class="hero-example">
-        <strong>Who sells what, to whom, for how much:</strong> A machine shop lets external AI procurement agents pay <strong>$0.50</strong> per query to check stock and lead times, returning privacy-scrubbed JSON directly from the shop's own computer.
-      </p>
-      <div class="cta-group">
-        <a href="#get-started" class="btn btn-primary">List Your Data</a>
-        <a href="#sdks" class="btn btn-outline">Query as an Agent (SDKs)</a>
-        <a href="#simulator" class="btn btn-outline">Run Simulated 402 Flow</a>
+      <div class="cta-group" style="justify-content:center;">
+        <a href="/pitch.html" class="btn btn-primary">View 12-Slide Pitch Deck</a>
+        <a href="/one-pager.html" class="btn btn-outline">Read 1-Page Summary</a>
+        <button type="button" class="btn btn-outline" onclick="setAudienceMode('dev')">View Technical Docs</button>
       </div>
     </section>
 
-    <!-- Honest Badged Protocol Walkthrough + Real Relay Health Ping -->
+    <section class="vending-sim" aria-label="15-Second Visual Vending Machine Simulator">
+      <div style="text-align:center; margin-bottom:1.1rem;">
+        <span class="sim-badge-demo" style="margin-bottom:0.5rem; display:inline-block;">15-SECOND VISUAL DEMO</span>
+        <h2 style="font-size:1.35rem;">See How Storeback Works in 3 Simple Steps</h2>
+      </div>
+      <div class="vending-tabs" role="tablist">
+        <button type="button" class="vtab-btn active" id="vtab-music" onclick="selectBizVertical('music')">🎵 Music &amp; Creative Rights</button>
+        <button type="button" class="vtab-btn" id="vtab-factory" onclick="selectBizVertical('factory')">⚙️ Factory &amp; Supply Chain</button>
+        <button type="button" class="vtab-btn" id="vtab-legal" onclick="selectBizVertical('legal')">⚖️ Legal &amp; Tax Research</button>
+      </div>
+      <div class="vending-flow">
+        <div class="vstep">
+          <div class="vstep-num">Step 1 · AI Asks a Question</div>
+          <h3 id="vs1-title">AI App Checks Song Rights</h3>
+          <p id="vs1-desc">An AI video editor asks: "Is Track #402 cleared for commercial use in Europe?"</p>
+        </div>
+        <div class="vstep">
+          <div class="vstep-num">Step 2 · Paid at the Door</div>
+          <h3 id="vs2-title">Automatic Micro-Payment</h3>
+          <p id="vs2-desc">The AI software pays €0.25 automatically. The payment settles in 3 seconds with no invoices.</p>
+          <span class="vstep-price" id="vs2-price">€0.25 Earned</span>
+        </div>
+        <div class="vstep">
+          <div class="vstep-num">Step 3 · Safe Answer Out</div>
+          <h3 id="vs3-title">Only the Answer Leaves</h3>
+          <p id="vs3-desc">Storeback replies "Yes, cleared." Your master audio files and private contracts stay locked on your computer.</p>
+          <span class="vstep-lock" id="vs3-lock">🔒 Master Files Stay Home</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="act-grid" aria-label="Why Businesses Choose Storeback">
+      <div class="card">
+        <h3>🔒 Keep Your Files at Home</h3>
+        <p>You never upload your database to a cloud marketplace. Everything stays on your own computer in your own office.</p>
+      </div>
+      <div class="card">
+        <h3>🇪🇺 Built for European Privacy (GDPR)</h3>
+        <p>Private names, client details, and trade secrets are automatically removed before any answer leaves your door.</p>
+      </div>
+      <div class="card">
+        <h3>💶 Turn Existing Data Into Cash</h3>
+        <p>Businesses earn €1,500 to €5,000+ per month from AI agents querying their catalogs, stock levels, or research.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- DEVELOPER & PROTOCOL VIEW (HIDDEN BY DEFAULT) -->
+  <div id="dev-view" style="display:none;">
+    <section class="hero">
+      <span class="hero-eyebrow">Open Standard (Apache 2.0)</span>
+      <h1>Let AI Software Pay Per Question for Your Business Data</h1>
+      <p class="hero-lead">
+        Storeback lets any business charge visiting AI software a small fee per question (like €0.25 or $0.50), paid automatically in 3 seconds — while keeping all private files safely on the company's own computer.
+      </p>
+      <p class="hero-example">
+        <strong>Real-world example:</strong> A machine shop charges visiting AI buyer bots <strong>$0.50</strong> per question to check live stock and delivery times, sending back a clean answer straight from the shop's own computer.
+      </p>
+      <div class="cta-group">
+        <a href="#get-started" class="btn btn-primary">List Your Data</a>
+        <a href="#sdks" class="btn btn-outline">Developer SDKs</a>
+        <a href="#simulator" class="btn btn-outline">Run Technical Demo</a>
+      </div>
+    </section>
+
     <section class="simulator-section" id="simulator">
       <div class="sim-header">
         <div class="sim-title">
@@ -709,7 +911,7 @@ let hdr = challenge.to_header_value();</div>
       <strong>Two-Domain Guide:</strong> <strong>storeback.org</strong> hosts the open RFC-0402 v1.1 protocol specification &amp; SDKs · <a href="https://storeback.io"><strong>storeback.io</strong></a> hosts the live Cloudflare edge relay &amp; node directory.
     </p>
     <p>
-      Authored &amp; stewarded by <a href="https://getdigitaura.com" target="_blank" rel="noopener">Digitaura AI, Inc.</a> · Released under the <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/LICENSE" target="_blank" rel="noopener">Apache 2.0 License</a> · Contact <a href="mailto:protocol@digitaura.ai">protocol@digitaura.ai</a>
+      Authored &amp; stewarded by <a href="https://getdigitaura.com" target="_blank" rel="noopener">Digitaura, Inc.</a> · Released under the <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/LICENSE" target="_blank" rel="noopener">Apache 2.0 License</a> · Contact <a href="mailto:protocol@digitaura.ai">protocol@digitaura.ai</a>
     </p>
   </footer>
 
@@ -890,6 +1092,73 @@ let hdr = challenge.to_header_value();</div>
         out.style.color = "#fbbf24";
         out.textContent = "// Could not reach https://relay.storeback.io/v1/storeback/health from this browser context.";
       }
+    }
+
+  <script>
+    const bizVerticals = {
+      music: {
+        s1Title: "AI App Checks Song Rights",
+        s1Desc: 'An AI video editor asks: "Is Track #402 cleared for commercial use in Europe?"',
+        s2Title: "Automatic Micro-Payment",
+        s2Desc: "The AI software pays €0.25 automatically. The payment settles in 3 seconds with no invoices.",
+        s2Price: "€0.25 Earned",
+        s3Title: "Only the Answer Leaves",
+        s3Desc: 'Storeback replies "Yes, cleared." Your master audio files and private contracts stay locked on your computer.',
+        s3Lock: "🔒 Master Files Stay Home"
+      },
+      factory: {
+        s1Title: "AI Buyer Checks Stock",
+        s1Desc: 'A procurement bot asks: "Do you have 50mm titanium rod in stock in Riga?"',
+        s2Title: "Automatic Micro-Payment",
+        s2Desc: "The buyer's AI pays €0.50 automatically before your system checks inventory.",
+        s2Price: "€0.50 Earned",
+        s3Title: "Only Stock & Lead Time Leave",
+        s3Desc: 'Storeback replies "420 units ready, 4-day delivery." Your customer list and supplier costs stay locked.',
+        s3Lock: "🔒 Supplier Costs Stay Home"
+      },
+      legal: {
+        s1Title: "AI Assistant Checks Tax Rules",
+        s1Desc: 'An accounting app asks: "What is the Baltic VAT rule for cross-border digital services?"',
+        s2Title: "Automatic Micro-Payment",
+        s2Desc: "The accounting app pays €2.00 automatically for your firm's verified research.",
+        s2Price: "€2.00 Earned",
+        s3Title: "Only the Summary Leaves",
+        s3Desc: "Storeback sends the verified tax rule. Client files and private memos never leave your office.",
+        s3Lock: "🔒 Client Files Stay Home"
+      }
+    };
+
+    function setAudienceMode(mode) {
+      const bizView = document.getElementById("biz-view");
+      const devView = document.getElementById("dev-view");
+      const btnBiz = document.getElementById("mode-biz");
+      const btnDev = document.getElementById("mode-dev");
+      if (mode === "dev") {
+        bizView.style.display = "none";
+        devView.style.display = "block";
+        btnBiz.classList.remove("active");
+        btnDev.classList.add("active");
+      } else {
+        bizView.style.display = "block";
+        devView.style.display = "none";
+        btnDev.classList.remove("active");
+        btnBiz.classList.add("active");
+      }
+    }
+
+    function selectBizVertical(key) {
+      const v = bizVerticals[key];
+      if (!v) return;
+      document.querySelectorAll(".vtab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("vtab-" + key).classList.add("active");
+      document.getElementById("vs1-title").textContent = v.s1Title;
+      document.getElementById("vs1-desc").textContent = v.s1Desc;
+      document.getElementById("vs2-title").textContent = v.s2Title;
+      document.getElementById("vs2-desc").textContent = v.s2Desc;
+      document.getElementById("vs2-price").textContent = v.s2Price;
+      document.getElementById("vs3-title").textContent = v.s3Title;
+      document.getElementById("vs3-desc").textContent = v.s3Desc;
+      document.getElementById("vs3-lock").textContent = v.s3Lock;
     }
 
     async function submitInterest(event, role) {
