@@ -116,7 +116,7 @@
           <li><div class="step-body"><strong><code>storeback init</code></strong><p>Create your seller identity, pick the file and approved fields, and write the signed catalog manifest.</p></div></li>
           <li><div class="step-body"><strong><code>storeback preview &lt;dataset&gt;</code></strong><p>See the exact JSON a paying buyer would receive, locally, with no network traffic.</p></div></li>
           <li><div class="step-body"><strong><code>storeback serve</code></strong><p>Run the seller in the foreground. The hardened container serves HTTP on <code>127.0.0.1:8402</code>.</p></div></li>
-          <li><div class="step-body"><strong><code>storeback pause</code></strong> / <strong><code>storeback audit verify</code></strong><p>Stop sharing instantly, then check that your local audit log is intact.</p></div></li>
+          <li><div class="step-body"><strong><code>storeback pause</code></strong> / <strong><code>storeback audit verify</code></strong><p>Stop sharing instantly: the running container refuses every request with <code>HTTP 503</code> while paused. Then check that your local audit log is intact.</p></div></li>
         </ol>
       </div>
     </section>
@@ -242,7 +242,7 @@ Shutdown signal received. Audit log flushed and synced.</code></pre></div>
 
         <article class="cmd" id="cmd-pause">
           <div class="cmd-head"><h3>4 · Stop sharing instantly</h3><code>storeback pause</code></div>
-          <p>Writes a private (<code>0600</code>) <code>paused</code> marker in the state directory, appends a <code>sharing_paused</code> audit entry, and seals and syncs the audit log. <code>storeback resume</code> removes the marker and records <code>sharing_resumed</code>. To stop a container outright, run <code>docker stop storeback-seller</code>.</p>
+          <p>Writes a private (<code>0600</code>) <code>paused</code> marker in the state directory, appends a <code>sharing_paused</code> audit entry, and seals and syncs the audit log. This is a live kill switch: while the marker exists, the running container checks for <code>/state/paused</code> on every incoming request and answers <code>HTTP 503</code> with <code>error_code: "sharing_paused"</code>, before authentication or any <code>HTTP 402</code> challenge. Paused responses carry zero data, and no adapter is called. <code>storeback resume</code> removes the marker, records <code>sharing_resumed</code>, and serving resumes on the next request without a restart. To stop the container itself, run <code>docker stop storeback-seller</code>.</p>
           <div class="code"><div class="code-head"><span class="code-label">pause.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy pause.sh">Copy</button></div><pre><code>storeback pause --state-dir ./state
 storeback resume --state-dir ./state
 docker stop storeback-seller</code></pre></div>
@@ -420,7 +420,7 @@ Audit log mismatch at entry #1. One or more records were altered or removed.</co
           <article class="docs-card guarantee">
             <span class="guarantee-num">06</span>
             <h3>Tamper-evident audit log and instant off switch</h3>
-            <p>Local events are appended to a hash-chained <code>audit.jsonl</code> with a chain head signed by your seller <code>did:key</code>. Entries record sequence, timestamp, event, transaction hash, rail, amount, slug, rows returned, and buyer. Check it with <code>storeback audit verify</code>. Stop sharing with <code>storeback pause</code> or <code>docker stop storeback-seller</code>.</p>
+            <p>Local events are appended to a hash-chained <code>audit.jsonl</code> with a chain head signed by your seller <code>did:key</code>. Entries record sequence, timestamp, event, transaction hash, rail, amount, slug, rows returned, and buyer. Check it with <code>storeback audit verify</code>. Stop sharing with <code>storeback pause</code>, which makes the running container answer every request with <code>HTTP 503</code> <code>sharing_paused</code> and no data until <code>storeback resume</code>, or stop the container with <code>docker stop storeback-seller</code>.</p>
           </article>
         </div>
       </div>
