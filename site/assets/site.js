@@ -1,4 +1,4 @@
-/* storeback.org — Wave 2A client. No inline handlers; all events are bound here. */
+/* storeback.org — Design System v1 client (from Wave 2A). No inline handlers; all events are bound here. */
 (function () {
   "use strict";
 
@@ -342,6 +342,8 @@
     });
     all.forEach(function (r) { if (HEADER_ORDER.indexOf(r.name) === -1) rows.push(r); });
 
+    updateReadout(status, rows, body);
+
     if (rows.length) {
       out.appendChild(renderRows(rows));
     } else {
@@ -394,6 +396,99 @@
     }
   }
 
+
+  /* [ SETTLEMENT READOUT ] — filled only from the live probe response. */
+  function setText(id, text) {
+    var node = document.getElementById(id);
+    if (node) node.textContent = text;
+  }
+
+  function setBadge(id, cls, text) {
+    var node = document.getElementById(id);
+    if (!node) return;
+    node.className = "badge " + cls;
+    node.textContent = text;
+  }
+
+  function setDemoStatus(text) {
+    var demo = document.querySelector("[data-demo-status]");
+    if (demo) demo.textContent = text;
+  }
+
+  function resetReadout(statusText) {
+    setText("ro-drops", "— drops");
+    setText("ro-xrp", "— XRP");
+    setText("ro-micros", "— USDC micros");
+    setText("ro-version", "RFC-0402 / v1.2");
+    ["ro-slug", "ro-nonce", "ro-expires", "ro-xrpl", "ro-base"].forEach(function (id) { setText(id, "—"); });
+    setBadge("ro-status", "badge-neutral", statusText);
+    setDemoStatus("probe to check");
+    var cb = document.getElementById("probe-challenge-badge");
+    if (cb) cb.hidden = true;
+  }
+
+  function updateReadout(status, rows, body) {
+    var values = {};
+    rows.forEach(function (r) { if (!(r.name in values)) values[r.name] = r.value; });
+    function v(name) { return values[name] !== undefined && values[name] !== "" ? values[name] : null; }
+
+    if (status !== 402) {
+      resetReadout("HTTP " + status + " · no challenge");
+      setDemoStatus("HTTP " + status);
+      return;
+    }
+    // Only present a live challenge when the response actually carries the
+    // v1.2 challenge markers (version plus nonce or challenge id).
+    var hasMarkers = !!v("x-storeback-version") && !!(v("x-storeback-nonce") || v("x-storeback-challenge-id"));
+    if (!hasMarkers) {
+      resetReadout("HTTP 402 · challenge headers not readable");
+      setDemoStatus("HTTP 402 · unrecognized");
+      return;
+    }
+    var drops = v("x-storeback-price-drops");
+    var xrp = v("x-storeback-price-xrp");
+    var micros = v("x-storeback-price-usdc-micros");
+    setText("ro-drops", drops !== null ? drops + " drops" : "— drops");
+    setText("ro-xrp", xrp !== null ? xrp + " XRP" : "— XRP");
+    setText("ro-micros", micros !== null ? micros + " USDC micros" : "— USDC micros");
+    setText("ro-version", "RFC-0402 / v" + v("x-storeback-version"));
+    setText("ro-slug", v("x-storeback-slug") || "—");
+    setText("ro-nonce", v("x-storeback-nonce") || v("x-storeback-challenge-id") || "—");
+    var expires = v("x-storeback-expires-at") || v("x-storeback-expires");
+    setText("ro-expires", expires || "—");
+    setText("ro-xrpl", v("x-storeback-recipient-xrpl") || v("x-storeback-destination") || "—");
+    setText("ro-base", v("x-storeback-recipient-base-usdc") || "—");
+
+    var verified = body && body.settlement_verified_onchain === true;
+    if (verified) {
+      setBadge("ro-status", "badge-live", "Live verified · settlement_verified_onchain: true");
+    } else {
+      setBadge("ro-status", "badge-challenge", "HTTP 402 challenge · unpaid");
+    }
+    var cb = document.getElementById("probe-challenge-badge");
+    if (cb) cb.hidden = false;
+    setDemoStatus("HTTP 402 live");
+  }
+
+  function initProbeLinks() {
+    $all("[data-run-probe]").forEach(function (link) {
+      link.addEventListener("click", function (ev) {
+        if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+        var btn = $("#probe-btn");
+        var target = document.getElementById("probe");
+        if (!btn || !target) return;
+        ev.preventDefault();
+        var menu = document.getElementById("mobile-menu");
+        if (menu && !menu.hidden) {
+          var toggle = $("[data-menu-toggle]");
+          if (toggle) toggle.click();
+        }
+        target.scrollIntoView({ block: "start" });
+        if (!btn.disabled) btn.click();
+      });
+    });
+  }
+
   function initProbe() {
     var btn = $("#probe-btn");
     var out = $("#probe-result");
@@ -402,6 +497,7 @@
       btn.disabled = true;
       var label = btn.textContent;
       btn.textContent = "Sending…";
+      resetReadout("Sending unpaid request…");
       out.textContent = "";
       out.appendChild(el("p", "probe-idle", "Sending unpaid GET to demo.storeback.io…"));
       var started = performance.now();
@@ -426,6 +522,8 @@
               : "The response arrived but could not be displayed (") +
             (err && err.message ? err.message : "unknown error") + "). Try the curl command below."));
           out.appendChild(row);
+          resetReadout("Probe did not complete");
+          setDemoStatus("probe failed");
         })
         .then(function () {
           btn.disabled = false;
@@ -440,6 +538,7 @@
     initTabs();
     initCopy();
     initProbe();
+    initProbeLinks();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
