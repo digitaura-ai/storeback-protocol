@@ -44,7 +44,7 @@ code, pre, kbd { font-family: var(--sb-font-mono); font-variant-numeric: tabular
 .brand .mark { width: 38px; height: 28px; display: block; flex: none; }
 .mark .mark-left { fill: var(--sb-mark-left); }
 .mark .mark-right { fill: #C6FF3D; }
-.brand-word { font-weight: 700; font-size: 20px; letter-spacing: var(--sb-tracking-display); }
+.brand-word { font-family: var(--sb-font-sans); font-weight: 700; font-size: 22px; letter-spacing: var(--sb-tracking-display); }
 .brand-badge {
   font-family: var(--sb-font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.04em;
   color: var(--sb-ink-muted); border: var(--sb-hairline) solid var(--sb-border-hairline);
@@ -150,10 +150,10 @@ code, pre, kbd { font-family: var(--sb-font-mono); font-variant-numeric: tabular
 .hero { padding: 72px 0 56px; }
 h1.sb-display {
   margin: 0 0 24px; max-width: 22ch;
-  font-family: var(--sb-font-sans); font-weight: 700;
-  font-size: 68px; line-height: 1.04; letter-spacing: var(--sb-tracking-display);
+  font-family: var(--sb-font-display); font-weight: 700;
+  font-size: 60px; line-height: 66px; letter-spacing: -0.015em;
 }
-.hero-lead { margin: 0; max-width: 70ch; font-size: 18px; line-height: 1.6; color: var(--sb-ink-secondary); }
+.hero-lead { margin: 0; max-width: 70ch; font-size: 18px; line-height: 28px; font-weight: 400; color: var(--sb-ink-secondary); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 
 .spec-bar {
@@ -181,8 +181,8 @@ h1.sb-display {
 .section { padding: 64px 0; border-top: var(--sb-hairline) solid var(--sb-border-hairline); }
 .section-head { max-width: 76ch; margin-bottom: 28px; }
 h2 {
-  margin: 0 0 12px; font-size: 34px; line-height: 1.12; font-weight: 700;
-  letter-spacing: var(--sb-tracking-display);
+  margin: 0 0 12px; font-size: 28px; line-height: 1.2; font-weight: 700;
+  font-family: var(--sb-font-display); letter-spacing: -0.015em;
 }
 h2 .h2-index {
   font-family: var(--sb-font-mono); font-weight: 600; font-size: 0.5em;
@@ -284,8 +284,8 @@ h3 { margin: 0 0 8px; font-size: 18px; line-height: 24px; font-weight: 700; lett
   padding: 16px;
 }
 .readout-big {
-  display: block; font-family: var(--sb-font-mono); font-variant-numeric: tabular-nums;
-  font-size: 24px; font-weight: 700; letter-spacing: -0.01em; color: var(--sb-ink-primary);
+  display: block; font-family: var(--sb-font-display); font-variant-numeric: tabular-nums;
+  font-size: 28px; font-weight: 700; letter-spacing: -0.01em; color: var(--sb-ink-primary);
   overflow-wrap: anywhere;
 }
 .readout-sub {
@@ -436,8 +436,8 @@ code { overflow-wrap: anywhere; }
   .step:first-child { border-top: 0; }
   .qs-card + .qs-card { border-left: 0; border-top: var(--sb-hairline) solid var(--sb-border-hairline); }
   .hero { padding: 40px 0 36px; }
-  h1.sb-display { font-size: 40px; line-height: 1.06; max-width: none; }
-  h2 { font-size: 26px; line-height: 1.18; }
+  h1.sb-display { font-size: 40px; line-height: 44px; max-width: none; }
+  h2 { font-size: 24px; line-height: 1.2; }
   h2 .h2-index { display: block; margin: 0 0 6px; font-size: 12px; vertical-align: baseline; }
   .hero-lead { font-size: 16px; }
   .section { padding: 44px 0; }
@@ -473,4 +473,22 @@ code { overflow-wrap: anywhere; }
 @media (max-width: 980px) {
   .nav-cta { display: none; }
   .eyebrow { max-width: 100%; }
+}
+
+.not-found h1 { font-family: var(--sb-font-display); font-weight: 700; }
+
+/* Keep the hero eyebrow on one line on narrow phones. */
+@media (max-width: 420px) {
+  .hero .eyebrow {
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+    padding: 5px 7px;
+    white-space: nowrap;
+  }
+}
+
+/* 22px wordmark: keep the 360px header inside the viewport. */
+@media (max-width: 374px) {
+  .nav-row { gap: 10px; }
+  .brand { gap: 8px; }
 }
