@@ -1,0 +1,29 @@
+{
+  "description": "Reference seller sample catalog of machine-shop inventory and an intentionally empty dataset for error-path checks.",
+  "topics": ["inventory", "catalog"],
+  "datasets": [
+    {
+      "slug": "inventory-precision-parts",
+      "title": "Precision parts inventory",
+      "topics": ["inventory"],
+      "records": [
+        { "sku": "TI-6AL-4V-BAR", "alloy": "Ti-6Al-4V", "qty": 18, "lead_time_days": 6 },
+        { "sku": "SS-316L-PLATE", "alloy": "316L", "qty": 42, "lead_time_days": 4 }
+      ]
+    },
+    {
+      "slug": "catalog-services",
+      "title": "Shop service catalog",
+      "topics": ["catalog"],
+      "records": [
+        { "service": "5-axis milling", "rate_usd_per_hour": 145, "available": true }
+      ]
+    },
+    {
+      "slug": "empty-catalog",
+      "title": "Empty dataset used to verify 422 handling",
+      "topics": ["catalog"],
+      "records": []
+    }
+  ]
+}

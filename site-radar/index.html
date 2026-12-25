@@ -460,6 +460,12 @@
       color: var(--amber);
       font-weight: 700;
     }
+    .badge-verified {
+      background: var(--accent-soft);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--accent-strong);
+      font-weight: 700;
+    }
     .listing-price {
       text-align: right;
       flex-shrink: 0;
@@ -646,6 +652,16 @@
         <div class="stat-note" id="note-manifests">Signed JSON-LD <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/schemas/datacatalog.json" target="_blank" rel="noopener">DataCatalog</a></div>
       </div>
       <div class="stat-card">
+        <div class="stat-val" id="val-queries">0</div>
+        <div class="stat-label">Network Queries</div>
+        <div class="stat-note" id="note-queries">Live <code>total_queries_served</code> from relay telemetry</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="val-drops" style="color: var(--accent-strong);">0</div>
+        <div class="stat-label">XRPL Drops Settled</div>
+        <div class="stat-note" id="note-drops">Live <code>total_xrpl_drops_settled</code> from relay telemetry</div>
+      </div>
+      <div class="stat-card">
         <div class="stat-val" style="color: var(--amber);">RFC-0402 §4</div>
         <div class="stat-label">Signed Dispute Receipts</div>
         <div class="stat-note">Spec &amp; test target: <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/RFC-0402.md#4-hardware-attested-dispute--micro-refund-headers" target="_blank" rel="noopener">RFC-0402 §4</a></div>
@@ -789,7 +805,54 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
     let activeTag = "all";
     let liveManifests = [];
     let liveNodeCount = 0;
+    let liveQueriesServed = 0;
+    let liveXrplDropsSettled = 0;
+    let liveBaseUsdcMicroSettled = 0;
     let relayLoaded = false;
+
+    function asNonNegInt(value) {
+      if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
+        return Math.trunc(value);
+      }
+      if (typeof value === "string" && /^[0-9]+$/.test(value)) {
+        return Number(value);
+      }
+      return null;
+    }
+
+    function extractTelemetry(payload) {
+      if (!payload || typeof payload !== "object") return null;
+      const nested = payload.telemetry || (payload.data && payload.data.telemetry) || null;
+      const source = nested && typeof nested === "object" ? nested : payload;
+      const queries = asNonNegInt(source.total_queries_served);
+      const drops = asNonNegInt(source.total_xrpl_drops_settled);
+      const usdc = asNonNegInt(source.total_base_usdc_micro_settled);
+      if (queries === null && drops === null && usdc === null) return null;
+      return {
+        queries: queries === null ? 0 : queries,
+        drops: drops === null ? 0 : drops,
+        usdc: usdc === null ? 0 : usdc
+      };
+    }
+
+    function formatCount(value) {
+      return Number(value || 0).toLocaleString("en-US");
+    }
+
+    function applyLiveTelemetry() {
+      const queriesEl = document.getElementById("val-queries");
+      const dropsEl = document.getElementById("val-drops");
+      const dropsNote = document.getElementById("note-drops");
+      if (queriesEl) queriesEl.textContent = formatCount(liveQueriesServed);
+      if (dropsEl) dropsEl.textContent = formatCount(liveXrplDropsSettled);
+      if (dropsNote) {
+        if (liveBaseUsdcMicroSettled > 0) {
+          dropsNote.textContent = "Base micro-USDC settled: " + formatCount(liveBaseUsdcMicroSettled);
+        } else {
+          dropsNote.innerHTML = 'Live <code>total_xrpl_drops_settled</code> from relay telemetry';
+        }
+      }
+    }
 
     function setDisplayMode(mode) {
       displayMode = mode;
@@ -834,11 +897,17 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
       const xrp = (drops / 1000000).toFixed(2);
       const usdc = (usdcMicro / 1000000).toFixed(2);
       const topics = Array.isArray(m.topics) ? m.topics : [];
+      const badges = ["LIVE RELAY", ...(topics.slice(0, 2))];
+      if (m.signature_verified === true) {
+        badges.push("verified did:key");
+      }
       return {
         slug: m.subdomain || m.node_id || "live-node",
         desc: m.description || `Live announced endpoint (${m.dataset_count || 1} dataset${(m.dataset_count || 1) === 1 ? "" : "s"}): ${topics.join(", ") || "structured manifest"}.`,
         tags: topics.join(" ").toLowerCase() + " inventory catalog benchmarks",
-        badges: ["LIVE RELAY", ...(topics.slice(0, 2))],
+        badges,
+        did: typeof m.did === "string" ? m.did : "",
+        signatureVerified: m.signature_verified === true,
         priceText: `${xrp} XRP / ${usdc} USDC`,
         subText: `${Math.round(drops / 1000)}k drops · ${Math.round(usdcMicro / 1000)}k μUSDC`,
         isDemo: false
@@ -913,7 +982,12 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
 
         item.badges.forEach((bText, idx) => {
           const b = document.createElement("span");
-          b.className = idx === 0 && !item.isDemo ? "badge badge-accent" : "badge";
+          if (bText === "verified did:key") {
+            b.className = "badge badge-verified";
+            b.title = item.did || "Relay verified this manifest signature";
+          } else {
+            b.className = idx === 0 && !item.isDemo ? "badge badge-accent" : "badge";
+          }
           b.textContent = bText;
           badges.appendChild(b);
         });
@@ -958,22 +1032,44 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
           }
         }
 
+        let telemetry = null;
         if (dirRes.ok) {
           const dir = await dirRes.json();
           const isRealLive = dir.status === "live";
-          liveManifests = isRealLive && Array.isArray(dir.manifests) ? dir.manifests : [];
+          const manifests = Array.isArray(dir.manifests)
+            ? dir.manifests
+            : (dir.data && Array.isArray(dir.data.manifests) ? dir.data.manifests : []);
+          liveManifests = isRealLive && Array.isArray(manifests) ? manifests : [];
           liveNodeCount = typeof dir.total_active_nodes === "number" && isRealLive
             ? dir.total_active_nodes
             : liveManifests.length;
+          telemetry = extractTelemetry(dir);
           relayLoaded = true;
           statusText.textContent = `Relay healthy (x402/1.1) · ${liveNodeCount} active node${liveNodeCount === 1 ? "" : "s"} reporting`;
         } else {
           statusText.textContent = "Relay reachable · 0 active nodes reporting";
         }
+
+        if (!telemetry) {
+          try {
+            const telRes = await fetch("https://relay.storeback.io/v1/storeback/telemetry");
+            if (telRes.ok) telemetry = extractTelemetry(await telRes.json());
+          } catch (_) {
+            telemetry = null;
+          }
+        }
+
+        liveQueriesServed = telemetry ? telemetry.queries : 0;
+        liveXrplDropsSettled = telemetry ? telemetry.drops : 0;
+        liveBaseUsdcMicroSettled = telemetry ? telemetry.usdc : 0;
       } catch (_) {
         statusText.textContent = "Live relay status check offline · showing verified 0 baseline";
+        liveQueriesServed = 0;
+        liveXrplDropsSettled = 0;
+        liveBaseUsdcMicroSettled = 0;
       }
 
+      applyLiveTelemetry();
       if (displayMode === "live") {
         document.getElementById("val-nodes").textContent = String(liveNodeCount);
         document.getElementById("val-manifests").textContent = String(liveManifests.length);
@@ -1016,6 +1112,7 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
       feedback.textContent = "Opened your email client to protocol@digitaura.ai.";
     }
 
+    applyLiveTelemetry();
     renderDirectory();
     syncLiveRelay();
   </script>
