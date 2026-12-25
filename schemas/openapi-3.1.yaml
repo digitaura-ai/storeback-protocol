@@ -1,0 +1,261 @@
+openapi: 3.1.0
+info:
+  title: Storeback RFC-0402 v1.2 Wire API
+  version: 1.2.0
+  summary: HTTP 402 micropayment query, proof retry, and refund endpoints.
+  description: |
+    Canonical Storeback wire contract. Challenge and refund headers use the
+    `X-Storeback-*` prefix. Settlement amounts are integer drops and micro-USDC.
+  license:
+    name: Apache-2.0
+    url: https://storeback.org/LICENSE
+servers:
+  - url: https://{nodeHost}
+    variables:
+      nodeHost:
+        default: example-shop.local
+paths:
+  /v1/storeback/query:
+    get:
+      operationId: queryDataset
+      summary: Probe or settle a protected dataset query
+      parameters:
+        - $ref: "#/components/parameters/Slug"
+        - $ref: "#/components/parameters/AuthorizationProof"
+        - $ref: "#/components/parameters/XPaymentProof"
+      responses:
+        "200":
+          description: Paid query succeeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuerySuccess"
+        "402":
+          description: Payment required or settlement rejected
+          headers:
+            WWW-Authenticate:
+              schema: { type: string }
+            X-Storeback-Version:
+              schema: { type: string, example: "1.2" }
+            X-Storeback-Slug:
+              schema: { type: string }
+            X-Storeback-Price-Drops:
+              schema: { type: integer, format: int64 }
+            X-Storeback-Price-XRP:
+              schema: { type: string }
+            X-Storeback-Price-USDC-Micros:
+              schema: { type: integer, format: int64 }
+            X-Storeback-Price-USDC:
+              schema: { type: string }
+            X-Storeback-Recipient-XRPL:
+              schema: { type: string }
+            X-Storeback-Recipient-Base-USDC:
+              schema: { type: string }
+            X-Storeback-Nonce:
+              schema: { type: string }
+            X-Storeback-Expires:
+              schema: { type: integer, format: int64 }
+            X-Storeback-Digest:
+              schema: { type: string, minLength: 64, maxLength: 64 }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProtocolError"
+        "404":
+          description: Unknown dataset slug
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProtocolError"
+    post:
+      operationId: queryDatasetPost
+      summary: Probe or settle a protected dataset query via POST
+      parameters:
+        - $ref: "#/components/parameters/Slug"
+        - $ref: "#/components/parameters/AuthorizationProof"
+        - $ref: "#/components/parameters/XPaymentProof"
+      responses:
+        "200":
+          description: Paid query succeeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuerySuccess"
+        "402":
+          description: Payment required or settlement rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProtocolError"
+  /v1/storeback/manifest:
+    get:
+      operationId: getManifest
+      summary: Fetch the signed JSON-LD DataCatalog manifest
+      responses:
+        "200":
+          description: Signed catalog
+          content:
+            application/ld+json:
+              schema:
+                $ref: "./datacatalog.json"
+  /v1/storeback/refund:
+    post:
+      operationId: requestRefund
+      summary: Submit a hardware-attested dispute and receive refund headers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefundRequest"
+      responses:
+        "200":
+          description: Refund receipt issued
+          headers:
+            X-Storeback-Refund-Id:
+              schema: { type: string }
+            X-Storeback-Refund-Orig-Tx:
+              schema: { type: string }
+            X-Storeback-Refund-Chain:
+              schema: { type: string, enum: [xrpl, base] }
+            X-Storeback-Refund-Reason:
+              schema:
+                type: string
+                enum:
+                  - schema_mismatch
+                  - payload_corrupted
+                  - tqi_below_threshold
+                  - timeout_breach
+            X-Storeback-Refund-Drops:
+              schema: { type: integer, format: int64 }
+            X-Storeback-Refund-USDC-Micros:
+              schema: { type: integer, format: int64 }
+            X-Storeback-Enclave-Key:
+              schema: { type: string }
+            X-Storeback-Hardware-Sig:
+              schema: { type: string }
+            X-Storeback-Refund-Issued:
+              schema: { type: integer, format: int64 }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefundReceipt"
+        "400":
+          description: Malformed dispute body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProtocolError"
+        "402":
+          description: Dispute rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProtocolError"
+components:
+  parameters:
+    Slug:
+      name: slug
+      in: query
+      required: true
+      schema:
+        type: string
+        example: inventory-precision-parts
+    AuthorizationProof:
+      name: Authorization
+      in: header
+      required: false
+      schema:
+        type: string
+        example: x402 tx_hash=ABCDEF nonce=00112233445566778899aabbccddeeff chain=xrpl
+    XPaymentProof:
+      name: X-PAYMENT
+      in: header
+      required: false
+      schema:
+        type: string
+  schemas:
+    ProtocolError:
+      type: object
+      required: [error, message, status_code, protocol]
+      properties:
+        error:
+          type: string
+          enum:
+            - payment_required
+            - challenge_expired
+            - nonce_mismatch
+            - nonce_replayed
+            - tx_replayed
+            - insufficient_amount
+            - recipient_mismatch
+            - digest_mismatch
+            - invalid_proof
+            - unsupported_chain
+            - invalid_request
+            - unknown_slug
+        message:
+          type: string
+        status_code:
+          type: integer
+        protocol:
+          type: string
+          const: storeback/1.2
+    QuerySuccess:
+      type: object
+      required: [status, resource_slug, data]
+      properties:
+        status:
+          type: string
+          enum: [success, error]
+        resource_slug:
+          type: string
+        title:
+          type: string
+        data:
+          type: array
+          items: {}
+        settlement:
+          type: object
+          properties:
+            chain:
+              type: string
+              enum: [xrpl, base]
+            tx_hash:
+              type: string
+            amount_drops:
+              type: integer
+            amount_usdc_micros:
+              type: integer
+    RefundRequest:
+      type: object
+      required: [original_tx_hash, chain, reason]
+      properties:
+        original_tx_hash:
+          type: string
+        chain:
+          type: string
+          enum: [xrpl, base]
+        reason:
+          type: string
+          enum:
+            - schema_mismatch
+            - payload_corrupted
+            - tqi_below_threshold
+            - timeout_breach
+    RefundReceipt:
+      type: object
+      required: [status, chain, reason]
+      properties:
+        status:
+          type: string
+          const: refunded
+        chain:
+          type: string
+          enum: [xrpl, base]
+        reason:
+          type: string
+        refunded_drops:
+          type: integer
+        refunded_usdc_micros:
+          type: integer

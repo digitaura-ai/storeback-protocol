@@ -2,8 +2,8 @@ from setuptools import setup, find_packages
 
 setup(
     name="storeback",
-    version="1.1.0",
-    description="Official zero-dependency Python SDK for the Storeback Protocol (RFC-0402 v1.1 HTTP 402 Micropayment Vending)",
+    version="1.2.0",
+    description="Official zero-dependency Python SDK for the Storeback Protocol (RFC-0402 v1.2 HTTP 402 Micropayment Vending)",
     author="Digitaura Protocol Working Group",
     url="https://github.com/digitaura-ai/storeback-protocol",
     license="Apache-2.0",

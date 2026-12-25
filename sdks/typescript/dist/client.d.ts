@@ -1,5 +1,5 @@
 /**
- * Storeback Protocol Client (TypeScript — RFC-0402 v1.1)
+ * Storeback Protocol Client (TypeScript — RFC-0402 v1.2)
  * Enables autonomous machine-to-machine micropayments and sovereign data vending.
  */
 import { PaymentChain, PaymentSigner, StorebackResponse, X402Challenge, X402Proof } from "./types";
@@ -8,10 +8,19 @@ export interface StorebackClientConfig {
     xrplSecret?: string;
     xrplWssUrl?: string;
     basePrivateKey?: string;
+    baseRpcUrl?: string;
     paymentSigner?: PaymentSigner;
     preferredChain?: PaymentChain;
     timeoutMs?: number;
+    queryPath?: string;
+    manifestPath?: string;
+    slugQueryParam?: string;
 }
+export declare const DEFAULT_QUERY_PATH = "/v1/storeback/query";
+export declare const DEFAULT_MANIFEST_PATH = "/v1/storeback/manifest";
+export declare const XRPL_MEMO_TYPE = "storeback/x402";
+export declare function canonicalDigestPayload(challenge: Pick<X402Challenge, "version" | "slug" | "priceDrops" | "priceUsdcMicros" | "recipientXrpl" | "recipientBaseUsdc" | "nonce" | "expiresAt">): string;
+export declare function computeDigestHex(key: string, payload: string): Promise<string>;
 export declare class StorebackClient {
     private config;
     constructor(config?: StorebackClientConfig);
@@ -24,7 +33,7 @@ export declare class StorebackClient {
      */
     getManifest(): Promise<Record<string, any>>;
     /**
-     * Probes endpoint to extract RFC-0402 v1.1 HTTP challenge
+     * Probes endpoint to extract RFC-0402 v1.2 HTTP challenge
      */
     getChallenge(slugOrUrl: string): Promise<X402Challenge>;
     /**
@@ -34,9 +43,12 @@ export declare class StorebackClient {
     static createLocalhostSimulatedProof(challenge: X402Challenge, chain?: PaymentChain): X402Proof;
     /**
      * Signs and submits an on-chain micropayment satisfying `challenge`.
-     * Uses `paymentSigner` callback when supplied, or optional `xrpl` peer package when `xrplSecret` is set.
+     * Uses `paymentSigner` callback when supplied, optional `xrpl` peer signing,
+     * or optional `ethers` peer signing for Base USDC.
      */
     signAndSubmitPayment(challenge: X402Challenge): Promise<X402Proof>;
+    private signXrplPayment;
+    private signBaseUsdcPayment;
     /**
      * Queries protected endpoint with verified payment proof
      */
@@ -44,7 +56,7 @@ export declare class StorebackClient {
         useXPayment?: boolean;
     }): Promise<StorebackResponse<T>>;
     /**
-     * End-to-end RFC-0402 v1.1 query:
+     * End-to-end RFC-0402 v1.2 query:
      * Probes for `HTTP 402` challenge, signs/obtains `X402Proof`, and returns synthesized JSON.
      */
     query<T = any>(slugOrUrl: string, options?: {

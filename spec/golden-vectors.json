@@ -1,0 +1,221 @@
+{
+  "protocol": "storeback/1.2",
+  "header_prefix": "X-Storeback-",
+  "digest": {
+    "algorithm": "HMAC-SHA256",
+    "canonical_prefix": "storeback-v1.2-digest",
+    "test_key_utf8": "0123456789abcdef0123456789abcdef",
+    "note": "Test key for conformance only. Production hosts MUST use a private key of at least 32 bytes."
+  },
+  "xrpl_memo": {
+    "memo_type_utf8": "storeback/x402",
+    "memo_type_hex": "73746f72656261636b2f78343032",
+    "memo_data_utf8": "00112233445566778899aabbccddeeff",
+    "memo_data_hex": "3030313132323333343435353636373738383939616162626363646465656666"
+  },
+  "vectors": [
+    {
+      "id": "challenge_402_dual_rail",
+      "description": "Unauthenticated GET returns HTTP 402 with canonical X-Storeback challenge headers and HMAC digest.",
+      "request": {
+        "method": "GET",
+        "path": "/v1/storeback/query?slug=inventory-precision-parts",
+        "headers": {}
+      },
+      "response": {
+        "status": 402,
+        "headers": {
+          "WWW-Authenticate": "x402 realm=\"Storeback Sovereign Data Vending\"",
+          "X-Storeback-Version": "1.2",
+          "X-Storeback-Slug": "inventory-precision-parts",
+          "X-Storeback-Price-Drops": "500000",
+          "X-Storeback-Price-XRP": "0.500000",
+          "X-Storeback-Price-USDC-Micros": "500000",
+          "X-Storeback-Price-USDC": "0.50",
+          "X-Storeback-Recipient-XRPL": "rExampleSellerWalletAddress",
+          "X-Storeback-Recipient-Base-USDC": "0x000000000000000000000000000000000000dEaD",
+          "X-Storeback-Nonce": "00112233445566778899aabbccddeeff",
+          "X-Storeback-Expires": "1760000300",
+          "X-Storeback-Digest": "faee970db196abc3bf3db12f46ab1e967555384b6a1b020251def21ba5a11ff1"
+        },
+        "body": {
+          "error": "payment_required",
+          "message": "Payment Required",
+          "status_code": 402,
+          "protocol": "storeback/1.2"
+        }
+      },
+      "canonical_digest_payload": "storeback-v1.2-digest\n1.2\ninventory-precision-parts\n500000\n500000\nrExampleSellerWalletAddress\n0x000000000000000000000000000000000000dEaD\n00112233445566778899aabbccddeeff\n1760000300"
+    },
+    {
+      "id": "proof_retry_xrpl",
+      "description": "Buyer retries with an XRPL Authorization proof bound to the challenge nonce.",
+      "request": {
+        "method": "GET",
+        "path": "/v1/storeback/query?slug=inventory-precision-parts",
+        "headers": {
+          "Authorization": "x402 tx_hash=ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789 nonce=00112233445566778899aabbccddeeff chain=xrpl"
+        },
+        "xrpl_memo": {
+          "MemoType": "73746f72656261636b2f78343032",
+          "MemoData": "3030313132323333343435353636373738383939616162626363646465656666"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "resource_slug": "inventory-precision-parts",
+          "settlement": {
+            "chain": "xrpl",
+            "tx_hash": "ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789",
+            "amount_drops": 500000
+          }
+        }
+      }
+    },
+    {
+      "id": "proof_retry_base",
+      "description": "Buyer retries with a Base USDC X-PAYMENT proof.",
+      "request": {
+        "method": "GET",
+        "path": "/v1/storeback/query?slug=inventory-precision-parts",
+        "headers": {
+          "X-PAYMENT": "eyJjaGFpbiI6ImJhc2UiLCJ0eF9oYXNoIjoiMHhiYXNlZGVtb3R4MDEiLCJub25jZSI6IjAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYmNjZGRlZWZmIn0="
+        }
+      },
+      "decoded_x_payment": {
+        "chain": "base",
+        "tx_hash": "0xbasedemotx01",
+        "nonce": "00112233445566778899aabbccddeeff"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "resource_slug": "inventory-precision-parts",
+          "settlement": {
+            "chain": "base",
+            "tx_hash": "0xbasedemotx01",
+            "amount_usdc_micros": 500000
+          }
+        }
+      }
+    },
+    {
+      "id": "digest_verification",
+      "description": "Host recomputes HMAC-SHA256 over the canonical payload and matches X-Storeback-Digest.",
+      "challenge": {
+        "version": "1.2",
+        "slug": "inventory-precision-parts",
+        "price_drops": 500000,
+        "price_usdc_micros": 500000,
+        "recipient_xrpl": "rExampleSellerWalletAddress",
+        "recipient_base_usdc": "0x000000000000000000000000000000000000dEaD",
+        "nonce": "00112233445566778899aabbccddeeff",
+        "expires_at": 1760000300
+      },
+      "expected_digest": "faee970db196abc3bf3db12f46ab1e967555384b6a1b020251def21ba5a11ff1"
+    },
+    {
+      "id": "error_challenge_expired",
+      "description": "Retry after X-Storeback-Expires must fail.",
+      "now": 1760000300,
+      "response": {
+        "status": 402,
+        "body": {
+          "error": "challenge_expired",
+          "message": "Challenge TTL elapsed",
+          "status_code": 402,
+          "protocol": "storeback/1.2"
+        }
+      }
+    },
+    {
+      "id": "error_nonce_replayed",
+      "description": "Redeemed nonce cannot be reused.",
+      "response": {
+        "status": 402,
+        "body": {
+          "error": "nonce_replayed",
+          "message": "Nonce already redeemed",
+          "status_code": 402,
+          "protocol": "storeback/1.2"
+        }
+      }
+    },
+    {
+      "id": "error_tx_replayed",
+      "description": "Redeemed transaction hash cannot be reused.",
+      "response": {
+        "status": 402,
+        "body": {
+          "error": "tx_replayed",
+          "message": "Transaction already redeemed",
+          "status_code": 402,
+          "protocol": "storeback/1.2"
+        }
+      }
+    },
+    {
+      "id": "error_digest_mismatch",
+      "description": "Tampered challenge fields fail digest verification.",
+      "response": {
+        "status": 402,
+        "body": {
+          "error": "digest_mismatch",
+          "message": "X-Storeback-Digest does not match canonical challenge payload",
+          "status_code": 402,
+          "protocol": "storeback/1.2"
+        }
+      }
+    },
+    {
+      "id": "error_invalid_proof",
+      "description": "Malformed Authorization header is rejected.",
+      "request": {
+        "method": "GET",
+        "path": "/v1/storeback/query?slug=inventory-precision-parts",
+        "headers": {
+          "Authorization": "Bearer not-a-storeback-proof"
+        }
+      },
+      "response": {
+        "status": 402,
+        "body": {
+          "error": "invalid_proof",
+          "message": "Malformed payment proof",
+          "status_code": 402,
+          "protocol": "storeback/1.2"
+        }
+      }
+    },
+    {
+      "id": "refund_receipt_headers",
+      "description": "Dispute response emits canonical X-Storeback refund headers.",
+      "request": {
+        "method": "POST",
+        "path": "/v1/storeback/refund",
+        "body": {
+          "original_tx_hash": "0xSIMULATED_ORIG_TX",
+          "chain": "xrpl",
+          "reason": "schema_mismatch"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Storeback-Refund-Id": "rfd_sim_01",
+          "X-Storeback-Refund-Orig-Tx": "0xSIMULATED_ORIG_TX",
+          "X-Storeback-Refund-Chain": "xrpl",
+          "X-Storeback-Refund-Reason": "schema_mismatch",
+          "X-Storeback-Refund-Drops": "500000",
+          "X-Storeback-Refund-USDC-Micros": "0",
+          "X-Storeback-Enclave-Key": "secp256r1_example_key",
+          "X-Storeback-Hardware-Sig": "aabbccddeeff00112233",
+          "X-Storeback-Refund-Issued": "1760000100"
+        }
+      }
+    }
+  ]
+}

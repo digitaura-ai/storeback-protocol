@@ -1,5 +1,5 @@
 /**
- * Storeback Protocol RFC-0402 v1.1 Types
+ * Storeback Protocol RFC-0402 v1.2 Types
  */
 
 export type PaymentChain = "xrpl" | "base";

@@ -598,8 +598,8 @@
       <span class="logo-badge">Open Standard</span>
     </div>
     <nav aria-label="Primary">
-      <a href="/pitch.html">Pitch Deck</a>
-      <a href="/one-pager.html">1-Page Summary</a>
+      <a href="/RFC-0402.md">RFC-0402 Spec</a>
+      <a href="#specification">Specification</a>
       <a href="#get-started" onclick="setAudienceMode('dev')">For Developers</a>
       <a href="https://github.com/digitaura-ai/storeback-protocol" target="_blank" rel="noopener">GitHub</a>
       <a href="https://storeback.io" style="color: var(--emerald); font-weight: 600;">Live Directory (storeback.io) &rarr;</a>
@@ -613,8 +613,8 @@
       <button type="button" class="mode-btn" id="mode-dev" onclick="setAudienceMode('dev')">💻 Technical &amp; Developer Docs</button>
     </div>
     <div style="display:flex; gap:0.75rem; flex-wrap:wrap; font-size:0.86rem;">
-      <a href="/pitch.html" style="color:var(--accent); text-decoration:none; font-weight:600;">📊 View Investor Pitch Deck →</a>
-      <a href="/one-pager.html" style="color:var(--emerald); text-decoration:none; font-weight:600;">📄 1-Page Summary →</a>
+      <a href="/RFC-0402.md" style="color:var(--accent); text-decoration:none; font-weight:600;">Read RFC-0402 v1.2 →</a>
+      <a href="/schemas/v1" style="color:var(--emerald); text-decoration:none; font-weight:600;">JSON-LD Context →</a>
     </div>
   </div>
 
@@ -626,8 +626,8 @@
         Storeback is free software that turns your computer into an automatic vending machine for AI. Visiting AI apps pay €0.10 to €5.00 per question, and only safe, approved answers leave your office.
       </p>
       <div class="cta-group" style="justify-content:center;">
-        <a href="/pitch.html" class="btn btn-primary">View 12-Slide Pitch Deck</a>
-        <a href="/one-pager.html" class="btn btn-outline">Read 1-Page Summary</a>
+        <a href="#specification" class="btn btn-primary" onclick="setAudienceMode('dev')">View Protocol Spec</a>
+        <a href="#sdks" class="btn btn-outline" onclick="setAudienceMode('dev')">Developer SDKs</a>
         <button type="button" class="btn btn-outline" onclick="setAudienceMode('dev')">View Technical Docs</button>
       </div>
     </section>
@@ -715,7 +715,7 @@
               Simulate an AI agent requesting a dataset slug without payment headers.
             </p>
             <button type="button" class="btn btn-outline" id="btn-request" onclick="runSimStep1()" style="text-align: left;">
-              Simulate GET /v1/vault/storeback/query
+              Simulate GET /v1/storeback/query
             </button>
           </div>
 
@@ -736,7 +736,7 @@
           <div class="sim-step">
             <span class="sim-step-label">Step 3: Dispute Receipt Header Format (RFC-0402 §4)</span>
             <p style="font-size: 0.86rem; color: var(--text-secondary);">
-              Inspect the signed <code>X-402-Refund-*</code> response headers defined in <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/RFC-0402.md#4-hardware-attested-dispute--micro-refund-headers" target="_blank" rel="noopener" style="color: var(--accent);">RFC-0402 §4</a>.
+              Inspect the signed <code>X-Storeback-Refund-*</code> response headers defined in <a href="/RFC-0402.md#5-hardware-attested-dispute--micro-refund-headers" style="color: var(--accent);">RFC-0402 §5</a>.
             </p>
             <button type="button" class="btn btn-outline" id="btn-refund" onclick="runSimStep4()" disabled>
               Inspect Refund Receipt Headers
@@ -759,7 +759,7 @@
             Wire Trace Inspector:
           </div>
           <pre id="sim-output" aria-live="polite">// Simulated walkthrough — runs locally in your browser (no funds moved).
-// Click "Simulate GET /v1/vault/storeback/query" to inspect RFC-0402 v1.1 headers,
+// Click "Simulate GET /v1/storeback/query" to inspect RFC-0402 v1.2 headers,
 // or click "Ping Live Edge Relay (/health)" to query the live Cloudflare relay.</pre>
         </div>
       </div>
@@ -767,7 +767,7 @@
 
     <!-- Protocol Specification Cards with Linked Proof -->
     <div class="section-heading" id="specification">
-      <h2>RFC-0402 v1.1 Architecture &amp; Verifiable Artifacts</h2>
+      <h2>RFC-0402 v1.2 Architecture &amp; Verifiable Artifacts</h2>
       <p>Every wire claim below links directly to its open-source specification, schema, or live endpoint.</p>
     </div>
 
@@ -777,11 +777,11 @@
         <p>
           Challenge headers use exact 64-bit integer units (<code>Drops(u64)</code> on XRPL and <code>UsdcMicro(u64)</code> on Base) to avoid floating-point rounding errors.
         </p>
-        <code>X-402-Version: 1.1</code><br><br>
-        <code>X-402-Price-Drops: 500000</code><br><br>
-        <code>X-402-Price-USDC-Micros: 500000</code>
+        <code>X-Storeback-Version: 1.2</code><br><br>
+        <code>X-Storeback-Price-Drops: 500000</code><br><br>
+        <code>X-Storeback-Price-USDC-Micros: 500000</code>
         <p style="margin-top: 0.85rem; margin-bottom: 0; font-size: 0.84rem;">
-          Spec: <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/RFC-0402.md" target="_blank" rel="noopener">Read RFC-0402.md &rarr;</a>
+          Spec: <a href="/RFC-0402.md">Read RFC-0402.md &rarr;</a>
         </p>
       </div>
 
@@ -804,7 +804,7 @@
         </p>
         <code>TQI = 100 · P^0.35 · C^0.15 · F^0.15 · U^0.15 · L^0.20</code>
         <p style="margin-top: 0.85rem; margin-bottom: 0; font-size: 0.84rem;">
-          Schema: <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/schemas/datacatalog.json" target="_blank" rel="noopener">schemas/datacatalog.json &rarr;</a>
+          Schema: <a href="/schemas/datacatalog.json">schemas/datacatalog.json &rarr;</a>
         </p>
       </div>
 
@@ -813,7 +813,7 @@
         <p>
           When a buyer agent reports <code>schema_mismatch</code> or <code>payload_corrupted</code>, compliant hosts return a signed <code>X402RefundReceipt</code> (designed for sub-500ms local signing in reference tests).
         </p>
-        <code>X-402-Refund-Reason: schema_mismatch</code>
+        <code>X-Storeback-Refund-Reason: schema_mismatch</code>
         <p style="margin-top: 0.85rem; margin-bottom: 0; font-size: 0.84rem;">
           Crate source: <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/crates/x402-engine/src/lib.rs" target="_blank" rel="noopener">crates/x402-engine &rarr;</a>
         </p>
@@ -822,13 +822,13 @@
 
     <!-- Working Client SDKs (GitHub Installs) -->
     <div class="section-heading" id="sdks">
-      <h2>Client SDKs &amp; Wire Crates (RFC-0402 v1.1)</h2>
-      <p>Install directly from the public Apache-2.0 GitHub repository today (package registry publishing follows v1.1 interop testing).</p>
+      <h2>Client SDKs &amp; Wire Crates (RFC-0402 v1.2)</h2>
+      <p>Install directly from the public Apache-2.0 GitHub repository today (package registry publishing follows v1.2 interop testing).</p>
     </div>
 
     <section class="grid-section">
       <div class="card">
-        <h3>Python SDK (<code>storeback</code> v1.1.0)</h3>
+        <h3>Python SDK (<code>storeback</code> v1.2.0)</h3>
         <p>Negotiates <code>HTTP 402</code> challenges and signs payments via custom signer callbacks, <code>xrpl-py</code>, or <code>web3</code>:</p>
         <div class="sdk-block">pip install "git+https://github.com/digitaura-ai/storeback-protocol.git#subdirectory=sdks/python"
 
@@ -842,7 +842,7 @@ data = client.query("inventory-precision-parts")</div>
       </div>
 
       <div class="card">
-        <h3>TypeScript SDK (<code>@storeback/sdk</code> v1.1.0)</h3>
+        <h3>TypeScript SDK (<code>@storeback/sdk</code> v1.2.0)</h3>
         <p>Works across Node.js 18+ and browsers with pluggable wallet signers or optional <code>xrpl</code> peer signing:</p>
         <div class="sdk-block">npm install github:digitaura-ai/storeback-protocol
 
@@ -856,17 +856,20 @@ const res = await client.query("inventory-precision-parts");</div>
       </div>
 
       <div class="card">
-        <h3>Rust Crate (<code>x402-engine</code> v0.1.1)</h3>
+        <h3>Rust Crate (<code>x402-engine</code> v0.2.0)</h3>
         <p>Zero-float integer types (<code>Drops</code>, <code>UsdcMicro</code>), challenge builders, and refund receipt serializers:</p>
         <div class="sdk-block">cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine
 
-use x402_engine::{Drops, X402Challenge};
+use x402_engine::{generate_nonce, Drops, X402Challenge};
 
+let nonce = generate_nonce().expect("csprng nonce");
 let challenge = X402Challenge::new_xrpl(
     "inventory-precision-parts",
     Drops(500_000),
-    "rSellerWallet...".into(),
-);
+    "rSellerWallet...",
+    nonce,
+    1_760_000_300,
+).expect("valid challenge");
 let hdr = challenge.to_header_value();</div>
       </div>
     </section>
@@ -908,10 +911,10 @@ let hdr = challenge.to_header_value();</div>
 
   <footer>
     <p>
-      <strong>Two-Domain Guide:</strong> <strong>storeback.org</strong> hosts the open RFC-0402 v1.1 protocol specification &amp; SDKs · <a href="https://storeback.io"><strong>storeback.io</strong></a> hosts the live Cloudflare edge relay &amp; node directory.
+      <strong>Two-Domain Guide:</strong> <strong>storeback.org</strong> hosts the open RFC-0402 v1.2 protocol specification &amp; SDKs · <a href="https://storeback.io"><strong>storeback.io</strong></a> hosts the live Cloudflare edge relay &amp; node directory.
     </p>
     <p>
-      Authored &amp; stewarded by <a href="https://getdigitaura.com" target="_blank" rel="noopener">Digitaura, Inc.</a> · Released under the <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/LICENSE" target="_blank" rel="noopener">Apache 2.0 License</a> · Contact <a href="mailto:protocol@digitaura.ai">protocol@digitaura.ai</a>
+      Authored &amp; stewarded by <a href="https://getdigitaura.com" target="_blank" rel="noopener">Digitaura, Inc.</a> · Released under the <a href="/LICENSE">Apache 2.0 License</a> · Contact <a href="mailto:protocol@digitaura.ai">protocol@digitaura.ai</a>
     </p>
   </footer>
 
@@ -954,33 +957,34 @@ let hdr = challenge.to_header_value();</div>
       out.style.color = "#fbbf24";
       out.textContent =
 `// [SIMULATED WALKTHROUGH — NO LIVE NETWORK TRAFFIC]
-> GET /v1/vault/storeback/query?slug=inventory-precision-parts HTTP/1.1
+> GET /v1/storeback/query?slug=inventory-precision-parts HTTP/1.1
 > Host: example-shop.local
-> User-Agent: StorebackBuyerSDK/1.1.0
+> User-Agent: StorebackBuyerSDK/1.2.0
 
 < HTTP/1.1 402 Payment Required
 < WWW-Authenticate: x402 realm="Storeback Sovereign Data Vending"
-< X-402-Version: 1.1
-< X-402-Slug: inventory-precision-parts
-< X-402-Price-Drops: 500000
-< X-402-Price-XRP: 0.500000
-< X-402-Price-USDC-Micros: 500000
-< X-402-Price-USDC: 0.50
-< X-402-Recipient-XRPL: rExampleSellerWalletAddress
-< X-402-Recipient-Base-USDC: 0x000000000000000000000000000000000000dEaD
-< X-402-Nonce: ${simNonce}
-< X-402-Expires: ${expires}
+< X-Storeback-Version: 1.2
+< X-Storeback-Slug: inventory-precision-parts
+< X-Storeback-Price-Drops: 500000
+< X-Storeback-Price-XRP: 0.500000
+< X-Storeback-Price-USDC-Micros: 500000
+< X-Storeback-Price-USDC: 0.50
+< X-Storeback-Recipient-XRPL: rExampleSellerWalletAddress
+< X-Storeback-Recipient-Base-USDC: 0x000000000000000000000000000000000000dEaD
+< X-Storeback-Nonce: ${simNonce}
+< X-Storeback-Expires: ${expires}
 < Content-Type: application/json
 
 {
-  "error": "Payment Required",
+  "error": "payment_required",
+  "message": "Payment Required",
   "status_code": 402,
-  "protocol": "x402/1.1",
+  "protocol": "storeback/1.2",
   "challenge": {
     "slug": "inventory-precision-parts",
     "pricing": {
-      "xrpl": { "drops": 500000, "amount_xrp": 0.50 },
-      "base_usdc": { "usdc_micros": 500000, "amount_usdc": 0.50 }
+      "xrpl": { "amount_drops": 500000 },
+      "base_usdc": { "amount_micros": 500000 }
     },
     "nonce": "${simNonce}",
     "expires_at": ${expires}
@@ -1001,8 +1005,8 @@ let hdr = challenge.to_header_value();</div>
       const authHeader = `Authorization: x402 tx_hash=${simTx} nonce=${simNonce} chain=${currentRail}`;
 
       out.textContent =
-`// [SIMULATED WALKTHROUGH — ILLUSTRATES RFC-0402 v1.1 RETRY]
-> GET /v1/vault/storeback/query?slug=inventory-precision-parts HTTP/1.1
+`// [SIMULATED WALKTHROUGH — ILLUSTRATES RFC-0402 v1.2 RETRY]
+> GET /v1/storeback/query?slug=inventory-precision-parts HTTP/1.1
 > Host: example-shop.local
 > ${authHeader}
 
@@ -1046,7 +1050,7 @@ let hdr = challenge.to_header_value();</div>
 
       out.textContent =
 `// [SIMULATED WALKTHROUGH — RFC-0402 §4 REFUND HEADER FORMAT]
-> POST /v1/vault/storeback/refund HTTP/1.1
+> POST /v1/storeback/refund HTTP/1.1
 > Host: example-shop.local
 > Content-Type: application/json
 
@@ -1057,13 +1061,13 @@ let hdr = challenge.to_header_value();</div>
 }
 
 < HTTP/1.1 200 OK
-< X-402-Refund-Id: rfd_sim_01
-< X-402-Refund-Chain: ${currentRail}
-< X-402-Refund-Reason: schema_mismatch
-< X-402-Refund-Drops: ${dropsRefunded}
-< X-402-Refund-USDC-Micros: ${usdcRefunded}
-< X-402-Enclave-Key: secp256r1_example_key
-< X-402-Hardware-Sig: <hex-signature>
+< X-Storeback-Refund-Id: rfd_sim_01
+< X-Storeback-Refund-Chain: ${currentRail}
+< X-Storeback-Refund-Reason: schema_mismatch
+< X-Storeback-Refund-Drops: ${dropsRefunded}
+< X-Storeback-Refund-USDC-Micros: ${usdcRefunded}
+< X-Storeback-Enclave-Key: secp256r1_example_key
+< X-Storeback-Hardware-Sig: <hex-signature>
 < Content-Type: application/json
 
 {
@@ -1094,7 +1098,6 @@ let hdr = challenge.to_header_value();</div>
       }
     }
 
-  <script>
     const bizVerticals = {
       music: {
         s1Title: "AI App Checks Song Rights",

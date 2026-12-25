@@ -1,6 +1,5 @@
 [workspace]
 members = [
     "crates/x402-engine",
-    "crates/safety-guards",
 ]
 resolver = "2"

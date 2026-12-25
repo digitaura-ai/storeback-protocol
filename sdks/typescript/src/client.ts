@@ -1,5 +1,5 @@
 /**
- * Storeback Protocol Client (TypeScript — RFC-0402 v1.1)
+ * Storeback Protocol Client (TypeScript — RFC-0402 v1.2)
  * Enables autonomous machine-to-machine micropayments and sovereign data vending.
  */
 
@@ -10,10 +10,19 @@ export interface StorebackClientConfig {
   xrplSecret?: string;
   xrplWssUrl?: string;
   basePrivateKey?: string;
+  baseRpcUrl?: string;
   paymentSigner?: PaymentSigner;
   preferredChain?: PaymentChain;
   timeoutMs?: number;
+  queryPath?: string;
+  manifestPath?: string;
+  slugQueryParam?: string;
 }
+
+export const DEFAULT_QUERY_PATH = "/v1/storeback/query";
+export const DEFAULT_MANIFEST_PATH = "/v1/storeback/manifest";
+export const XRPL_MEMO_TYPE = "storeback/x402";
+const BASE_MAINNET_USDC_CONTRACT = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 
 function encodeBase64Utf8(input: string): string {
   const g = globalThis as Record<string, any>;
@@ -30,17 +39,80 @@ function toHexUtf8(input: string): string {
     .toUpperCase();
 }
 
+function headerValue(headers: Headers, suffix: string): string | null {
+  return headers.get(`x-storeback-${suffix}`) ?? headers.get(`x-402-${suffix}`);
+}
+
+function normalizePath(path: string): string {
+  return path.startsWith("/") ? path : `/${path}`;
+}
+
+export function canonicalDigestPayload(challenge: Pick<
+  X402Challenge,
+  | "version"
+  | "slug"
+  | "priceDrops"
+  | "priceUsdcMicros"
+  | "recipientXrpl"
+  | "recipientBaseUsdc"
+  | "nonce"
+  | "expiresAt"
+>): string {
+  return [
+    "storeback-v1.2-digest",
+    challenge.version,
+    challenge.slug,
+    String(challenge.priceDrops),
+    String(challenge.priceUsdcMicros),
+    challenge.recipientXrpl,
+    challenge.recipientBaseUsdc,
+    challenge.nonce,
+    String(challenge.expiresAt),
+  ].join("\n");
+}
+
+export async function computeDigestHex(key: string, payload: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const keyBytes = encoder.encode(key);
+  if (keyBytes.length < 32) {
+    throw new Error("Digest key must be at least 32 bytes");
+  }
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    keyBytes,
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signature = await crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(payload));
+  return Array.from(new Uint8Array(signature))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 export class StorebackClient {
-  private config: StorebackClientConfig;
+  private config: Required<
+    Pick<
+      StorebackClientConfig,
+      "baseUrl" | "xrplWssUrl" | "baseRpcUrl" | "preferredChain" | "timeoutMs" | "queryPath" | "manifestPath" | "slugQueryParam"
+    >
+  > &
+    StorebackClientConfig;
 
   constructor(config: StorebackClientConfig = {}) {
     this.config = {
       baseUrl: "http://localhost:8090",
       xrplWssUrl: "wss://xrplcluster.com",
+      baseRpcUrl: "https://mainnet.base.org",
       preferredChain: "xrpl",
       timeoutMs: 15000,
+      queryPath: DEFAULT_QUERY_PATH,
+      manifestPath: DEFAULT_MANIFEST_PATH,
+      slugQueryParam: "slug",
       ...config,
     };
+    this.config.queryPath = normalizePath(this.config.queryPath || DEFAULT_QUERY_PATH);
+    this.config.manifestPath = normalizePath(this.config.manifestPath || DEFAULT_MANIFEST_PATH);
   }
 
   /**
@@ -51,7 +123,8 @@ export class StorebackClient {
       return slugOrUrl;
     }
     const base = (this.config.baseUrl || "http://localhost:8090").replace(/\/+$/, "");
-    return `${base}/v1/vault/storeback/query?slug=${encodeURIComponent(slugOrUrl)}`;
+    const param = encodeURIComponent(this.config.slugQueryParam || "slug");
+    return `${base}${this.config.queryPath}?${param}=${encodeURIComponent(slugOrUrl)}`;
   }
 
   /**
@@ -59,7 +132,7 @@ export class StorebackClient {
    */
   async getManifest(): Promise<Record<string, any>> {
     const base = (this.config.baseUrl || "http://localhost:8090").replace(/\/+$/, "");
-    const res = await fetch(`${base}/v1/vault/storeback/manifest`, { method: "GET" });
+    const res = await fetch(`${base}${this.config.manifestPath}`, { method: "GET" });
     if (!res.ok) {
       throw new Error(`Failed to fetch Storeback manifest: ${res.status} ${res.statusText}`);
     }
@@ -67,7 +140,7 @@ export class StorebackClient {
   }
 
   /**
-   * Probes endpoint to extract RFC-0402 v1.1 HTTP challenge
+   * Probes endpoint to extract RFC-0402 v1.2 HTTP challenge
    */
   async getChallenge(slugOrUrl: string): Promise<X402Challenge> {
     const endpointUrl = this.resolveEndpoint(slugOrUrl);
@@ -77,30 +150,32 @@ export class StorebackClient {
     }
 
     const h = res.headers;
-    const drops = parseInt(h.get("x-402-price-drops") || "0", 10);
-    const xrp = parseFloat(h.get("x-402-price-xrp") || (drops / 1_000_000).toString());
-    const rawMicros = h.get("x-402-price-usdc-micros") ?? h.get("x-402-price-usdc-micro");
+    const drops = parseInt(headerValue(h, "price-drops") || "0", 10);
+    const rawXrp = headerValue(h, "price-xrp");
+    const xrp = parseFloat(rawXrp || (drops / 1_000_000).toString());
+    const rawMicros = headerValue(h, "price-usdc-micros") ?? headerValue(h, "price-usdc-micro");
+    const rawUsdc = headerValue(h, "price-usdc");
     const micros = rawMicros !== null
       ? parseInt(rawMicros, 10)
-      : Math.round(parseFloat(h.get("x-402-price-usdc") || "0") * 1_000_000);
-    const usdc = parseFloat(h.get("x-402-price-usdc") || (micros / 1_000_000).toString());
+      : Math.round(parseFloat(rawUsdc || "0") * 1_000_000);
+    const usdc = parseFloat(rawUsdc || (micros / 1_000_000).toString());
 
     const authAttr = h.get("www-authenticate") || 'x402 realm="Storeback Sovereign Data Vending"';
     const realmMatch = authAttr.match(/realm="([^"]+)"/i);
 
     return {
-      version: h.get("x-402-version") || "1.1",
+      version: headerValue(h, "version") || "1.2",
       realm: realmMatch ? realmMatch[1] : "Storeback Sovereign Data Vending",
-      slug: h.get("x-402-slug") || "",
+      slug: headerValue(h, "slug") || "",
       priceDrops: drops,
       priceXrp: xrp,
       priceUsdcMicros: micros,
       priceUsdc: usdc,
-      recipientXrpl: h.get("x-402-recipient-xrpl") || "",
-      recipientBaseUsdc: h.get("x-402-recipient-base-usdc") || h.get("x-402-recipient-base") || "",
-      nonce: h.get("x-402-nonce") || "",
-      expiresAt: parseInt(h.get("x-402-expires") || "0", 10),
-      digest: h.get("x-402-digest") || undefined,
+      recipientXrpl: headerValue(h, "recipient-xrpl") || "",
+      recipientBaseUsdc: headerValue(h, "recipient-base-usdc") || headerValue(h, "recipient-base") || "",
+      nonce: headerValue(h, "nonce") || "",
+      expiresAt: parseInt(headerValue(h, "expires") || "0", 10),
+      digest: headerValue(h, "digest") || undefined,
     };
   }
 
@@ -126,66 +201,113 @@ export class StorebackClient {
 
   /**
    * Signs and submits an on-chain micropayment satisfying `challenge`.
-   * Uses `paymentSigner` callback when supplied, or optional `xrpl` peer package when `xrplSecret` is set.
+   * Uses `paymentSigner` callback when supplied, optional `xrpl` peer signing,
+   * or optional `ethers` peer signing for Base USDC.
    */
   async signAndSubmitPayment(challenge: X402Challenge): Promise<X402Proof> {
     if (this.config.paymentSigner) {
       return await this.config.paymentSigner(challenge);
     }
 
+    if (this.config.preferredChain === "base" && this.config.basePrivateKey) {
+      return this.signBaseUsdcPayment(challenge);
+    }
+    if (this.config.preferredChain === "xrpl" && this.config.xrplSecret) {
+      return this.signXrplPayment(challenge);
+    }
     if (this.config.xrplSecret) {
-      let xrplMod: any;
-      try {
-        // Dynamic load so `@storeback/sdk` stays zero-dependency when using a custom signer
-        const xrplPkg = "xrpl";
-        xrplMod = await import(xrplPkg);
-      } catch {
-        throw new Error(
-          "Optional peer dependency `xrpl` is required when `xrplSecret` is set. " +
-          "Run `npm install xrpl` or supply a custom `paymentSigner` callback."
-        );
-      }
-
-      if (!challenge.recipientXrpl || challenge.priceDrops <= 0) {
-        throw new Error("Challenge does not specify a valid XRPL recipient and drop price.");
-      }
-
-      const client = new xrplMod.Client(this.config.xrplWssUrl || "wss://xrplcluster.com");
-      await client.connect();
-      try {
-        const wallet = xrplMod.Wallet.fromSeed(this.config.xrplSecret);
-        const prepared = await client.autofill({
-          TransactionType: "Payment",
-          Account: wallet.address,
-          Amount: String(challenge.priceDrops),
-          Destination: challenge.recipientXrpl,
-          Memos: [
-            {
-              Memo: {
-                MemoData: toHexUtf8(challenge.nonce),
-                MemoType: toHexUtf8("storeback/x402"),
-              },
-            },
-          ],
-        });
-        const signed = wallet.sign(prepared);
-        const result = await client.submitAndWait(signed.tx_blob);
-        return {
-          chain: "xrpl",
-          txHash: signed.hash || result?.result?.hash,
-          nonce: challenge.nonce,
-          amountDrops: challenge.priceDrops,
-          payerAddress: wallet.address,
-        };
-      } finally {
-        await client.disconnect();
-      }
+      return this.signXrplPayment(challenge);
+    }
+    if (this.config.basePrivateKey) {
+      return this.signBaseUsdcPayment(challenge);
     }
 
     throw new Error(
-      "No payment signer configured. Pass `paymentSigner: async (challenge) => proof` or `xrplSecret` " +
-      "(with `npm install xrpl`), or pass `{ proof }` to `client.query(...)`."
+      "No payment signer configured. Pass `paymentSigner: async (challenge) => proof`, `xrplSecret` " +
+      "(with `npm install xrpl`), or `basePrivateKey` (with `npm install ethers`), or pass `{ proof }` to `client.query(...)`."
     );
+  }
+
+  private async signXrplPayment(challenge: X402Challenge): Promise<X402Proof> {
+    let xrplMod: any;
+    try {
+      const xrplPkg = "xrpl";
+      xrplMod = await import(xrplPkg);
+    } catch {
+      throw new Error(
+        "Optional peer dependency `xrpl` is required when `xrplSecret` is set. " +
+        "Run `npm install xrpl` or supply a custom `paymentSigner` callback."
+      );
+    }
+
+    if (!challenge.recipientXrpl || challenge.priceDrops <= 0) {
+      throw new Error("Challenge does not specify a valid XRPL recipient and drop price.");
+    }
+
+    const client = new xrplMod.Client(this.config.xrplWssUrl || "wss://xrplcluster.com");
+    await client.connect();
+    try {
+      const wallet = xrplMod.Wallet.fromSeed(this.config.xrplSecret);
+      const prepared = await client.autofill({
+        TransactionType: "Payment",
+        Account: wallet.address,
+        Amount: String(challenge.priceDrops),
+        Destination: challenge.recipientXrpl,
+        Memos: [
+          {
+            Memo: {
+              MemoData: toHexUtf8(challenge.nonce),
+              MemoType: toHexUtf8(XRPL_MEMO_TYPE),
+            },
+          },
+        ],
+      });
+      const signed = wallet.sign(prepared);
+      const result = await client.submitAndWait(signed.tx_blob);
+      return {
+        chain: "xrpl",
+        txHash: signed.hash || result?.result?.hash,
+        nonce: challenge.nonce,
+        amountDrops: challenge.priceDrops,
+        payerAddress: wallet.address,
+      };
+    } finally {
+      await client.disconnect();
+    }
+  }
+
+  private async signBaseUsdcPayment(challenge: X402Challenge): Promise<X402Proof> {
+    let ethersMod: any;
+    try {
+      const ethersPkg = "ethers";
+      ethersMod = await import(ethersPkg);
+    } catch {
+      throw new Error(
+        "Optional peer dependency `ethers` is required when `basePrivateKey` is set. " +
+        "Run `npm install ethers` or supply a custom `paymentSigner` callback."
+      );
+    }
+
+    if (!challenge.recipientBaseUsdc || challenge.priceUsdcMicros <= 0) {
+      throw new Error("Challenge does not specify a valid Base USDC recipient and micro-USDC price.");
+    }
+
+    const provider = new ethersMod.JsonRpcProvider(this.config.baseRpcUrl || "https://mainnet.base.org");
+    const wallet = new ethersMod.Wallet(this.config.basePrivateKey, provider);
+    const contract = new ethersMod.Contract(
+      BASE_MAINNET_USDC_CONTRACT,
+      ["function transfer(address to, uint256 value) returns (bool)"],
+      wallet
+    );
+    const tx = await contract.transfer(challenge.recipientBaseUsdc, BigInt(challenge.priceUsdcMicros));
+    const receipt = await tx.wait();
+    return {
+      chain: "base",
+      txHash: receipt?.hash || tx.hash,
+      nonce: challenge.nonce,
+      amountUsdcMicros: challenge.priceUsdcMicros,
+      payerAddress: wallet.address,
+    };
   }
 
   /**
@@ -220,14 +342,14 @@ export class StorebackClient {
       return (await res.json()) as StorebackResponse<T>;
     } else if (res.status === 402) {
       const body: any = await res.json().catch(() => ({}));
-      throw new Error(`HTTP 402 Payment Failed: ${body.verification_error || "Invalid proof"}`);
+      throw new Error(`HTTP 402 Payment Failed: ${body.error || body.verification_error || "Invalid proof"}`);
     } else {
       throw new Error(`HTTP Request failed with status ${res.status}: ${res.statusText}`);
     }
   }
 
   /**
-   * End-to-end RFC-0402 v1.1 query:
+   * End-to-end RFC-0402 v1.2 query:
    * Probes for `HTTP 402` challenge, signs/obtains `X402Proof`, and returns synthesized JSON.
    */
   async query<T = any>(

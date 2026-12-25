@@ -1,11 +1,52 @@
 """
-Storeback Protocol Data Models (RFC-0402 v1.1)
+Storeback Protocol Data Models (RFC-0402 v1.2)
 """
 
 import base64
+import hashlib
+import hmac
 import json
 from dataclasses import dataclass
-from typing import Optional, Dict
+from typing import Dict, Optional
+
+
+def _header(headers: Dict[str, str], suffix: str) -> Optional[str]:
+    """Return canonical X-Storeback-* value, falling back to legacy X-402-* aliases."""
+    canonical = headers.get(f"x-storeback-{suffix}")
+    if canonical is not None:
+        return canonical
+    return headers.get(f"x-402-{suffix}")
+
+
+def canonical_digest_payload(
+    version: str,
+    slug: str,
+    price_drops: int,
+    price_usdc_micros: int,
+    recipient_xrpl: str,
+    recipient_base_usdc: str,
+    nonce: str,
+    expires_at: int,
+) -> str:
+    return "\n".join(
+        [
+            "storeback-v1.2-digest",
+            version,
+            slug,
+            str(price_drops),
+            str(price_usdc_micros),
+            recipient_xrpl,
+            recipient_base_usdc,
+            nonce,
+            str(expires_at),
+        ]
+    )
+
+
+def compute_digest_hex(key: bytes, payload: str) -> str:
+    if len(key) < 32:
+        raise ValueError("Digest key must be at least 32 bytes")
+    return hmac.new(key, payload.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
 @dataclass
@@ -26,16 +67,18 @@ class X402Challenge:
     @classmethod
     def from_headers(cls, headers: Dict[str, str]) -> "X402Challenge":
         h = {k.lower(): v for k, v in headers.items()}
-        drops = int(h.get("x-402-price-drops", 0))
-        xrp = float(h.get("x-402-price-xrp", drops / 1_000_000))
-        raw_micros = h.get("x-402-price-usdc-micros") or h.get("x-402-price-usdc-micro")
+        drops = int(_header(h, "price-drops") or 0)
+        raw_xrp = _header(h, "price-xrp")
+        xrp = float(raw_xrp) if raw_xrp is not None else drops / 1_000_000
+        raw_micros = _header(h, "price-usdc-micros") or _header(h, "price-usdc-micro")
+        raw_usdc = _header(h, "price-usdc")
         if raw_micros is not None:
             micros = int(raw_micros)
-        elif "x-402-price-usdc" in h:
-            micros = int(round(float(h["x-402-price-usdc"]) * 1_000_000))
+        elif raw_usdc is not None:
+            micros = int(round(float(raw_usdc) * 1_000_000))
         else:
             micros = 0
-        usdc = float(h.get("x-402-price-usdc", micros / 1_000_000))
+        usdc = float(raw_usdc) if raw_usdc is not None else micros / 1_000_000
 
         realm_raw = h.get("www-authenticate", "Storeback Sovereign Data Vending")
         if 'realm="' in realm_raw:
@@ -44,19 +87,39 @@ class X402Challenge:
             realm = realm_raw
 
         return cls(
-            version=h.get("x-402-version", "1.1"),
+            version=_header(h, "version") or "1.2",
             realm=realm,
-            slug=h.get("x-402-slug", ""),
+            slug=_header(h, "slug") or "",
             price_drops=drops,
             price_xrp=xrp,
             price_usdc_micros=micros,
             price_usdc=usdc,
-            recipient_xrpl=h.get("x-402-recipient-xrpl", ""),
-            recipient_base_usdc=h.get("x-402-recipient-base-usdc") or h.get("x-402-recipient-base", ""),
-            nonce=h.get("x-402-nonce", ""),
-            expires_at=int(h.get("x-402-expires", 0)),
-            digest=h.get("x-402-digest"),
+            recipient_xrpl=_header(h, "recipient-xrpl") or "",
+            recipient_base_usdc=_header(h, "recipient-base-usdc")
+            or _header(h, "recipient-base")
+            or "",
+            nonce=_header(h, "nonce") or "",
+            expires_at=int(_header(h, "expires") or 0),
+            digest=_header(h, "digest"),
         )
+
+    def digest_payload(self) -> str:
+        return canonical_digest_payload(
+            self.version,
+            self.slug,
+            self.price_drops,
+            self.price_usdc_micros,
+            self.recipient_xrpl,
+            self.recipient_base_usdc,
+            self.nonce,
+            self.expires_at,
+        )
+
+    def verify_digest(self, key: bytes) -> bool:
+        if not self.digest:
+            return False
+        expected = compute_digest_hex(key, self.digest_payload())
+        return hmac.compare_digest(self.digest, expected)
 
 
 @dataclass
