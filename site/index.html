@@ -3,1201 +3,549 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Storeback — Get Paid When AI Uses Your Business Data</title>
-  <meta name="description" content="Free software and open standard letting businesses charge visiting AI software a small fee per question (€0.10 to €5.00) while keeping all private files on their own computer.">
+  <title>Storeback — Open HTTP 402 protocol for paid machine-to-machine data</title>
+  <meta name="description" content="Storeback is the Apache 2.0 RFC-0402 v1.2 HTTP 402 protocol. Sellers answer unpaid machine requests with X-Storeback-* payment challenges; data stays on the seller's own hardware.">
   <link rel="canonical" href="https://storeback.org/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+  <meta name="color-scheme" content="light dark">
 
-  <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Storeback">
-  <meta property="og:title" content="Storeback — Get Paid When AI Uses Your Business Data">
-  <meta property="og:description" content="An automatic vending machine at your office door: visiting AI software pays per question, and your private files never leave your computer.">
+  <meta property="og:title" content="Storeback — Open HTTP 402 protocol for paid machine-to-machine data">
+  <meta property="og:description" content="RFC-0402 v1.2: unpaid machine requests get an HTTP 402 challenge with X-Storeback-* headers. Apache 2.0.">
   <meta property="og:url" content="https://storeback.org/">
   <meta property="og:image" content="https://storeback.org/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Storeback — Get Paid When AI Uses Your Business Data">
-
-  <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Storeback — Get Paid When AI Uses Your Business Data">
-  <meta name="twitter:description" content="Visiting AI software pays €0.10 to €5.00 per question while your private files stay on your own computer.">
+  <meta name="twitter:title" content="Storeback — Open HTTP 402 protocol for paid machine-to-machine data">
   <meta name="twitter:image" content="https://storeback.org/og.png">
 
-  <style>
-    :root {
-      --bg: #090a0f;
-      --card-bg: rgba(15, 23, 42, 0.72);
-      --card-border: rgba(71, 85, 105, 0.52);
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-      --emerald: #34d399;
-      --emerald-soft: rgba(52, 211, 153, 0.14);
-      --amber: #fbbf24;
-      --amber-soft: rgba(251, 191, 36, 0.14);
-      --text: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; overflow-x: clip; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-      padding: 0 1.25rem 4.5rem;
-      overflow-x: clip;
-    }
-
-    a, button, input {
-      font-family: inherit;
-    }
-    a:focus-visible, button:focus-visible, input:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    /* Domain Split Banner */
-    .domain-strip {
-      max-width: 1080px;
-      margin: 0.85rem auto 0;
-      padding: 0.55rem 0.9rem;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid var(--card-border);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem 1rem;
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-    }
-    .domain-strip strong { color: var(--accent); }
-    .domain-strip a {
-      color: var(--emerald);
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .domain-strip a:hover { text-decoration: underline; }
-
-    header {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 1.5rem 0 1.75rem;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      border-bottom: 1px solid var(--card-border);
-    }
-    .logo {
-      font-size: 1.2rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.55rem;
-    }
-    .logo-badge {
-      font-size: 0.75rem;
-      font-family: var(--font-mono);
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      font-weight: 600;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      white-space: nowrap;
-    }
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.65rem 1.25rem;
-    }
-    nav a {
-      color: var(--text-secondary);
-      text-decoration: none;
-      font-size: 0.9rem;
-      transition: color 0.15s;
-    }
-    nav a:hover { color: var(--text); }
-
-    /* Hero */
-    .hero {
-      max-width: 920px;
-      margin: 3.5rem auto 3rem;
-      text-align: center;
-    }
-    .hero-eyebrow {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 0.3rem 0.75rem;
-      border-radius: 999px;
-      margin-bottom: 1rem;
-    }
-    .hero h1 {
-      font-size: clamp(1.95rem, 5.2vw, 3.15rem);
-      line-height: 1.15;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      margin-bottom: 1.1rem;
-      color: var(--text);
-    }
-    .hero-lead {
-      font-size: clamp(1.02rem, 2.4vw, 1.22rem);
-      color: var(--text-secondary);
-      max-width: 760px;
-      margin: 0 auto 0.95rem;
-    }
-    .hero-example {
-      font-size: 0.95rem;
-      color: var(--text-secondary);
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
-      padding: 0.75rem 1rem;
-      max-width: 740px;
-      margin: 0 auto 1.85rem;
-    }
-    .hero-example strong { color: var(--text); }
-
-    .cta-group {
-      display: flex;
-      gap: 0.8rem;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.78rem 1.4rem;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      transition: all 0.15s;
-      border: 1px solid transparent;
-      word-break: break-word;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: #082f49;
-      font-weight: 700;
-    }
-    .btn-primary:hover { background: #7dd3fc; }
-    .btn-outline {
-      background: var(--card-bg);
-      color: var(--text);
-      border-color: var(--card-border);
-    }
-    .btn-outline:hover { border-color: var(--text-secondary); }
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    /* Simulator */
-    .simulator-section {
-      max-width: 1080px;
-      margin: 0 auto 3.5rem;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-    }
-    .sim-header {
-      padding: 1rem 1.4rem;
-      background: rgba(255, 255, 255, 0.025);
-      border-bottom: 1px solid var(--card-border);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.65rem;
-    }
-    .sim-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.55rem;
-    }
-    .sim-badge-demo {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      background: var(--amber-soft);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      color: var(--amber);
-      font-weight: 700;
-    }
-    .sim-meta {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-    }
-    .sim-body {
-      display: grid;
-      grid-template-columns: 1fr 1.1fr;
-    }
-    .sim-controls {
-      padding: 1.5rem;
-      border-right: 1px solid var(--card-border);
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-    .sim-step {
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-    }
-    .sim-step-label {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-secondary);
-      font-weight: 700;
-    }
-    .sim-rail-selector {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 0.15rem;
-    }
-    .rail-btn {
-      padding: 0.38rem 0.8rem;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-family: var(--font-mono);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-secondary);
-      border: 1px solid var(--card-border);
-      cursor: pointer;
-    }
-    .rail-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.45);
-    }
-    .sim-display {
-      background: #04060c;
-      padding: 1.4rem;
-      overflow-x: auto;
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      color: var(--accent);
-      display: flex;
-      flex-direction: column;
-    }
-    pre {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      line-height: 1.5;
-    }
-
-    /* Specs & SDK Grid */
-    .section-heading {
-      max-width: 1080px;
-      margin: 0 auto 1.25rem;
-    }
-    .section-heading h2 {
-      font-size: 1.5rem;
-      margin-bottom: 0.3rem;
-    }
-    .section-heading p {
-      color: var(--text-secondary);
-      font-size: 0.95rem;
-    }
-
-    .grid-section {
-      max-width: 1080px;
-      margin: 0 auto 3.5rem;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
-      gap: 1.2rem;
-    }
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 1.5rem;
-    }
-    .card h3 {
-      font-size: 1.1rem;
-      margin-bottom: 0.6rem;
-      color: var(--text);
-    }
-    .card p {
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-      margin-bottom: 0.9rem;
-    }
-    .card a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-    .card a:hover { text-decoration: underline; }
-    .card code {
-      font-family: var(--font-mono);
-      background: rgba(255, 255, 255, 0.07);
-      padding: 0.18rem 0.4rem;
-      border-radius: 4px;
-      font-size: 0.8rem;
-      color: var(--accent);
-      overflow-wrap: anywhere;
-    }
-    .sdk-block {
-      background: #04060c;
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 0.85rem;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: #e2e8f0;
-      overflow-x: auto;
-      margin-top: 0.5rem;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    /* Audience Mode Switch & Business View */
-    .mode-bar {
-      max-width: 1080px;
-      margin: 1rem auto 0;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-    }
-    .mode-switch {
-      display: inline-flex;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
-      padding: 0.25rem;
-      gap: 0.25rem;
-    }
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 0.45rem 0.9rem;
-      border-radius: 7px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .mode-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-    .biz-hero {
-      max-width: 1080px;
-      margin: 2rem auto 2rem;
-      text-align: center;
-    }
-    .biz-hero h1 {
-      font-size: clamp(2rem, 4.2vw, 3.1rem);
-      line-height: 1.15;
-      margin-bottom: 1rem;
-      letter-spacing: -0.02em;
-    }
-    .biz-hero p {
-      max-width: 680px;
-      margin: 0 auto 1.5rem;
-      font-size: 1.12rem;
-      color: var(--text-secondary);
-    }
-    .vending-sim {
-      max-width: 1080px;
-      margin: 0 auto 2.5rem;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 1.75rem;
-    }
-    .vending-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      justify-content: center;
-      margin-bottom: 1.5rem;
-    }
-    .vtab-btn {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid var(--card-border);
-      color: var(--text-secondary);
-      padding: 0.55rem 1rem;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .vtab-btn.active {
-      background: var(--emerald-soft);
-      border-color: rgba(52, 211, 153, 0.45);
-      color: var(--emerald);
-    }
-    .vending-flow {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.25rem;
-    }
-    .vstep {
-      background: rgba(4, 6, 12, 0.72);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 1.15rem;
-    }
-    .vstep-num {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      margin-bottom: 0.4rem;
-    }
-    .vstep h3 {
-      font-size: 1rem;
-      margin-bottom: 0.45rem;
-    }
-    .vstep p {
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-    }
-    .vstep-price {
-      display: inline-block;
-      margin-top: 0.5rem;
-      padding: 0.25rem 0.6rem;
-      border-radius: 6px;
-      background: var(--emerald-soft);
-      color: var(--emerald);
-      font-weight: 700;
-      font-size: 0.88rem;
-    }
-    .vstep-lock {
-      display: inline-block;
-      margin-top: 0.5rem;
-      padding: 0.25rem 0.6rem;
-      border-radius: 6px;
-      background: var(--amber-soft);
-      color: var(--amber);
-      font-weight: 600;
-      font-size: 0.82rem;
-    }
-
-    /* Onboarding Grid */
-    .act-grid {
-      max-width: 1080px;
-      margin: 0 auto 2.5rem;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-      gap: 1.25rem;
-    }
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-    .onboard-form {
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-      margin-top: 0.75rem;
-    }
-    .form-input {
-      width: 100%;
-      padding: 0.7rem 0.85rem;
-      background: rgba(4, 6, 12, 0.8);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      color: var(--text);
-      font-size: 0.9rem;
-    }
-    .form-feedback {
-      font-size: 0.84rem;
-      min-height: 1.25rem;
-      color: var(--emerald);
-    }
-
-    footer {
-      max-width: 1080px;
-      margin: 4rem auto 0;
-      text-align: center;
-      font-size: 0.86rem;
-      color: var(--text-secondary);
-      border-top: 1px solid var(--card-border);
-      padding-top: 2rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-    }
-    footer a { color: var(--accent); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
-
-    @media (max-width: 820px) {
-      .sim-body { grid-template-columns: 1fr; }
-      .sim-controls {
-        border-right: none;
-        border-bottom: 1px solid var(--card-border);
-      }
-    }
-    @media (max-width: 720px) {
-      body { padding: 0 1rem 3.5rem; }
-      header {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 1.15rem 0 1.25rem;
-        gap: 0.75rem;
-      }
-      .card, .sim-controls, .sim-display { padding: 1.2rem; }
-    }
-  </style>
+  <link rel="stylesheet" href="/assets/tokens.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/theme.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <div class="domain-strip" role="region" aria-label="Site guide">
-    <span><strong>storeback.org</strong> — Get paid when AI uses your business data</span>
-    <span>Looking for the live network directory? <a href="https://storeback.io">Visit storeback.io &rarr;</a></span>
-  </div>
-
-  <header>
-    <div class="logo">
-      <span>Storeback</span>
-      <span class="logo-badge">Open Standard</span>
+  <header class="site-header">
+    <div class="wrap nav-row">
+      <a class="brand" href="/" aria-label="Storeback home">
+        <img src="/favicon.svg" alt="" width="28" height="28">
+        <span>Storeback<span class="brand-domain">.org</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#protocol" aria-current="page">Protocol &amp; SDKs</a>
+        <a href="https://storeback.io/">Live Directory</a>
+        <a href="/#quickstart">Quickstart</a>
+        <a class="mono-link" href="/llms.txt">llms.txt</a>
+      </nav>
+      <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Dark theme" aria-pressed="false">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <button type="button" class="icon-btn menu-btn" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+        <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
-    <nav aria-label="Primary">
-      <a href="/RFC-0402.md">RFC-0402 Spec</a>
-      <a href="#specification">Specification</a>
-      <a href="#get-started" onclick="setAudienceMode('dev')">For Developers</a>
-      <a href="https://github.com/digitaura-ai/storeback-protocol" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://storeback.io" style="color: var(--emerald); font-weight: 600;">Live Directory (storeback.io) &rarr;</a>
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Primary mobile" hidden>
+      <a href="/#protocol" aria-current="page">Protocol &amp; SDKs</a>
+      <a href="https://storeback.io/">Live Directory</a>
+      <a href="/#quickstart">Quickstart</a>
+      <a class="mono-link" href="/llms.txt">llms.txt</a>
     </nav>
   </header>
 
-  <main>
-  <div class="mode-bar">
-    <div class="mode-switch" role="group" aria-label="Audience mode">
-      <button type="button" class="mode-btn active" id="mode-biz" onclick="setAudienceMode('biz')">🏢 Business &amp; Investors (Simple View)</button>
-      <button type="button" class="mode-btn" id="mode-dev" onclick="setAudienceMode('dev')">💻 Technical &amp; Developer Docs</button>
-    </div>
-    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; font-size:0.86rem;">
-      <a href="/RFC-0402.md" style="color:var(--accent); text-decoration:none; font-weight:600;">Read RFC-0402 v1.2 →</a>
-      <a href="/schemas/v1" style="color:var(--emerald); text-decoration:none; font-weight:600;">JSON-LD Context →</a>
-    </div>
-  </div>
+  <main id="main">
+    <section class="hero" id="protocol">
+      <div class="wrap">
+        <p class="eyebrow">Open protocol · RFC-0402 v1.2 · Apache 2.0</p>
+        <h1 class="sb-display">The open HTTP 402 protocol for paid machine-to-machine data.</h1>
+        <p class="hero-lead">An unpaid request gets <code>HTTP 402 Payment Required</code> with canonical <code>X-Storeback-*</code> headers that name the integer price, the recipient, a one-time nonce, and an expiry. The buyer pays on XRPL or Base USDC and retries with proof. The data stays on the seller's own hardware; only the answer is returned.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#probe">Try the live 402 probe</a>
+          <a class="btn btn-secondary" href="#quickstart">Quickstart</a>
+          <a class="btn btn-secondary" href="https://github.com/digitaura-ai/storeback-protocol/blob/main/RFC-0402.md" rel="noopener">Read RFC-0402 v1.2</a>
+        </div>
+        <ul class="hero-meta">
+          <li>Wire version <code>X-Storeback-Version: 1.2</code></li>
+          <li>Integer prices in drops and micro-USDC</li>
+          <li>Python, TypeScript, and Rust SDKs</li>
+        </ul>
 
-  <!-- BUSINESS & INVESTORS VIEW (DEFAULT — PLAIN ENGLISH) -->
-  <div id="biz-view">
-    <section class="biz-hero">
-      <h1>Get Paid When AI Uses Your Business Data.<br><span style="color:var(--accent);">Without Ever Uploading Your Files.</span></h1>
-      <p>
-        Storeback is free software that turns your computer into an automatic vending machine for AI. Visiting AI apps pay €0.10 to €5.00 per question, and only safe, approved answers leave your office.
-      </p>
-      <div class="cta-group" style="justify-content:center;">
-        <a href="#specification" class="btn btn-primary" onclick="setAudienceMode('dev')">View Protocol Spec</a>
-        <a href="#sdks" class="btn btn-outline" onclick="setAudienceMode('dev')">Developer SDKs</a>
-        <button type="button" class="btn btn-outline" onclick="setAudienceMode('dev')">View Technical Docs</button>
+        <ol class="steps">
+          <li class="card step">
+            <span class="step-num" aria-hidden="true"></span>
+            <h3>Request without payment</h3>
+            <p>An agent or app requests a dataset by slug. With no payment proof, the seller answers <code>HTTP 402</code> and the canonical <code>X-Storeback-*</code> challenge headers.</p>
+          </li>
+          <li class="card step">
+            <span class="step-num" aria-hidden="true"></span>
+            <h3>Pay the integer price</h3>
+            <p>The buyer pays the integer amount from <code>X-Storeback-Price-Drops</code> or <code>X-Storeback-Price-USDC-Micros</code> on XRPL or Base USDC, bound to <code>X-Storeback-Nonce</code>.</p>
+          </li>
+          <li class="card step">
+            <span class="step-num" aria-hidden="true"></span>
+            <h3>Retry with proof</h3>
+            <p>The buyer retries with <code>Authorization: x402 tx_hash=… nonce=… chain=…</code> or <code>X-PAYMENT</code>. The seller checks expiry, nonce, replay, and settlement, then returns the answer.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <section class="vending-sim" aria-label="15-Second Visual Vending Machine Simulator">
-      <div style="text-align:center; margin-bottom:1.1rem;">
-        <span class="sim-badge-demo" style="margin-bottom:0.5rem; display:inline-block;">15-SECOND VISUAL DEMO</span>
-        <h2 style="font-size:1.35rem;">See How Storeback Works in 3 Simple Steps</h2>
-      </div>
-      <div class="vending-tabs" role="tablist">
-        <button type="button" class="vtab-btn active" id="vtab-music" onclick="selectBizVertical('music')">🎵 Music &amp; Creative Rights</button>
-        <button type="button" class="vtab-btn" id="vtab-factory" onclick="selectBizVertical('factory')">⚙️ Factory &amp; Supply Chain</button>
-        <button type="button" class="vtab-btn" id="vtab-legal" onclick="selectBizVertical('legal')">⚖️ Legal &amp; Tax Research</button>
-      </div>
-      <div class="vending-flow">
-        <div class="vstep">
-          <div class="vstep-num">Step 1 · AI Asks a Question</div>
-          <h3 id="vs1-title">AI App Checks Song Rights</h3>
-          <p id="vs1-desc">An AI video editor asks: "Is Track #402 cleared for commercial use in Europe?"</p>
+    <section class="section" id="probe" aria-labelledby="probe-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">Live probe</p>
+          <h2 id="probe-title">Send an unpaid request to the live demo seller</h2>
+          <p>This sends one real, unpaid <code>GET</code> from your browser to the public demo seller <code>node_digitaura_demo_01</code> on <code>demo.storeback.io</code> and shows the <code>HTTP 402</code> challenge it returns. No payment is made and no funds move.</p>
         </div>
-        <div class="vstep">
-          <div class="vstep-num">Step 2 · Paid at the Door</div>
-          <h3 id="vs2-title">Automatic Micro-Payment</h3>
-          <p id="vs2-desc">The AI software pays €0.25 automatically. The payment settles in 3 seconds with no invoices.</p>
-          <span class="vstep-price" id="vs2-price">€0.25 Earned</span>
-        </div>
-        <div class="vstep">
-          <div class="vstep-num">Step 3 · Safe Answer Out</div>
-          <h3 id="vs3-title">Only the Answer Leaves</h3>
-          <p id="vs3-desc">Storeback replies "Yes, cleared." Your master audio files and private contracts stay locked on your computer.</p>
-          <span class="vstep-lock" id="vs3-lock">🔒 Master Files Stay Home</span>
-        </div>
-      </div>
-    </section>
 
-    <section class="act-grid" aria-label="Why Businesses Choose Storeback">
-      <div class="card">
-        <h3>🔒 Keep Your Files at Home</h3>
-        <p>You never upload your database to a cloud marketplace. Everything stays on your own computer in your own office.</p>
-      </div>
-      <div class="card">
-        <h3>🇪🇺 Built for European Privacy (GDPR)</h3>
-        <p>Private names, client details, and trade secrets are automatically removed before any answer leaves your door.</p>
-      </div>
-      <div class="card">
-        <h3>💶 Turn Existing Data Into Cash</h3>
-        <p>Businesses earn €1,500 to €5,000+ per month from AI agents querying their catalogs, stock levels, or research.</p>
-      </div>
-    </section>
-  </div>
-
-  <!-- DEVELOPER & PROTOCOL VIEW (HIDDEN BY DEFAULT) -->
-  <div id="dev-view" style="display:none;">
-    <section class="hero">
-      <span class="hero-eyebrow">Open Standard (Apache 2.0)</span>
-      <h1>Let AI Software Pay Per Question for Your Business Data</h1>
-      <p class="hero-lead">
-        Storeback lets any business charge visiting AI software a small fee per question (like €0.25 or $0.50), paid automatically in 3 seconds — while keeping all private files safely on the company's own computer.
-      </p>
-      <p class="hero-example">
-        <strong>Real-world example:</strong> A machine shop charges visiting AI buyer bots <strong>$0.50</strong> per question to check live stock and delivery times, sending back a clean answer straight from the shop's own computer.
-      </p>
-      <div class="cta-group">
-        <a href="#get-started" class="btn btn-primary">List Your Data</a>
-        <a href="#sdks" class="btn btn-outline">Developer SDKs</a>
-        <a href="#simulator" class="btn btn-outline">Run Technical Demo</a>
-      </div>
-    </section>
-
-    <section class="simulator-section" id="simulator">
-      <div class="sim-header">
-        <div class="sim-title">
-          <span>HTTP 402 Wire Handshake Walkthrough</span>
-          <span class="sim-badge-demo">SIMULATED IN-BROWSER DEMO</span>
-        </div>
-        <div class="sim-meta">
-          Example Host: example-shop.local (Simulated — no live node traffic)
-        </div>
-      </div>
-      <div class="sim-body">
-        <div class="sim-controls">
-          <div class="sim-step">
-            <span class="sim-step-label">Step 1: Unauthenticated Agent Probe</span>
-            <p style="font-size: 0.86rem; color: var(--text-secondary);">
-              Simulate an AI agent requesting a dataset slug without payment headers.
-            </p>
-            <button type="button" class="btn btn-outline" id="btn-request" onclick="runSimStep1()" style="text-align: left;">
-              Simulate GET /v1/storeback/query
-            </button>
-          </div>
-
-          <div class="sim-step">
-            <span class="sim-step-label">Step 2: Settlement Rail Selection</span>
-            <div class="sim-rail-selector" role="group" aria-label="Select settlement rail">
-              <button type="button" class="rail-btn active" id="rail-xrpl" onclick="selectRail('xrpl')">XRPL (Drops)</button>
-              <button type="button" class="rail-btn" id="rail-base" onclick="selectRail('base')">Base (USDC)</button>
+        <div class="probe">
+          <div class="probe-bar">
+            <div class="probe-request">
+              <span class="method">GET</span>
+              <span class="probe-url">https://demo.storeback.io/v1/vault/storeback/query</span>
             </div>
-            <p style="font-size: 0.86rem; color: var(--text-secondary);" id="rail-desc">
-              Simulates signing a 500,000 drops (0.50 XRP) payment proof bound to the challenge nonce.
-            </p>
-            <button type="button" class="btn btn-primary" id="btn-pay" onclick="runSimStep2()" disabled>
-              Simulate Payment Proof &amp; Retry
-            </button>
+            <div class="probe-actions">
+              <button type="button" class="btn btn-primary" id="probe-btn">Send unpaid request →</button>
+            </div>
           </div>
-
-          <div class="sim-step">
-            <span class="sim-step-label">Step 3: Dispute Receipt Header Format (RFC-0402 §4)</span>
-            <p style="font-size: 0.86rem; color: var(--text-secondary);">
-              Inspect the signed <code>X-Storeback-Refund-*</code> response headers defined in <a href="/RFC-0402.md#5-hardware-attested-dispute--micro-refund-headers" style="color: var(--accent);">RFC-0402 §5</a>.
-            </p>
-            <button type="button" class="btn btn-outline" id="btn-refund" onclick="runSimStep4()" disabled>
-              Inspect Refund Receipt Headers
-            </button>
-          </div>
-
-          <div class="sim-step" style="border-top: 1px solid var(--card-border); padding-top: 1rem;">
-            <span class="sim-step-label" style="color: var(--emerald);">Live Infrastructure Check (Real Network Call)</span>
-            <p style="font-size: 0.86rem; color: var(--text-secondary);">
-              Fetch the live JSON status directly from <code>https://relay.storeback.io/v1/storeback/health</code>.
-            </p>
-            <button type="button" class="btn btn-outline" onclick="pingLiveRelay()">
-              Ping Live Edge Relay (/health)
-            </button>
+          <p class="visually-hidden" id="probe-live" role="status" aria-live="polite"></p>
+          <div class="probe-body" id="probe-result">
+            <p class="probe-idle">Press <strong>Send unpaid request →</strong> to fetch the live <code>HTTP 402</code> challenge and see each <code>X-Storeback-*</code> header with a plain-English explanation.</p>
           </div>
         </div>
 
-        <div class="sim-display">
-          <div style="color: var(--text-muted); margin-bottom: 0.75rem; font-size: 0.75rem; text-transform: uppercase;">
-            Wire Trace Inspector:
-          </div>
-          <pre id="sim-output" aria-live="polite">// Simulated walkthrough — runs locally in your browser (no funds moved).
-// Click "Simulate GET /v1/storeback/query" to inspect RFC-0402 v1.2 headers,
-// or click "Ping Live Edge Relay (/health)" to query the live Cloudflare relay.</pre>
+        <div class="curl-row">
+          <code id="probe-curl">curl -i "https://demo.storeback.io/v1/vault/storeback/query"</code>
+          <button type="button" class="copy-btn" data-copy data-copy-target="probe-curl" aria-label="Copy curl command">Copy</button>
         </div>
       </div>
     </section>
 
-    <!-- Protocol Specification Cards with Linked Proof -->
-    <div class="section-heading" id="specification">
-      <h2>RFC-0402 v1.2 Architecture &amp; Verifiable Artifacts</h2>
-      <p>Every wire claim below links directly to its open-source specification, schema, or live endpoint.</p>
-    </div>
+    <section class="section" id="integrate" aria-labelledby="integrate-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">Integration paths</p>
+          <h2 id="integrate-title">Four ways to plug in Storeback</h2>
+          <p>Buy data from agents, gate a website or API at the edge, sell storefront catalog data per query, or run a standalone seller without Gladice.</p>
+        </div>
 
-    <section class="grid-section">
-      <div class="card">
-        <h3>Dual-Rail HTTP 402 Headers</h3>
-        <p>
-          Challenge headers use exact 64-bit integer units (<code>Drops(u64)</code> on XRPL and <code>UsdcMicro(u64)</code> on Base) to avoid floating-point rounding errors.
-        </p>
-        <code>X-Storeback-Version: 1.2</code><br><br>
-        <code>X-Storeback-Price-Drops: 500000</code><br><br>
-        <code>X-Storeback-Price-USDC-Micros: 500000</code>
-        <p style="margin-top: 0.85rem; margin-bottom: 0; font-size: 0.84rem;">
-          Spec: <a href="/RFC-0402.md">Read RFC-0402.md &rarr;</a>
-        </p>
-      </div>
+        <div class="tabs" role="tablist" aria-label="Integration paths">
+          <button type="button" class="tab" role="tab" id="tab-agentic" aria-controls="panel-agentic" aria-selected="true">Agentic / MCP</button>
+          <button type="button" class="tab" role="tab" id="tab-edge" aria-controls="panel-edge" aria-selected="false" tabindex="-1">Websites &amp; Edge</button>
+          <button type="button" class="tab" role="tab" id="tab-commerce" aria-controls="panel-commerce" aria-selected="false" tabindex="-1">Magento &amp; E-Commerce</button>
+          <button type="button" class="tab" role="tab" id="tab-standalone" aria-controls="panel-standalone" aria-selected="false" tabindex="-1">Sell Without Gladice (Docker / Worker)</button>
+        </div>
 
-      <div class="card">
-        <h3>Local-Host Query Synthesis</h3>
-        <p>
-          Instead of uploading raw PDFs or SQL tables to a central marketplace, the seller's own node projects allowlisted fields in memory and scrubs counterparty names before responding.
-        </p>
-        <code>data_residency_in_edge: false</code><br><br>
-        <code>payload_caching: false</code>
-        <p style="margin-top: 0.85rem; margin-bottom: 0; font-size: 0.84rem;">
-          Verify live: <a href="https://relay.storeback.io/v1/storeback/health" target="_blank" rel="noopener">relay.storeback.io/v1/storeback/health &rarr;</a>
-        </p>
-      </div>
+        <div class="tab-panel" role="tabpanel" id="panel-agentic" aria-labelledby="tab-agentic" tabindex="0">
+          <div class="tab-grid">
+            <div class="tab-copy">
+              <h3>Agentic / MCP</h3>
+              <p>AI agents and MCP tool clients discover sellers in the <a href="https://storeback.io/">live directory</a>, read the <code>HTTP 402</code> <code>X-Storeback-*</code> challenge, pay on XRPL or Base USDC, and retry with proof.</p>
+              <ul>
+                <li>Discovery starts at <a href="/llms.txt">llms.txt</a> and <a href="/.well-known/storeback.json">/.well-known/storeback.json</a>.</li>
+                <li>Errors carry a stable <code>error_code</code> plus a plain-language <code>user_message</code>.</li>
+                <li>Amounts are integers: drops on XRPL, micro-USDC on Base.</li>
+              </ul>
+              <p class="fine">Install from GitHub: <code>pip install "git+https://github.com/digitaura-ai/storeback-protocol.git#subdirectory=sdks/python"</code> or <code>npm install github:digitaura-ai/storeback-protocol</code>.</p>
+            </div>
+            <div class="tab-codes">
+              <div class="subtabs" role="tablist" aria-label="Agent SDK language">
+                <button type="button" class="subtab" role="tab" id="sub-agent-py" aria-controls="agent-py" aria-selected="true">Python</button>
+                <button type="button" class="subtab" role="tab" id="sub-agent-ts" aria-controls="agent-ts" aria-selected="false" tabindex="-1">TypeScript</button>
+              </div>
+              <div role="tabpanel" id="agent-py" aria-labelledby="sub-agent-py"><div class="code"><div class="code-head"><span class="code-label">agent_challenge.py</span><button type="button" class="copy-btn" data-copy aria-label="Copy agent_challenge.py">Copy</button></div><pre><code class="language-python">from storeback import StorebackClient, StorebackError
 
-      <div class="card">
-        <h3>Manifest &amp; Quality Schema</h3>
-        <p>
-          Seller nodes publish a signed JSON-LD <code>DataCatalog</code> declaring schema fields, pricing, differential privacy epsilon (<code>ε</code>), and composite Transformation Quality Index (TQI) metrics.
-        </p>
-        <code>TQI = 100 · P^0.35 · C^0.15 · F^0.15 · U^0.15 · L^0.20</code>
-        <p style="margin-top: 0.85rem; margin-bottom: 0; font-size: 0.84rem;">
-          Schema: <a href="/schemas/datacatalog.json">schemas/datacatalog.json &rarr;</a>
-        </p>
-      </div>
+endpoint = &quot;https://demo.storeback.io/v1/vault/storeback/query&quot;
 
-      <div class="card">
-        <h3>Signed Dispute Receipts</h3>
-        <p>
-          When a buyer agent reports <code>schema_mismatch</code> or <code>payload_corrupted</code>, compliant hosts return a signed <code>X402RefundReceipt</code> (designed for sub-500ms local signing in reference tests).
-        </p>
-        <code>X-Storeback-Refund-Reason: schema_mismatch</code>
-        <p style="margin-top: 0.85rem; margin-bottom: 0; font-size: 0.84rem;">
-          Crate source: <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/crates/x402-engine/src/lib.rs" target="_blank" rel="noopener">crates/x402-engine &rarr;</a>
-        </p>
+# Unpaid request: the seller answers HTTP 402 with X-Storeback-* headers.
+client = StorebackClient(base_url=endpoint, auto_pay=False)
+try:
+    challenge = client.get_challenge(endpoint + &quot;?slug=storeback.demo.benchmark.v1&quot;)
+    print(challenge.slug, challenge.price_drops, challenge.nonce)
+except StorebackError as err:
+    # Branch on the stable error_code; show user_message to people.
+    print(err.error_code, err.user_message)</code></pre></div></div>
+              <div role="tabpanel" id="agent-ts" aria-labelledby="sub-agent-ts" hidden><div class="code"><div class="code-head"><span class="code-label">agent_challenge.ts</span><button type="button" class="copy-btn" data-copy aria-label="Copy agent_challenge.ts">Copy</button></div><pre><code class="language-typescript">import { StorebackClient, StorebackError } from &quot;@storeback/sdk&quot;;
+
+const endpoint = &quot;https://demo.storeback.io/v1/vault/storeback/query&quot;;
+const client = new StorebackClient({ baseUrl: endpoint, autoPay: false });
+
+try {
+  // Unpaid request: the seller answers HTTP 402 with X-Storeback-* headers.
+  const challenge = await client.getChallenge(
+    endpoint + &quot;?slug=storeback.demo.benchmark.v1&quot;,
+  );
+  console.log(challenge.slug, challenge.priceDrops, challenge.nonce);
+} catch (err) {
+  if (err instanceof StorebackError) {
+    // Branch on the stable errorCode; show userMessage to people.
+    console.error(err.errorCode, err.userMessage);
+  }
+}</code></pre></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="panel-edge" aria-labelledby="tab-edge" tabindex="0" hidden>
+          <div class="tab-grid">
+            <div class="tab-copy">
+              <h3>Websites &amp; Edge</h3>
+              <p>Cloudflare Workers and edge proxies can gate web content, APIs, or crawlable pages behind an <code>HTTP 402</code> <code>X-Storeback-*</code> challenge.</p>
+              <ul>
+                <li>The demo seller allows browser requests: <code>Access-Control-Allow-Origin: *</code>.</li>
+                <li>It lists every <code>X-Storeback-*</code> header in <code>Access-Control-Expose-Headers</code>, so browser JavaScript can read them.</li>
+                <li>Default query path is <code>/v1/storeback/query?slug=&lt;slug&gt;</code>; clients can configure any full URL.</li>
+              </ul>
+            </div>
+            <div class="tab-codes">
+              <div class="code"><div class="code-head"><span class="code-label">curl</span><button type="button" class="copy-btn" data-copy aria-label="Copy curl">Copy</button></div><pre><code class="language-bash">curl -i &quot;https://demo.storeback.io/v1/vault/storeback/query?slug=storeback.demo.benchmark.v1&quot;</code></pre></div>
+              <div class="code"><div class="code-head"><span class="code-label">edge_fetch.js</span><button type="button" class="copy-btn" data-copy aria-label="Copy edge_fetch.js">Copy</button></div><pre><code class="language-javascript">// Browser or edge fetch. demo.storeback.io sends
+// Access-Control-Allow-Origin: * and exposes the X-Storeback-* headers.
+const res = await fetch(
+  &quot;https://demo.storeback.io/v1/vault/storeback/query?slug=storeback.demo.benchmark.v1&quot;,
+);
+
+console.log(res.status); // 402
+for (const [name, value] of res.headers) {
+  if (name.startsWith(&quot;x-storeback-&quot;)) console.log(name, value);
+}
+const body = await res.json();
+console.log(body.error_code, body.user_message);</code></pre></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="panel-commerce" aria-labelledby="tab-commerce" tabindex="0" hidden>
+          <div class="tab-grid">
+            <div class="tab-copy">
+              <h3>Magento &amp; E-Commerce</h3>
+              <p>Storefront catalogs, pricing feeds, and inventory APIs can be sold per query to AI shopping agents, with no subscriptions and no API keys. The storefront keeps its own data and answers paid queries.</p>
+              <ul>
+                <li>Unpaid catalog queries receive <code>HTTP 402</code> and the <code>X-Storeback-*</code> challenge.</li>
+                <li>The buyer retries with <code>Authorization: x402 tx_hash=… nonce=… chain=…</code> or <code>X-PAYMENT</code>.</li>
+                <li>XRPL payments bind the nonce in a memo with <code>MemoType = hex("storeback/x402")</code>.</li>
+              </ul>
+              <p class="fine">Run the seller next to your store with the Docker sidecar in <em>Sell Without Gladice</em>, or put a Worker in front of your catalog API.</p>
+            </div>
+            <div class="tab-codes">
+              <div class="code"><div class="code-head"><span class="code-label">catalog_query.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy catalog_query.sh">Copy</button></div><pre><code class="language-bash"># Unpaid catalog query: HTTP 402 + X-Storeback-* challenge
+curl -i &quot;https://demo.storeback.io/v1/vault/storeback/query?slug=storeback.demo.benchmark.v1&quot;
+
+# Retry with the payment proof bound to the challenge nonce
+curl -i &quot;https://demo.storeback.io/v1/vault/storeback/query?slug=storeback.demo.benchmark.v1&quot; \
+  -H &quot;Authorization: x402 tx_hash=&lt;tx_hash&gt; nonce=&lt;X-Storeback-Nonce&gt; chain=&lt;xrpl|base&gt;&quot;</code></pre></div>
+              <div class="code"><div class="code-head"><span class="code-label">xrpl_memo.txt</span><button type="button" class="copy-btn" data-copy aria-label="Copy xrpl_memo.txt">Copy</button></div><pre><code class="language-text">XRPL payment memo (RFC-0402 v1.2 §4.1)
+
+MemoType = hex(&quot;storeback/x402&quot;) = 73746F72656261636B2F78343032
+MemoData = hex(utf8 X-Storeback-Nonce)
+
+Settlement amounts come from the integer headers
+X-Storeback-Price-Drops and X-Storeback-Price-USDC-Micros.</code></pre></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="panel-standalone" aria-labelledby="tab-standalone" tabindex="0" hidden>
+          <div class="tab-grid">
+            <div class="tab-copy">
+              <h3>Sell Without Gladice (Docker / Worker)</h3>
+              <p>Run a standalone Apache 2.0 seller with no proprietary dependencies: the reference seller as a Docker sidecar next to your app, or a Cloudflare Worker that issues the v1.2 challenge at the edge.</p>
+              <ul>
+                <li>The sidecar builds <code>cli/reference-seller</code> from source and keeps its Ed25519 <code>did:key</code> identity in a volume.</li>
+                <li>Use <code>--bind 0.0.0.0</code> so the container port is reachable, and replace the placeholder payout addresses.</li>
+                <li>The Worker starter issues the challenge only. Verify proofs (nonce, expiry, replay, settlement) per RFC-0402 v1.2 §4 before serving paid data.</li>
+              </ul>
+              <div class="subtabs" role="tablist" aria-label="Standalone seller runtime">
+                <button type="button" class="subtab" role="tab" id="sub-docker" aria-controls="standalone-docker" aria-selected="true">Docker Compose sidecar</button>
+                <button type="button" class="subtab" role="tab" id="sub-worker" aria-controls="standalone-worker" aria-selected="false" tabindex="-1">Cloudflare Worker</button>
+              </div>
+            </div>
+            <div class="tab-codes">
+              <div role="tabpanel" id="standalone-docker" aria-labelledby="sub-docker">
+                <div class="code"><div class="code-head"><span class="code-label">docker-compose.yml</span><button type="button" class="copy-btn" data-copy aria-label="Copy docker-compose.yml">Copy</button></div><pre><code class="language-yaml"># docker-compose.yml — run the Apache-2.0 reference seller as a sidecar
+services:
+  storeback-seller:
+    image: rust:1.83-bookworm
+    working_dir: /src/cli/reference-seller
+    volumes:
+      - ./storeback-protocol:/src
+      - seller-data:/data
+    command:
+      - bash
+      - -lc
+      - &gt;-
+        cargo run --release --
+        --bind 0.0.0.0 --port 8090
+        --dataset-file fixtures/sample-dataset.json
+        --keyfile /data/seller-identity.json
+        --xrpl-address rYourXrplAddressHere
+        --announce-once
+    ports:
+      - &quot;8090:8090&quot;
+volumes:
+  seller-data: {}</code></pre></div>
+                <div class="code"><div class="code-head"><span class="code-label">run.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy run.sh">Copy</button></div><pre><code class="language-bash"># 1. Get the Apache-2.0 source next to docker-compose.yml
+git clone https://github.com/digitaura-ai/storeback-protocol.git
+
+# 2. Start the seller sidecar
+docker compose up
+
+# 3. Probe it without payment: expect HTTP 402 + X-Storeback-* headers
+curl -i &quot;http://127.0.0.1:8090/v1/vault/storeback/query?slug=inventory-precision-parts&quot;</code></pre></div>
+              </div>
+              <div role="tabpanel" id="standalone-worker" aria-labelledby="sub-worker" hidden>
+                <div class="code"><div class="code-head"><span class="code-label">worker.js</span><button type="button" class="copy-btn" data-copy aria-label="Copy worker.js">Copy</button></div><pre><code class="language-javascript">// worker.js — minimal RFC-0402 v1.2 challenge gate (Cloudflare Worker)
+// wrangler secret put STOREBACK_DIGEST_KEY   (&gt;= 32 bytes, never commit it)
+// Set PRICE_DROPS, XRPL_ADDRESS and BASE_ADDRESS in wrangler vars.
+
+const VERSION = &quot;1.2&quot;;
+const TTL_SECS = 300;
+const enc = new TextEncoder();
+
+function hex(buf) {
+  return Array.from(new Uint8Array(buf), (b) =&gt; b.toString(16).padStart(2, &quot;0&quot;)).join(&quot;&quot;);
+}
+
+async function digest(key, c) {
+  const payload = [
+    &quot;storeback-v1.2-digest&quot;, VERSION, c.slug, c.priceDrops, c.priceUsdcMicros,
+    c.xrpl, c.base, c.nonce, String(c.expires),
+  ].join(&quot;\n&quot;);
+  const cryptoKey = await crypto.subtle.importKey(
+    &quot;raw&quot;, enc.encode(key), { name: &quot;HMAC&quot;, hash: &quot;SHA-256&quot; }, false, [&quot;sign&quot;],
+  );
+  return hex(await crypto.subtle.sign(&quot;HMAC&quot;, cryptoKey, enc.encode(payload)));
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const slug = url.searchParams.get(&quot;slug&quot;) || &quot;inventory-precision-parts&quot;;
+    const priceDrops = String(env.PRICE_DROPS || &quot;500000&quot;);
+    const nonce = hex(crypto.getRandomValues(new Uint8Array(16)));
+    const challenge = {
+      slug,
+      priceDrops,
+      priceUsdcMicros: String(env.PRICE_USDC_MICROS || priceDrops),
+      xrpl: env.XRPL_ADDRESS,
+      base: env.BASE_ADDRESS,
+      nonce,
+      expires: Math.floor(Date.now() / 1000) + TTL_SECS,
+    };
+
+    // Proof verification (nonce, expiry, replay, on-chain settlement)
+    // belongs here before any paid response. See RFC-0402 v1.2 §4.
+    if (request.headers.has(&quot;Authorization&quot;) || request.headers.has(&quot;X-PAYMENT&quot;) ||
+      request.headers.has(&quot;X-Storeback-Proof&quot;)) {
+      return Response.json(
+        { error_code: &quot;invalid_proof_format&quot;, user_message: &quot;Verify the payment proof before serving paid data.&quot; },
+        { status: 402 },
+      );
+    }
+
+    return Response.json(
+      {
+        error: &quot;payment_required&quot;,
+        error_code: &quot;payment_required&quot;,
+        user_message: &quot;Payment is required to access this dataset.&quot;,
+        status_code: 402,
+      },
+      {
+        status: 402,
+        headers: {
+          &quot;WWW-Authenticate&quot;: &#x27;x402 realm=&quot;Storeback Sovereign Data Vending&quot;&#x27;,
+          &quot;X-Storeback-Version&quot;: VERSION,
+          &quot;X-Storeback-Slug&quot;: slug,
+          &quot;X-Storeback-Price-Drops&quot;: challenge.priceDrops,
+          &quot;X-Storeback-Price-USDC-Micros&quot;: challenge.priceUsdcMicros,
+          &quot;X-Storeback-Recipient-XRPL&quot;: challenge.xrpl,
+          &quot;X-Storeback-Recipient-Base-USDC&quot;: challenge.base,
+          &quot;X-Storeback-Nonce&quot;: nonce,
+          &quot;X-Storeback-Expires&quot;: String(challenge.expires),
+          &quot;X-Storeback-Digest&quot;: await digest(env.STOREBACK_DIGEST_KEY, challenge),
+          &quot;Cache-Control&quot;: &quot;no-store&quot;,
+        },
+      },
+    );
+  },
+};</code></pre></div>
+                <div class="code"><div class="code-head"><span class="code-label">wrangler.toml</span><button type="button" class="copy-btn" data-copy aria-label="Copy wrangler.toml">Copy</button></div><pre><code class="language-toml"># wrangler.toml
+name = &quot;storeback-seller-gate&quot;
+main = &quot;worker.js&quot;
+compatibility_date = &quot;2026-12-01&quot;
+
+[vars]
+PRICE_DROPS = &quot;500000&quot;
+PRICE_USDC_MICROS = &quot;500000&quot;
+XRPL_ADDRESS = &quot;rYourXrplAddressHere&quot;
+BASE_ADDRESS = &quot;0xYourBaseUsdcAddressHere&quot;
+
+# Secret (do not put it in this file):
+#   wrangler secret put STOREBACK_DIGEST_KEY</code></pre></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Working Client SDKs (GitHub Installs) -->
-    <div class="section-heading" id="sdks">
-      <h2>Client SDKs &amp; Wire Crates (RFC-0402 v1.2)</h2>
-      <p>Install directly from the public Apache-2.0 GitHub repository today (package registry publishing follows v1.2 interop testing).</p>
-    </div>
+    <section class="section" id="quickstart" aria-labelledby="quickstart-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">Quickstart · under 10 minutes</p>
+          <h2 id="quickstart-title">Quickstart: Path A and Path B</h2>
+          <p>Path A runs the local reference seller. Path B discovers the live demo node from <code>relay.storeback.io</code>. Both need Python 3.9+ or Node.js 20+. Full guide: <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/docs/QUICKSTART.md" rel="noopener">docs/QUICKSTART.md</a>.</p>
+        </div>
 
-    <section class="grid-section">
-      <div class="card">
-        <h3>Python SDK (<code>storeback</code> v1.2.0)</h3>
-        <p>Negotiates <code>HTTP 402</code> challenges and signs payments via custom signer callbacks, <code>xrpl-py</code>, or <code>web3</code>:</p>
-        <div class="sdk-block">pip install "git+https://github.com/digitaura-ai/storeback-protocol.git#subdirectory=sdks/python"
+        <div class="card qs-shared">
+          <h3>Install the SDKs from GitHub</h3>
+          <p>Package registries are prepared but not required. Install from GitHub until a tagged release is published.</p>
+          <div class="code"><div class="code-head"><span class="code-label">install.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy install.sh">Copy</button></div><pre><code class="language-bash">git clone https://github.com/digitaura-ai/storeback-protocol.git
+cd storeback-protocol
+pip install ./sdks/python
+cd sdks/typescript &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; cd ../..</code></pre></div>
+        </div>
 
-from storeback import StorebackClient
+        <div class="qs-grid">
+          <article class="card qs-card">
+            <span class="qs-tag">Path A</span>
+            <h3>Local reference seller · about 5 minutes</h3>
+            <p>Start the Apache 2.0 reference seller with no relay traffic, then probe the unpaid challenge.</p>
+            <div class="code"><div class="code-head"><span class="code-label">path-a-seller.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy path-a-seller.sh">Copy</button></div><pre><code class="language-bash">cd cli/reference-seller
+cargo run -- --no-announce --dataset-file fixtures/sample-dataset.json --port 8090</code></pre></div>
+            <div class="code"><div class="code-head"><span class="code-label">path-a-probe.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy path-a-probe.sh">Copy</button></div><pre><code class="language-bash">curl -i &quot;http://127.0.0.1:8090/v1/storeback/query?slug=inventory-precision-parts&quot;</code></pre></div>
+            <p>Expect <code>HTTP 402</code> and canonical <code>X-Storeback-*</code> headers, including <code>X-Storeback-Nonce</code>, <code>X-Storeback-Expires</code>, and <code>X-Storeback-Digest</code>. Then run the example:</p>
+            <div class="code"><div class="code-head"><span class="code-label">path-a-python.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy path-a-python.sh">Copy</button></div><pre><code class="language-bash">python3 examples/quickstart.py</code></pre></div>
+            <div class="code"><div class="code-head"><span class="code-label">path-a-typescript.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy path-a-typescript.sh">Copy</button></div><pre><code class="language-bash">node --experimental-strip-types examples/quickstart.ts</code></pre></div>
+          </article>
+          <article class="card qs-card">
+            <span class="qs-tag">Path B</span>
+            <h3>Public network discovery · about 3 minutes</h3>
+            <p>Discover live nodes from the public relay directory and find <code>node_digitaura_demo_01</code> and its <code>x402_endpoint</code>.</p>
+            <div class="code"><div class="code-head"><span class="code-label">path-b-discover.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy path-b-discover.sh">Copy</button></div><pre><code class="language-bash">curl -sS &quot;https://relay.storeback.io/v1/storeback/directory/manifests&quot;
+curl -sS &quot;https://relay.storeback.io/v1/storeback/health&quot;</code></pre></div>
+            <div class="code"><div class="code-head"><span class="code-label">path-b-probe.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy path-b-probe.sh">Copy</button></div><pre><code class="language-bash">curl -i &quot;https://demo.storeback.io/v1/vault/storeback/query?slug=storeback.demo.benchmark.v1&quot;</code></pre></div>
+            <p>The live demo node returns canonical RFC-0402 v1.2 <code>X-Storeback-*</code> headers on <code>HTTP 402</code>. Live nodes reject <code>0xDEMO_</code> proofs with <code>simulated_proof_rejected</code>.</p>
+            <div class="code"><div class="code-head"><span class="code-label">path_b.py</span><button type="button" class="copy-btn" data-copy aria-label="Copy path_b.py">Copy</button></div><pre><code class="language-python">import json
+import urllib.request
+from storeback import StorebackClient, StorebackError
 
-client = StorebackClient(
-    base_url="http://localhost:8090",
-    xrpl_seed="sEd..." # requires pip install xrpl-py, or pass payment_signer=...
+request = urllib.request.Request(
+    &quot;https://relay.storeback.io/v1/storeback/directory/manifests&quot;,
+    headers={&quot;User-Agent&quot;: &quot;StorebackPythonSDK/1.2.0&quot;, &quot;Accept&quot;: &quot;application/json&quot;},
 )
-data = client.query("inventory-precision-parts")</div>
-      </div>
+directory = json.load(urllib.request.urlopen(request))
+node = next(item for item in directory[&quot;manifests&quot;] if item[&quot;node_id&quot;] == &quot;node_digitaura_demo_01&quot;)
+endpoint = node[&quot;x402_endpoint&quot;]
+print(&quot;discovered&quot;, node[&quot;node_id&quot;], endpoint)
 
-      <div class="card">
-        <h3>TypeScript SDK (<code>@storeback/sdk</code> v1.2.0)</h3>
-        <p>Works across Node.js 18+ and browsers with pluggable wallet signers or optional <code>xrpl</code> peer signing:</p>
-        <div class="sdk-block">npm install github:digitaura-ai/storeback-protocol
-
-import { StorebackClient } from "@storeback/sdk";
-
-const client = new StorebackClient({
-  baseUrl: "http://localhost:8090",
-  paymentSigner: async (challenge) => signWithWallet(challenge),
-});
-const res = await client.query("inventory-precision-parts");</div>
-      </div>
-
-      <div class="card">
-        <h3>Rust Crate (<code>x402-engine</code> v0.2.0)</h3>
-        <p>Zero-float integer types (<code>Drops</code>, <code>UsdcMicro</code>), challenge builders, and refund receipt serializers:</p>
-        <div class="sdk-block">cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine
-
-use x402_engine::{generate_nonce, Drops, X402Challenge};
-
-let nonce = generate_nonce().expect("csprng nonce");
-let challenge = X402Challenge::new_xrpl(
-    "inventory-precision-parts",
-    Drops(500_000),
-    "rSellerWallet...",
-    nonce,
-    1_760_000_300,
-).expect("valid challenge");
-let hdr = challenge.to_header_value();</div>
+client = StorebackClient(base_url=endpoint, auto_pay=False)
+query_url = endpoint + &quot;?slug=storeback.demo.benchmark.v1&quot;
+try:
+    challenge = client.get_challenge(query_url)
+    print(challenge.slug, challenge.price_drops, challenge.nonce)
+    client.query(query_url)  # auto_pay disabled -&gt; payment_required
+except StorebackError as err:
+    print(err.error_code, err.user_message)</code></pre></div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <!-- Dual Onboarding CTAs -->
-    <div class="section-heading" id="get-started">
-      <h2>Start Vending or Querying</h2>
-      <p>Join the early operator cohort to publish a dataset, or register your AI agent team for live directory updates.</p>
-    </div>
+    <section class="section" id="sdks" aria-labelledby="sdks-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">Protocol &amp; SDKs</p>
+          <h2 id="sdks-title">RFC-0402 v1.2 wire headers and SDKs</h2>
+          <p>Canonical challenge headers use the <code>X-Storeback-*</code> prefix. Settlement amounts always come from the integer headers.</p>
+        </div>
 
-    <section class="act-grid">
-      <div class="card">
-        <h3>List Your Data (Seller Nodes)</h3>
-        <p> Request onboarding to run a local Storeback gatekeeper and announce signed manifests to <a href="https://storeback.io">storeback.io</a>.</p>
-        <form class="onboard-form" onsubmit="submitInterest(event, 'seller')">
-          <label for="org-seller-email" class="visually-hidden">Operator email</label>
-          <input id="org-seller-email" name="email" type="email" required class="form-input" placeholder="you@company.com" />
-          <label for="org-seller-note" class="visually-hidden">Dataset description</label>
-          <input id="org-seller-note" name="note" type="text" class="form-input" placeholder="Dataset topic &amp; target price per query (optional)" />
-          <button type="submit" class="btn btn-primary">Request Node Onboarding</button>
-          <div class="form-feedback" id="seller-feedback" aria-live="polite"></div>
-        </form>
-      </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Canonical challenge headers</h3>
+            <div class="table-scroll">
+              <table class="hdr-ref">
+                <tbody>
+                  <tr><th scope="row">X-Storeback-Version</th><td>Wire version, <code>1.2</code>.</td></tr>
+                  <tr><th scope="row">X-Storeback-Slug</th><td>Dataset slug being requested.</td></tr>
+                  <tr><th scope="row">X-Storeback-Price-Drops</th><td>Integer XRPL price in drops.</td></tr>
+                  <tr><th scope="row">X-Storeback-Price-USDC-Micros</th><td>Integer Base USDC price in micro-USDC.</td></tr>
+                  <tr><th scope="row">X-Storeback-Recipient-XRPL</th><td>XRPL address that receives payment.</td></tr>
+                  <tr><th scope="row">X-Storeback-Recipient-Base-USDC</th><td>Base address that receives USDC.</td></tr>
+                  <tr><th scope="row">X-Storeback-Nonce</th><td>One-time nonce the payment must bind to.</td></tr>
+                  <tr><th scope="row">X-Storeback-Expires</th><td>Unix time when the challenge expires.</td></tr>
+                  <tr><th scope="row">X-Storeback-Digest</th><td>HMAC-SHA256 digest over the challenge fields.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Specification and schemas</h3>
+            <p>Every wire rule, error code, and schema is published in the Apache 2.0 repository.</p>
+            <ul class="artifact-list">
+              <li><a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/RFC-0402.md" rel="noopener">RFC-0402.md — v1.2 wire specification</a></li>
+              <li><a href="/schemas/openapi-3.1.yaml">schemas/openapi-3.1.yaml</a></li>
+              <li><a href="/schemas/datacatalog.json">schemas/datacatalog.json</a></li>
+              <li><a href="/schemas/v1">schemas/v1 — JSON-LD context</a></li>
+              <li><a href="/golden-vectors.json">golden-vectors.json</a></li>
+              <li><a href="/.well-known/storeback.json">/.well-known/storeback.json</a></li>
+              <li><a href="/llms.txt">/llms.txt</a></li>
+            </ul>
+          </div>
+        </div>
 
-      <div class="card">
-        <h3>Query as an Agent (Buyer Teams)</h3>
-        <p>Building procurement, research, or supply-chain agents? Tell us which datasets your agents want to buy per query.</p>
-        <form class="onboard-form" onsubmit="submitInterest(event, 'agent_builder')">
-          <label for="org-buyer-email" class="visually-hidden">Developer email</label>
-          <input id="org-buyer-email" name="email" type="email" required class="form-input" placeholder="dev@agent-team.ai" />
-          <label for="org-buyer-note" class="visually-hidden">Target datasets</label>
-          <input id="org-buyer-note" name="note" type="text" class="form-input" placeholder="What structured data would your agent pay for? (optional)" />
-          <button type="submit" class="btn btn-outline">Register Agent Team</button>
-          <div class="form-feedback" id="buyer-feedback" aria-live="polite"></div>
-        </form>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Python · <code>storeback</code> 1.2.0</h3>
+            <p>Zero-dependency client. Reads challenges and raises <code>StorebackError</code> with <code>error_code</code> and <code>user_message</code>.</p>
+            <div class="code"><div class="code-head"><span class="code-label">install-python.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy install-python.sh">Copy</button></div><pre><code class="language-bash">pip install &quot;git+https://github.com/digitaura-ai/storeback-protocol.git#subdirectory=sdks/python&quot;</code></pre></div>
+          </div>
+          <div class="card">
+            <h3>TypeScript · <code>@storeback/sdk</code> 1.2.0</h3>
+            <p>Node.js and browser client with pluggable payment signers and <code>StorebackError</code>.</p>
+            <div class="code"><div class="code-head"><span class="code-label">install-typescript.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy install-typescript.sh">Copy</button></div><pre><code class="language-bash">npm install github:digitaura-ai/storeback-protocol</code></pre></div>
+          </div>
+          <div class="card">
+            <h3>Rust · <code>x402-engine</code></h3>
+            <p>Integer types (<code>Drops</code>, <code>UsdcMicro</code>), challenge builders, digest signing, and header serialization.</p>
+            <div class="code"><div class="code-head"><span class="code-label">challenge.rs</span><button type="button" class="copy-btn" data-copy aria-label="Copy challenge.rs">Copy</button></div><pre><code class="language-rust">cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine
+
+use x402_engine::{Drops, X402Challenge};
+
+// new_xrpl_with_ttl generates the nonce and sets expiry = now + ttl.
+let mut challenge = X402Challenge::new_xrpl_with_ttl(
+    &quot;inventory-precision-parts&quot;,
+    Drops(500_000),
+    &quot;rYourXrplAddressHere&quot;,
+    300,
+).expect(&quot;valid challenge&quot;);
+let digest = challenge
+    .sign_digest(digest_key) // &gt;= 32-byte key from your secret store
+    .expect(&quot;digest&quot;);
+let headers = challenge.to_headers(); // canonical X-Storeback-* pairs</code></pre></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <p>
-      <strong>Two-Domain Guide:</strong> <strong>storeback.org</strong> hosts the open RFC-0402 v1.2 protocol specification &amp; SDKs · <a href="https://storeback.io"><strong>storeback.io</strong></a> hosts the live Cloudflare edge relay &amp; node directory.
-    </p>
-    <p>
-      Authored &amp; stewarded by <a href="https://getdigitaura.com" target="_blank" rel="noopener">Digitaura, Inc.</a> · Released under the <a href="/LICENSE">Apache 2.0 License</a> · Contact <a href="mailto:protocol@digitaura.ai">protocol@digitaura.ai</a>
-    </p>
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p><strong>storeback.org</strong> — open RFC-0402 v1.2 specification and SDKs · <a href="https://storeback.io/">storeback.io</a> — live relay and seller directory</p>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://github.com/digitaura-ai/storeback-protocol" rel="noopener">GitHub</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/LICENSE">Apache 2.0</a>
+        <a href="mailto:protocol@digitaura.ai">protocol@digitaura.ai</a>
+      </nav>
+    </div>
+    <div class="wrap"><p>Authored and stewarded by <a href="https://getdigitaura.com" rel="noopener">Digitaura, Inc.</a></p></div>
   </footer>
 
-  <script>
-    let currentRail = "xrpl";
-    let simNonce = "";
-
-    function randomHex(bytesLen) {
-      const arr = new Uint8Array(bytesLen);
-      if (window.crypto && window.crypto.getRandomValues) {
-        window.crypto.getRandomValues(arr);
-      } else {
-        for (let i = 0; i < bytesLen; i++) arr[i] = Math.floor(Math.random() * 256);
-      }
-      return Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    function selectRail(rail) {
-      currentRail = rail;
-      document.getElementById("rail-xrpl").classList.toggle("active", rail === "xrpl");
-      document.getElementById("rail-base").classList.toggle("active", rail === "base");
-
-      const desc = document.getElementById("rail-desc");
-      desc.textContent = rail === "xrpl"
-        ? "Simulates signing a 500,000 drops (0.50 XRP) payment proof bound to the challenge nonce."
-        : "Simulates signing a 500,000 micro-USDC ($0.50) Base L2 transfer bound to the challenge nonce.";
-
-      const payBtn = document.getElementById("btn-pay");
-      if (!payBtn.disabled) {
-        payBtn.textContent = rail === "xrpl"
-          ? "Simulate 0.50 XRP Proof & Retry"
-          : "Simulate 0.50 USDC Proof & Retry";
-      }
-    }
-
-    function runSimStep1() {
-      simNonce = randomHex(16);
-      const expires = Math.floor(Date.now() / 1000) + 300;
-      const out = document.getElementById("sim-output");
-      out.style.color = "#fbbf24";
-      out.textContent =
-`// [SIMULATED WALKTHROUGH — NO LIVE NETWORK TRAFFIC]
-> GET /v1/storeback/query?slug=inventory-precision-parts HTTP/1.1
-> Host: example-shop.local
-> User-Agent: StorebackBuyerSDK/1.2.0
-
-< HTTP/1.1 402 Payment Required
-< WWW-Authenticate: x402 realm="Storeback Sovereign Data Vending"
-< X-Storeback-Version: 1.2
-< X-Storeback-Slug: inventory-precision-parts
-< X-Storeback-Price-Drops: 500000
-< X-Storeback-Price-XRP: 0.500000
-< X-Storeback-Price-USDC-Micros: 500000
-< X-Storeback-Price-USDC: 0.50
-< X-Storeback-Recipient-XRPL: rExampleSellerWalletAddress
-< X-Storeback-Recipient-Base-USDC: 0x000000000000000000000000000000000000dEaD
-< X-Storeback-Nonce: ${simNonce}
-< X-Storeback-Expires: ${expires}
-< Content-Type: application/json
-
-{
-  "error": "payment_required",
-  "message": "Payment Required",
-  "status_code": 402,
-  "protocol": "storeback/1.2",
-  "challenge": {
-    "slug": "inventory-precision-parts",
-    "pricing": {
-      "xrpl": { "amount_drops": 500000 },
-      "base_usdc": { "amount_micros": 500000 }
-    },
-    "nonce": "${simNonce}",
-    "expires_at": ${expires}
-  }
-}`;
-      const payBtn = document.getElementById("btn-pay");
-      payBtn.disabled = false;
-      document.getElementById("btn-refund").disabled = true;
-      payBtn.textContent = currentRail === "xrpl"
-        ? "Simulate 0.50 XRP Proof & Retry"
-        : "Simulate 0.50 USDC Proof & Retry";
-    }
-
-    function runSimStep2() {
-      const out = document.getElementById("sim-output");
-      out.style.color = "#38bdf8";
-      const simTx = "0xSIMULATED_" + randomHex(12).toUpperCase();
-      const authHeader = `Authorization: x402 tx_hash=${simTx} nonce=${simNonce} chain=${currentRail}`;
-
-      out.textContent =
-`// [SIMULATED WALKTHROUGH — ILLUSTRATES RFC-0402 v1.2 RETRY]
-> GET /v1/storeback/query?slug=inventory-precision-parts HTTP/1.1
-> Host: example-shop.local
-> ${authHeader}
-
-< HTTP/1.1 200 OK
-< Content-Type: application/json
-
-{
-  "status": "success",
-  "resource_slug": "inventory-precision-parts",
-  "data_source": "synthetic_seed",
-  "privacy_standard": {
-    "engine": "Storeback Deterministic Differential Privacy (HMAC-SHA256)",
-    "epsilon": 1.0,
-    "pii_scrubbed": true
-  },
-  "settlement": {
-    "chain": "${currentRail}",
-    "tx_hash": "${simTx}",
-    "gross_amount": 0.50,
-    "currency": "${currentRail === "xrpl" ? "XRP" : "USDC"}"
-  },
-  "data": [
-    {
-      "record_id": "INV-8F12",
-      "sku": "SKU-INC-01",
-      "item_name": "Precision Inconel Valve",
-      "supplier": "Persona-AerospaceAlloy-4A",
-      "unit_cost": 318.42,
-      "quantity_on_hand": 42
-    }
-  ]
-}`;
-      document.getElementById("btn-refund").disabled = false;
-    }
-
-    function runSimStep4() {
-      const out = document.getElementById("sim-output");
-      out.style.color = "#34d399";
-      const dropsRefunded = currentRail === "xrpl" ? 500000 : 0;
-      const usdcRefunded = currentRail === "base" ? 500000 : 0;
-
-      out.textContent =
-`// [SIMULATED WALKTHROUGH — RFC-0402 §4 REFUND HEADER FORMAT]
-> POST /v1/storeback/refund HTTP/1.1
-> Host: example-shop.local
-> Content-Type: application/json
-
-{
-  "original_tx_hash": "0xSIMULATED_ORIG_TX",
-  "chain": "${currentRail}",
-  "reason": "schema_mismatch"
-}
-
-< HTTP/1.1 200 OK
-< X-Storeback-Refund-Id: rfd_sim_01
-< X-Storeback-Refund-Chain: ${currentRail}
-< X-Storeback-Refund-Reason: schema_mismatch
-< X-Storeback-Refund-Drops: ${dropsRefunded}
-< X-Storeback-Refund-USDC-Micros: ${usdcRefunded}
-< X-Storeback-Enclave-Key: secp256r1_example_key
-< X-Storeback-Hardware-Sig: <hex-signature>
-< Content-Type: application/json
-
-{
-  "status": "refunded",
-  "chain": "${currentRail}",
-  "reason": "schema_mismatch",
-  "refunded_drops": ${dropsRefunded},
-  "refunded_usdc_micros": ${usdcRefunded}
-}`;
-    }
-
-    async function pingLiveRelay() {
-      const out = document.getElementById("sim-output");
-      out.style.color = "#34d399";
-      out.textContent = "// Querying LIVE endpoint https://relay.storeback.io/v1/storeback/health ...";
-      try {
-        const res = await fetch("https://relay.storeback.io/v1/storeback/health");
-        const data = await res.json();
-        out.textContent =
-`// [REAL LIVE RESPONSE FROM https://relay.storeback.io/v1/storeback/health]
-< HTTP/1.1 ${res.status} OK
-< Content-Type: application/json
-
-` + JSON.stringify(data, null, 2);
-      } catch (err) {
-        out.style.color = "#fbbf24";
-        out.textContent = "// Could not reach https://relay.storeback.io/v1/storeback/health from this browser context.";
-      }
-    }
-
-    const bizVerticals = {
-      music: {
-        s1Title: "AI App Checks Song Rights",
-        s1Desc: 'An AI video editor asks: "Is Track #402 cleared for commercial use in Europe?"',
-        s2Title: "Automatic Micro-Payment",
-        s2Desc: "The AI software pays €0.25 automatically. The payment settles in 3 seconds with no invoices.",
-        s2Price: "€0.25 Earned",
-        s3Title: "Only the Answer Leaves",
-        s3Desc: 'Storeback replies "Yes, cleared." Your master audio files and private contracts stay locked on your computer.',
-        s3Lock: "🔒 Master Files Stay Home"
-      },
-      factory: {
-        s1Title: "AI Buyer Checks Stock",
-        s1Desc: 'A procurement bot asks: "Do you have 50mm titanium rod in stock in Riga?"',
-        s2Title: "Automatic Micro-Payment",
-        s2Desc: "The buyer's AI pays €0.50 automatically before your system checks inventory.",
-        s2Price: "€0.50 Earned",
-        s3Title: "Only Stock & Lead Time Leave",
-        s3Desc: 'Storeback replies "420 units ready, 4-day delivery." Your customer list and supplier costs stay locked.',
-        s3Lock: "🔒 Supplier Costs Stay Home"
-      },
-      legal: {
-        s1Title: "AI Assistant Checks Tax Rules",
-        s1Desc: 'An accounting app asks: "What is the Baltic VAT rule for cross-border digital services?"',
-        s2Title: "Automatic Micro-Payment",
-        s2Desc: "The accounting app pays €2.00 automatically for your firm's verified research.",
-        s2Price: "€2.00 Earned",
-        s3Title: "Only the Summary Leaves",
-        s3Desc: "Storeback sends the verified tax rule. Client files and private memos never leave your office.",
-        s3Lock: "🔒 Client Files Stay Home"
-      }
-    };
-
-    function setAudienceMode(mode) {
-      const bizView = document.getElementById("biz-view");
-      const devView = document.getElementById("dev-view");
-      const btnBiz = document.getElementById("mode-biz");
-      const btnDev = document.getElementById("mode-dev");
-      if (mode === "dev") {
-        bizView.style.display = "none";
-        devView.style.display = "block";
-        btnBiz.classList.remove("active");
-        btnDev.classList.add("active");
-      } else {
-        bizView.style.display = "block";
-        devView.style.display = "none";
-        btnDev.classList.remove("active");
-        btnBiz.classList.add("active");
-      }
-    }
-
-    function selectBizVertical(key) {
-      const v = bizVerticals[key];
-      if (!v) return;
-      document.querySelectorAll(".vtab-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("vtab-" + key).classList.add("active");
-      document.getElementById("vs1-title").textContent = v.s1Title;
-      document.getElementById("vs1-desc").textContent = v.s1Desc;
-      document.getElementById("vs2-title").textContent = v.s2Title;
-      document.getElementById("vs2-desc").textContent = v.s2Desc;
-      document.getElementById("vs2-price").textContent = v.s2Price;
-      document.getElementById("vs3-title").textContent = v.s3Title;
-      document.getElementById("vs3-desc").textContent = v.s3Desc;
-      document.getElementById("vs3-lock").textContent = v.s3Lock;
-    }
-
-    async function submitInterest(event, role) {
-      event.preventDefault();
-      const form = event.target;
-      const email = form.email.value.trim();
-      const note = form.note.value.trim();
-      const feedback = document.getElementById(role === "seller" ? "seller-feedback" : "buyer-feedback");
-      feedback.style.color = "var(--text-secondary)";
-      feedback.textContent = "Submitting...";
-
-      try {
-        const res = await fetch("https://relay.storeback.io/v1/storeback/onboarding/interest", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, role, note })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          feedback.style.color = "var(--emerald)";
-          feedback.textContent = data.message || "Registered! We will follow up shortly.";
-          form.reset();
-          return;
-        }
-      } catch (_) {
-        // Fallback to mailto prefill if Worker route has not propagated yet
-      }
-
-      const subject = encodeURIComponent(
-        role === "seller" ? "Storeback Node Operator Onboarding" : "Storeback Agent Builder Registration"
-      );
-      const body = encodeURIComponent(`Email: ${email}\nRole: ${role}\nNotes: ${note || "N/A"}`);
-      window.location.href = `mailto:protocol@digitaura.ai?subject=${subject}&body=${body}`;
-      feedback.style.color = "var(--emerald)";
-      feedback.textContent = "Opened your email client to protocol@digitaura.ai.";
-    }
-  </script>
+  <script src="/assets/site.js" defer></script>
 </body>
 </html>

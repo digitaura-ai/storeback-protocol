@@ -1,0 +1,203 @@
+/* ============================================================================
+ * STOREBACK TECHNICAL TOKEN DELTA (--sb-*) — Gate 0, Lane 0
+ * Generated from design-system/storeback/tokens.dtcg.json by
+ * design-system/storeback/build_storeback_tokens.py (do not edit by hand).
+ * Inherits the Digitaura Quiet Clarity (v2) foundation. Storeback surfaces only:
+ * never applied to Gladice (--gd-*) or digitaura.ai (--dt-*).
+ * ========================================================================= */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* color.surface */
+  --sb-surface-canvas: #FFFFFF;
+  --sb-surface-panel: #FBFBFB;
+  --sb-surface-inset: #F3F4F6;
+
+  /* color.text */
+  --sb-text-primary: #111827;
+  --sb-text-secondary: #525B67;
+
+  /* color.border */
+  --sb-border-subtle: #DFDFDF;
+  --sb-border-control: #6B7280;
+
+  /* color.accent */
+  --sb-accent-cobalt: #1D4ED8;
+  --sb-accent-cobalt-hover: #1E40AF;
+  --sb-accent-cobalt-surface: #F1F4FD;
+  --sb-accent-cobalt-border: #567AE2;
+  --sb-accent-on-cobalt: #FFFFFF;
+
+  /* color.status */
+  --sb-status-heartbeat: #036246;
+  --sb-status-heartbeat-surface: #F0F6F4;
+  --sb-status-heartbeat-border: #428974;
+  --sb-status-on-heartbeat: #FFFFFF;
+  --sb-status-challenge: #92400E;
+  --sb-status-challenge-surface: #F8F4F1;
+  --sb-status-challenge-border: #AD704A;
+  --sb-status-on-challenge: #FFFFFF;
+
+  /* Borders, radii, elevation */
+  --sb-border-hairline: 1px;
+  --sb-radius-lg: 16px;
+  --sb-radius-md: 12px;
+  --sb-radius-sm: 8px;
+  --sb-shadow-hairline: 0 0 0 var(--sb-border-hairline) var(--sb-border-subtle);
+  --sb-shadow-rest: 0 1px 1.5px rgba(17, 18, 20, 0.04);
+  --sb-shadow-hover: 0 2px 8px -3px rgba(17, 18, 20, 0.09);
+  --sb-shadow-sheet: 0 1px 2px rgba(17, 18, 20, 0.08), 0 6px 18px -8px rgba(17, 18, 20, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --sb-shadow-outer-sheet: 0 0 0 1px rgba(17, 18, 20, 0.06), 0 8px 20px -12px rgba(17, 18, 20, 0.14);
+  --sb-shadow-frame: 0 0 0 1px rgba(17, 18, 20, 0.08), 0 4px 12px -4px rgba(17, 18, 20, 0.08), 0 16px 32px -18px rgba(17, 18, 20, 0.16);
+  --sb-shadow-pop: 0 0 0 1px rgba(17, 18, 20, 0.09), 0 12px 28px -10px rgba(17, 18, 20, 0.22), 0 2px 6px rgba(17, 18, 20, 0.08);
+
+  /* Typography — Inter display/UI (tight -0.03em), mono tabular wire data */
+  --sb-font-display: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --sb-font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --sb-font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --sb-tracking-display: -0.03em;
+  --sb-numeric-tabular: tabular-nums;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    /* color.surface */
+    --sb-surface-canvas: #1B1D21;
+    --sb-surface-panel: #22252A;
+    --sb-surface-inset: #2A2E35;
+
+    /* color.text */
+    --sb-text-primary: #F3F4F6;
+    --sb-text-secondary: #A9B0BA;
+
+    /* color.border */
+    --sb-border-subtle: #2E323A;
+    --sb-border-control: #7D8590;
+
+    /* color.accent */
+    --sb-accent-cobalt: #7CB3FB;
+    --sb-accent-cobalt-hover: #93C5FD;
+    --sb-accent-cobalt-surface: #252C37;
+    --sb-accent-cobalt-border: #4F83C4;
+    --sb-accent-on-cobalt: #111827;
+
+    /* color.status */
+    --sb-status-heartbeat: #34D399;
+    --sb-status-heartbeat-surface: #1E2F2D;
+    --sb-status-heartbeat-border: #2B936F;
+    --sb-status-on-heartbeat: #1B1D21;
+    --sb-status-challenge: #FBBF24;
+    --sb-status-challenge-surface: #312D21;
+    --sb-status-challenge-border: #967623;
+    --sb-status-on-challenge: #1B1D21;
+
+    /* Whisper-quiet elevation — Dark Mode */
+    --sb-shadow-rest: 0 1px 2px rgba(17, 18, 20, 0.16);
+    --sb-shadow-hover: 0 3px 10px -4px rgba(17, 18, 20, 0.26);
+    --sb-shadow-sheet: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 1px 2px rgba(17, 18, 20, 0.22), 0 8px 20px -10px rgba(17, 18, 20, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    --sb-shadow-outer-sheet: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 8px 20px -12px rgba(17, 18, 20, 0.32);
+    --sb-shadow-frame: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 10px 26px -14px rgba(17, 18, 20, 0.38);
+    --sb-shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 14px 32px -12px rgba(17, 18, 20, 0.44), 0 2px 6px rgba(17, 18, 20, 0.20);
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* color.surface */
+  --sb-surface-canvas: #1B1D21;
+  --sb-surface-panel: #22252A;
+  --sb-surface-inset: #2A2E35;
+
+  /* color.text */
+  --sb-text-primary: #F3F4F6;
+  --sb-text-secondary: #A9B0BA;
+
+  /* color.border */
+  --sb-border-subtle: #2E323A;
+  --sb-border-control: #7D8590;
+
+  /* color.accent */
+  --sb-accent-cobalt: #7CB3FB;
+  --sb-accent-cobalt-hover: #93C5FD;
+  --sb-accent-cobalt-surface: #252C37;
+  --sb-accent-cobalt-border: #4F83C4;
+  --sb-accent-on-cobalt: #111827;
+
+  /* color.status */
+  --sb-status-heartbeat: #34D399;
+  --sb-status-heartbeat-surface: #1E2F2D;
+  --sb-status-heartbeat-border: #2B936F;
+  --sb-status-on-heartbeat: #1B1D21;
+  --sb-status-challenge: #FBBF24;
+  --sb-status-challenge-surface: #312D21;
+  --sb-status-challenge-border: #967623;
+  --sb-status-on-challenge: #1B1D21;
+
+  /* Whisper-quiet elevation — Dark Mode */
+  --sb-shadow-rest: 0 1px 2px rgba(17, 18, 20, 0.16);
+  --sb-shadow-hover: 0 3px 10px -4px rgba(17, 18, 20, 0.26);
+  --sb-shadow-sheet: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 1px 2px rgba(17, 18, 20, 0.22), 0 8px 20px -10px rgba(17, 18, 20, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --sb-shadow-outer-sheet: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 8px 20px -12px rgba(17, 18, 20, 0.32);
+  --sb-shadow-frame: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 10px 26px -14px rgba(17, 18, 20, 0.38);
+  --sb-shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 14px 32px -12px rgba(17, 18, 20, 0.44), 0 2px 6px rgba(17, 18, 20, 0.20);
+}
+
+/* Typography roles */
+.sb-display {
+  font-family: var(--sb-font-display);
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 44px;
+  letter-spacing: var(--sb-tracking-display);
+}
+
+@media (max-width: 767px) {
+  .sb-display {
+    font-size: 30px;
+    line-height: 36px;
+  }
+}
+
+.sb-heading {
+  font-family: var(--sb-font-sans);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: var(--sb-tracking-display);
+}
+
+.sb-body {
+  font-family: var(--sb-font-sans);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.sb-label {
+  font-family: var(--sb-font-sans);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* Wire headers (RFC-0402), DIDs (did:key), minor-unit amounts */
+.sb-wire,
+.sb-did,
+.sb-amount {
+  font-family: var(--sb-font-mono);
+  font-variant-numeric: var(--sb-numeric-tabular);
+  font-feature-settings: "tnum" 1;
+}
+
+.sb-wire { font-weight: 500; font-size: 12px; line-height: 16px; }
+.sb-did { font-weight: 400; font-size: 12px; line-height: 16px; }
+.sb-amount { font-weight: 600; font-size: 13px; line-height: 18px; }
+
+/* Status roles. Emerald is reserved for verified live node heartbeats. */
+.sb-heartbeat { color: var(--sb-status-heartbeat); background: var(--sb-status-heartbeat-surface); border: var(--sb-border-hairline) solid var(--sb-status-heartbeat-border); border-radius: var(--sb-radius-sm); }
+.sb-challenge { color: var(--sb-status-challenge); background: var(--sb-status-challenge-surface); border: var(--sb-border-hairline) solid var(--sb-status-challenge-border); border-radius: var(--sb-radius-sm); }
