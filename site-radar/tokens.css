@@ -1,81 +1,141 @@
-/* Storeback Quiet Clarity v2 — locked --sb-* tokens (Gate 0). */
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("/assets/fonts/chakra-petch-bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/assets/fonts/inter-var.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/assets/fonts/jetbrains-mono-var.ttf") format("truetype");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============================================================================
+ * Storeback Design System — v1 (Figma IILRPnSZPVWGpyb7x4IwKq, Page 04 6:2 / 6:126)
+ * Same cyber-industrial system as storeback.org: Carbon + Acid Lime, 0px corners,
+ * 1px architectural hairline grid. Served at https://storeback.io/tokens.css.
+ * ========================================================================= */
 
 :root,
 [data-theme="light"] {
-  --sb-canvas: #FFFFFF;
-  --sb-panel: #FBFBFB;
-  --sb-inset: #F3F4F6;
-  --sb-text-primary: #111827;
-  --sb-text-secondary: #525B67;
-  --sb-border-subtle: #DFDFDF;
-  --sb-border-hairline: 1px;
-  --sb-border-control: #6B7280;
-  --sb-radius-lg: 16px;
-  --sb-radius-md: 12px;
-  --sb-radius-sm: 8px;
-  --sb-font-display: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --sb-font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --sb-font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-  --sb-tracking-display: -0.03em;
-  --sb-accent-cobalt: #1D4ED8;
-  --sb-accent-cobalt-hover: #1E40AF;
-  --sb-accent-cobalt-surface: #F1F4FD;
-  --sb-accent-cobalt-border: #567AE2;
-  --sb-on-cobalt: #FFFFFF;
-  --sb-status-heartbeat: #036246;
-  --sb-status-heartbeat-surface: #F0F6F4;
-  --sb-status-heartbeat-border: #428974;
-  --sb-on-heartbeat: #FFFFFF;
-  --sb-status-challenge: #92400E;
-  --sb-status-challenge-surface: #F8F4F1;
-  --sb-status-challenge-border: #AD704A;
-  --sb-on-challenge: #FFFFFF;
+  color-scheme: light;
+
+  --sb-bg-canvas: #FAFBF9;
+  --sb-bg-surface: #FFFFFF;
+  --sb-bg-well: #F0F2EE;
+  --sb-bg-acid: #C6FF3D;
+  --sb-bg-acid-hover: #D8FF6B;
+
+  --sb-ink-primary: #0F1410;
+  --sb-ink-secondary: #323D34;
+  --sb-ink-muted: #475449;
+  --sb-ink-on-acid: #0B0D0C;
+  --sb-ink-acid: #0F1410;
+
+  --sb-border-line: #D6DDD8;
+  --sb-border-strong: #6E7B70;
+  --sb-border-acid-edge: #0F1410;
+
+  --sb-live-fg: #045E42;
+  --sb-live-bg: #D7F3E8;
+  --sb-live-rail: #045E42;
+  --sb-402-fg: #7A3704;
+  --sb-402-bg: #F7ECCF;
+  --sb-402-rail: #8A3D06;
+  --sb-info-fg: #1542AD;
+  --sb-info-bg: #E1E9FB;
+  --sb-info-rail: #1542AD;
+  --sb-error-fg: #9E161E;
+
+  --sb-mark-left: #111613;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --sb-canvas: #1B1D21;
-    --sb-panel: #22252A;
-    --sb-inset: #2A2E35;
-    --sb-text-primary: #F3F4F6;
-    --sb-text-secondary: #A9B0BA;
-    --sb-border-subtle: #2E323A;
-    --sb-border-control: #7D8590;
-    --sb-accent-cobalt: #7CB3FB;
-    --sb-accent-cobalt-hover: #93C5FD;
-    --sb-accent-cobalt-surface: #252C37;
-    --sb-accent-cobalt-border: #4F83C4;
-    --sb-on-cobalt: #111827;
-    --sb-status-heartbeat: #34D399;
-    --sb-status-heartbeat-surface: #1E2F2D;
-    --sb-status-heartbeat-border: #2B936F;
-    --sb-on-heartbeat: #1B1D21;
-    --sb-status-challenge: #FBBF24;
-    --sb-status-challenge-surface: #312D21;
-    --sb-status-challenge-border: #967623;
-    --sb-on-challenge: #1B1D21;
+    color-scheme: dark;
+
+    --sb-bg-canvas: #0B0D0C;
+    --sb-bg-surface: #121614;
+    --sb-bg-well: #191F1C;
+    --sb-bg-acid: #C6FF3D;
+    --sb-bg-acid-hover: #D8FF6B;
+
+    --sb-ink-primary: #FAFBF9;
+    --sb-ink-secondary: #B6C2B9;
+    --sb-ink-muted: #95A499;
+    --sb-ink-on-acid: #0B0D0C;
+    --sb-ink-acid: #C6FF3D;
+
+    --sb-border-line: #252D28;
+    --sb-border-strong: #637268;
+    --sb-border-acid-edge: #C6FF3D;
+
+    --sb-live-fg: #34D399;
+    --sb-live-bg: #0E241C;
+    --sb-live-rail: #34D399;
+    --sb-402-fg: #FBBF24;
+    --sb-402-bg: #261E0B;
+    --sb-402-rail: #FBBF24;
+    --sb-info-fg: #60A5FA;
+    --sb-info-bg: #0F1D30;
+    --sb-info-rail: #60A5FA;
+    --sb-error-fg: #F87171;
+
+    --sb-mark-left: #F4F7F4;
   }
 }
 
 [data-theme="dark"] {
-  --sb-canvas: #1B1D21;
-  --sb-panel: #22252A;
-  --sb-inset: #2A2E35;
-  --sb-text-primary: #F3F4F6;
-  --sb-text-secondary: #A9B0BA;
-  --sb-border-subtle: #2E323A;
-  --sb-border-control: #7D8590;
-  --sb-accent-cobalt: #7CB3FB;
-  --sb-accent-cobalt-hover: #93C5FD;
-  --sb-accent-cobalt-surface: #252C37;
-  --sb-accent-cobalt-border: #4F83C4;
-  --sb-on-cobalt: #111827;
-  --sb-status-heartbeat: #34D399;
-  --sb-status-heartbeat-surface: #1E2F2D;
-  --sb-status-heartbeat-border: #2B936F;
-  --sb-on-heartbeat: #1B1D21;
-  --sb-status-challenge: #FBBF24;
-  --sb-status-challenge-surface: #312D21;
-  --sb-status-challenge-border: #967623;
-  --sb-on-challenge: #1B1D21;
+  color-scheme: dark;
+
+  --sb-bg-canvas: #0B0D0C;
+  --sb-bg-surface: #121614;
+  --sb-bg-well: #191F1C;
+  --sb-bg-acid: #C6FF3D;
+  --sb-bg-acid-hover: #D8FF6B;
+
+  --sb-ink-primary: #FAFBF9;
+  --sb-ink-secondary: #B6C2B9;
+  --sb-ink-muted: #95A499;
+  --sb-ink-on-acid: #0B0D0C;
+  --sb-ink-acid: #C6FF3D;
+
+  --sb-border-line: #252D28;
+  --sb-border-strong: #637268;
+  --sb-border-acid-edge: #C6FF3D;
+
+  --sb-live-fg: #34D399;
+  --sb-live-bg: #0E241C;
+  --sb-live-rail: #34D399;
+  --sb-402-fg: #FBBF24;
+  --sb-402-bg: #261E0B;
+  --sb-402-rail: #FBBF24;
+  --sb-info-fg: #60A5FA;
+  --sb-info-bg: #0F1D30;
+  --sb-info-rail: #60A5FA;
+  --sb-error-fg: #F87171;
+
+  --sb-mark-left: #F4F7F4;
+}
+
+:root {
+  --sb-hairline: 1px;
+  --sb-font-display: "Chakra Petch", "Inter", system-ui, sans-serif;
+  --sb-font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --sb-font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --sb-tracking-display: -0.015em;
+
+  /* Compatibility aliases for names used by earlier markup. */
+  --sb-text-secondary: var(--sb-ink-secondary);
+  --sb-accent-cobalt: var(--sb-live-fg);
 }
