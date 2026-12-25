@@ -307,7 +307,8 @@ Audit log mismatch at entry #1. One or more records were altered or removed.</co
     environment:
       STOREBACK_VISIBILITY: "private"
       STOREBACK_RELAY_OPT_IN: "0"
-      STOREBACK_BIND_HOST: "127.0.0.1"
+      STOREBACK_CONTAINER_BRIDGE: "1"
+      STOREBACK_BIND_HOST: "0.0.0.0"
       STOREBACK_BIND_PORT: "8402"
       STOREBACK_DATA_DIR: "/data"
       STOREBACK_STATE_DIR: "/state"
@@ -320,7 +321,7 @@ Audit log mismatch at entry #1. One or more records were altered or removed.</co
           <table class="docs-table">
             <thead><tr><th scope="col">Control</th><th scope="col">Setting</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Network bind</th><td><code>127.0.0.1:8402</code> (published as <code>127.0.0.1:8402:8402</code>). A non-loopback bind is refused unless you opt in with <code>STOREBACK_ALLOW_NON_LOOPBACK=1</code> or <code>--allow-non-loopback</code>.</td></tr>
+              <tr><th scope="row">Network bind</th><td>Published on the host as <code>127.0.0.1:8402:8402</code>, so only the host's loopback can reach it. Inside the container, the seller listens on <code>0.0.0.0:8402</code> (<code>STOREBACK_BIND_HOST: "0.0.0.0"</code>) under the guarded container bridge (<code>STOREBACK_CONTAINER_BRIDGE: "1"</code>), which lets host loopback traffic reach it across Docker's bridge network. A <code>0.0.0.0</code> bind without <code>STOREBACK_CONTAINER_BRIDGE=1</code> is refused, and any other non-loopback bind is refused unless you opt in with <code>STOREBACK_ALLOW_NON_LOOPBACK=1</code>.</td></tr>
               <tr><th scope="row">Dataset mount</th><td><code>/data:ro</code>, strictly read-only.</td></tr>
               <tr><th scope="row">State volume</th><td><code>/state</code> with <code>0700</code> permissions and <code>umask 0077</code>, so new files are owner-only.</td></tr>
               <tr><th scope="row">Root filesystem</th><td>Read-only (<code>--read-only</code> / <code>read_only: true</code>).</td></tr>
@@ -333,7 +334,7 @@ Audit log mismatch at entry #1. One or more records were altered or removed.</co
             </tbody>
           </table>
         </div>
-        <div class="callout"><p><strong>Launcher options:</strong> <code>--data-dir</code>, <code>--state-dir</code>, <code>--port</code> (default <code>8402</code>), <code>--bind-host</code> (default <code>127.0.0.1</code>), <code>--allow-non-loopback</code>, <code>--image</code>, and <code>--dry-run</code>. On startup the container prints <code>Instant stop: run 'storeback pause' or 'docker stop storeback-seller' at any time.</code></p></div>
+        <div class="callout"><p><strong>Launcher options:</strong> <code>--data-dir</code>, <code>--state-dir</code>, <code>--port</code> (default <code>8402</code>), <code>--bind-host</code> (host publish address, default <code>127.0.0.1</code>), <code>--allow-non-loopback</code>, <code>--image</code>, and <code>--dry-run</code>. On startup the container prints <code>Instant stop: run 'storeback pause' or 'docker stop storeback-seller' at any time.</code></p></div>
 
         <h3 class="docs-subhead">Data adapters</h3>
         <p>Every adapter projects results onto your approved fields and enforces the row and byte caps. Errors are sanitized so upstream hostnames, credentials, and raw error bodies are never returned.</p>
