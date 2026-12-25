@@ -29,6 +29,8 @@ Public specification artifacts (also served from `site/`):
 - License: [`https://storeback.org/LICENSE`](https://storeback.org/LICENSE)
 - JSON-LD context: [`https://storeback.org/schemas/v1`](https://storeback.org/schemas/v1)
 - DataCatalog schema: [`https://storeback.org/schemas/datacatalog.json`](https://storeback.org/schemas/datacatalog.json)
+- Agent discovery (`storeback.org`): [`https://storeback.org/llms.txt`](https://storeback.org/llms.txt) and [`https://storeback.org/.well-known/storeback.json`](https://storeback.org/.well-known/storeback.json)
+- Agent discovery (`storeback.io`): [`https://storeback.io/llms.txt`](https://storeback.io/llms.txt) and [`https://storeback.io/.well-known/storeback.json`](https://storeback.io/.well-known/storeback.json)
 
 ---
 
@@ -40,7 +42,9 @@ Public specification artifacts (also served from `site/`):
 - [`schemas/openapi-3.1.yaml`](schemas/openapi-3.1.yaml) — OpenAPI 3.1 contract for query, proof retry, and refund endpoints
 - [`spec/golden-vectors.json`](spec/golden-vectors.json) — Machine-readable challenge, proof, digest, and error vectors
 - [`schemas/datacatalog.json`](schemas/datacatalog.json) — Signed JSON-LD `DataCatalog` manifest with integer-only pricing
+- [`schemas/well-known-storeback.schema.json`](schemas/well-known-storeback.schema.json) — JSON Schema for `/.well-known/storeback.json`
 - [`site/schemas/v1`](site/schemas/v1) — JSON-LD `@context` document for `https://storeback.org/schemas/v1`
+- [`site/llms.txt`](site/llms.txt) / [`site-radar/llms.txt`](site-radar/llms.txt) — Agent-readable protocol overview served at `/llms.txt`
 
 Canonical challenge headers use the `X-Storeback-*` prefix, including `X-Storeback-Nonce`, `X-Storeback-Expires`, and HMAC-SHA256 `X-Storeback-Digest`.
 

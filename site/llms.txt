@@ -1,0 +1,88 @@
+# Storeback
+
+> Storeback is the Apache 2.0 RFC-0402 v1.2 HTTP 402 micropayment protocol for machine-to-machine dataset queries. Canonical wire headers use the `X-Storeback-*` prefix. Settlement amounts are integer XRPL drops and Base USDC micros.
+
+This file is the canonical agent-discovery overview for Storeback. Fetch it once, then follow the links below. The same contract is published at `https://storeback.org/llms.txt` and `https://storeback.io/llms.txt`.
+
+Protocol: RFC-0402 v1.2
+Canonical spec: https://storeback.org/RFC-0402.md
+Header prefix: X-Storeback-
+Legacy parser aliases: X-402-*
+Integer units: 1 XRP = 1,000,000 drops; 1 USDC = 1,000,000 micro-USDC
+XRPL memo: MemoType = hex("storeback/x402") (case-insensitive) and MemoData = hex(utf8 nonce)
+Base USDC: ERC-20 transfers carry no on-chain memo; nonce binding is off-chain via payment proof plus the seller challenge store
+Errors: HTTP 402/403/404/422 bodies include additive `error_code` (23 canonical snake_case codes) and plain-language `user_message`
+
+## Protocol and wire standard
+
+- [RFC-0402 v1.2](https://storeback.org/RFC-0402.md): Canonical HTTP 402 micropayment and dispute-receipt wire specification
+- [Well-known manifest](https://storeback.org/.well-known/storeback.json): Machine-readable agent-discovery contract
+- [Radar well-known manifest](https://storeback.io/.well-known/storeback.json): Same canonical JSON served from storeback.io
+- [OpenAPI 3.1](https://storeback.org/schemas/openapi-3.1.yaml): Query, proof retry, and refund endpoints
+- [DataCatalog schema](https://storeback.org/schemas/datacatalog.json): Signed JSON-LD seller manifests with integer-only pricing
+- [Agent-discovery schema](https://storeback.org/schemas/well-known-storeback.schema.json): JSON Schema for `/.well-known/storeback.json`
+- [Golden vectors](https://storeback.org/golden-vectors.json): Challenge, proof, digest, and error fixtures
+- [Apache 2.0 License](https://storeback.org/LICENSE): Public protocol license
+
+Canonical challenge headers:
+
+- `X-Storeback-Version`
+- `X-Storeback-Slug`
+- `X-Storeback-Price-Drops`
+- `X-Storeback-Price-XRP`
+- `X-Storeback-Price-USDC-Micros`
+- `X-Storeback-Price-USDC`
+- `X-Storeback-Recipient-XRPL`
+- `X-Storeback-Recipient-Base-USDC`
+- `X-Storeback-Nonce`
+- `X-Storeback-Expires`
+- `X-Storeback-Digest`
+- `X-Storeback-Proof`
+- `X-Storeback-Payment-Required`
+
+Parsers SHOULD also accept legacy `X-402-*` aliases. When both a canonical header and an alias are present, the canonical `X-Storeback-*` value MUST win. Settlement amounts MUST be taken from integer `X-Storeback-Price-Drops` and `X-Storeback-Price-USDC-Micros`.
+
+## Live network and reference endpoints
+
+- [Public directory](https://relay.storeback.io/v1/storeback/directory/manifests): Active seller manifests
+- [Relay telemetry](https://relay.storeback.io/v1/storeback/telemetry): Public integer settlement counters
+- [Demo seller query](https://demo.storeback.io/v1/vault/storeback/query): Live TLS 1.3 demo node
+- Demo node ID: `node_digitaura_demo_01`
+- Demo identity: `did:key:z6MketRMfALYjQSPc8pdVb4gL9G4zpDJEduytPm9ZKpMuEeF`
+- Demo slug: `storeback.demo.benchmark.v1`
+
+## Quickstarts and SDKs
+
+Path A runs a local Apache 2.0 reference seller. Path B discovers the live demo node from `relay.storeback.io` and probes `demo.storeback.io`.
+
+- [Quickstart](https://github.com/digitaura-ai/storeback-protocol/blob/main/docs/QUICKSTART.md): Python and TypeScript handshake in under 10 minutes
+- [Python example](https://github.com/digitaura-ai/storeback-protocol/blob/main/examples/quickstart.py): Path A and Path B
+- [TypeScript example](https://github.com/digitaura-ai/storeback-protocol/blob/main/examples/quickstart.ts): Path A and Path B
+- [Reference seller](https://github.com/digitaura-ai/storeback-protocol/tree/main/cli/reference-seller): Local Path A seller in `cli/reference-seller/`
+- [Python SDK](https://github.com/digitaura-ai/storeback-protocol/tree/main/sdks/python): Package `storeback`
+- [TypeScript SDK](https://github.com/digitaura-ai/storeback-protocol/tree/main/sdks/typescript): Package `@storeback/sdk`
+- [Rust crate](https://github.com/digitaura-ai/storeback-protocol/tree/main/crates/x402-engine): Crate `x402-engine`
+
+## Integration paths
+
+### Agentic / MCP
+
+Autonomous AI agents and MCP tool clients discover seller manifests, parse HTTP 402 `X-Storeback-*` challenges, sign XRPL or Base USDC proofs, and handle `StorebackError` using `error_code` plus `user_message`.
+
+### Websites & Edge
+
+Cloudflare Workers and edge proxies gate web content, APIs, or crawlable pages behind HTTP 402 `X-Storeback-*` challenges.
+
+### Magento & E-Commerce
+
+Storefront catalogs, pricing feeds, and inventory APIs can be monetized per query for AI shopping agents without subscriptions or API keys.
+
+### Sell Without Gladice
+
+Standalone Apache 2.0 sellers (`cli/reference-seller/` or custom Rust, Python, or TypeScript servers) announce to `relay.storeback.io` using Ed25519 `did:key` signatures and no proprietary dependencies.
+
+## Optional
+
+- [storeback.org](https://storeback.org/): Open RFC-0402 specification site
+- [storeback.io](https://storeback.io/): Live relay radar and public seller directory
+- [GitHub repository](https://github.com/digitaura-ai/storeback-protocol): Apache 2.0 source, SDKs, schemas, and reference seller

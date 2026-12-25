@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://storeback.org/schemas/well-known-storeback.schema.json",
+  "title": "StorebackWellKnownDiscovery",
+  "description": "Machine-readable agent-discovery manifest served at /.well-known/storeback.json for RFC-0402 v1.2.",
+  "type": "object",
+  "required": [
+    "protocol",
+    "version",
+    "header_prefix",
+    "relay",
+    "demo_node",
+    "integration_paths"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "https://storeback.org/schemas/well-known-storeback.schema.json"
+    },
+    "protocol": {
+      "type": "string",
+      "const": "RFC-0402"
+    },
+    "version": {
+      "type": "string",
+      "const": "1.2"
+    },
+    "protocol_id": {
+      "type": "string",
+      "const": "storeback/1.2"
+    },
+    "header_prefix": {
+      "type": "string",
+      "const": "X-Storeback-"
+    },
+    "legacy_header_prefix": {
+      "type": "string",
+      "const": "X-402-"
+    },
+    "license": {
+      "type": "string",
+      "const": "Apache-2.0"
+    },
+    "canonical_spec": {
+      "type": "string",
+      "const": "https://storeback.org/RFC-0402.md"
+    },
+    "sites": {
+      "type": "object"
+    },
+    "headers": {
+      "type": "object"
+    },
+    "integer_units": {
+      "type": "object"
+    },
+    "settlement": {
+      "type": "object"
+    },
+    "errors": {
+      "type": "object"
+    },
+    "relay": {
+      "type": "object",
+      "required": ["directory", "telemetry"],
+      "properties": {
+        "directory": {
+          "type": "string",
+          "const": "https://relay.storeback.io/v1/storeback/directory/manifests"
+        },
+        "telemetry": {
+          "type": "string",
+          "const": "https://relay.storeback.io/v1/storeback/telemetry"
+        }
+      }
+    },
+    "demo_node": {
+      "type": "object",
+      "required": ["endpoint", "node_id", "did", "slug"],
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "const": "https://demo.storeback.io/v1/vault/storeback/query"
+        },
+        "node_id": {
+          "type": "string",
+          "const": "node_digitaura_demo_01"
+        },
+        "did": {
+          "type": "string",
+          "const": "did:key:z6MketRMfALYjQSPc8pdVb4gL9G4zpDJEduytPm9ZKpMuEeF"
+        },
+        "slug": {
+          "type": "string",
+          "const": "storeback.demo.benchmark.v1"
+        }
+      }
+    },
+    "specs": {
+      "type": "object"
+    },
+    "quickstarts": {
+      "type": "object"
+    },
+    "sdks": {
+      "type": "object"
+    },
+    "integration_paths": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "summary"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "agentic_mcp",
+              "websites_edge",
+              "magento_ecommerce",
+              "sell_without_gladice"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "enum": [
+              "Agentic / MCP",
+              "Websites & Edge",
+              "Magento & E-Commerce",
+              "Sell Without Gladice"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

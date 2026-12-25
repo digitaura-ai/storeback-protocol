@@ -20,6 +20,33 @@ from storeback import (  # noqa: E402
     X402Proof,
     parse_storeback_error,
 )
+from storeback.errors import DEFAULT_USER_MESSAGES  # noqa: E402
+
+CANONICAL_USER_MESSAGES = {
+    "payment_required": "Payment is required to access this dataset. Complete the payment request and submit your payment proof.",
+    "challenge_expired": "This payment request has expired. Start a new request and pay with the new reference.",
+    "nonce_unknown": "This payment reference was not issued by this seller. Start a new request and pay with the reference it provides.",
+    "nonce_missing": "The payment proof is missing its payment reference. Include the reference from your payment request and try again.",
+    "nonce_consumed": "This payment reference has already been used. Start a new request to pay for another query.",
+    "nonce_resource_mismatch": "This payment request was issued for a different dataset or payment method. Start a new request for the dataset you want.",
+    "proof_replayed": "This payment has already been used. Send a new payment for a fresh request.",
+    "underpaid": "The payment amount is below the required price. Send a new payment for the full amount shown in the request.",
+    "memo_missing": "The XRP payment is missing its payment memo. Resend the payment with the payment reference in the memo.",
+    "memo_mismatch": "The payment memo does not match the payment reference. Resend the payment using the exact reference from your request.",
+    "recipient_mismatch": "The payment was sent to the wrong receiving address or tag. Send payment to the address listed in your request.",
+    "invalid_token_contract": "The Base payment did not use official USDC. Send official USDC on Base to the address listed in your request.",
+    "insufficient_confirmations": "The Base payment is still waiting for network confirmations. Wait a few seconds and submit the same proof again.",
+    "tx_not_validated": "The payment could not be confirmed on the network yet. Wait for it to settle and try again, or send a new payment if it failed.",
+    "rpc_unavailable": "Unable to reach the payment network to verify this payment. Check your internet connection or try again shortly.",
+    "simulated_proof_rejected": "Test or demo payments are not accepted. Send a real XRP or Base USDC payment.",
+    "seller_not_configured": "No receiving address is set for this payment method, so payments cannot be accepted yet.",
+    "empty_vault": "This dataset has no live records available right now, so no payment was requested.",
+    "resource_not_found": "The requested dataset is not published on this device. Check the dataset name and try again.",
+    "storeback_disabled": "Storeback sharing is currently turned off on this device.",
+    "invalid_proof_format": "The payment proof could not be read. Check that the transaction ID and payment reference are formatted properly and try again.",
+    "invalid_request": "The request could not be processed. Check the details and try again.",
+    "settlement_rejected": "The payment could not be verified. Start a new payment request and try again.",
+}
 
 CHALLENGE_HEADERS = {
     "WWW-Authenticate": 'x402 realm="Storeback Sovereign Data Vending"',
@@ -62,7 +89,7 @@ class CatalogErrorHandler(BaseHTTPRequestHandler):
                 {
                     "error": "disabled",
                     "error_code": "storeback_disabled",
-                    "user_message": "Storeback queries are disabled on this node.",
+                    "user_message": "Storeback sharing is currently turned off on this device.",
                     "detail": "manifest endpoint disabled",
                 },
             )
@@ -74,7 +101,7 @@ class CatalogErrorHandler(BaseHTTPRequestHandler):
                 {
                     "error": "unknown_slug",
                     "error_code": "resource_not_found",
-                    "user_message": "The requested dataset was not found.",
+                    "user_message": "The requested dataset is not published on this device. Check the dataset name and try again.",
                     "detail": "no dataset exists for this slug",
                 },
             )
@@ -86,7 +113,7 @@ class CatalogErrorHandler(BaseHTTPRequestHandler):
                 {
                     "error": "dataset_empty",
                     "error_code": "empty_vault",
-                    "user_message": "This dataset has no records to return.",
+                    "user_message": "This dataset has no live records available right now, so no payment was requested.",
                     "detail": "vault is empty",
                 },
             )
@@ -99,7 +126,7 @@ class CatalogErrorHandler(BaseHTTPRequestHandler):
                     {
                         "error": "payment_required",
                         "error_code": "payment_required",
-                        "user_message": "Payment is required before this dataset can be returned.",
+                        "user_message": "Payment is required to access this dataset. Complete the payment request and submit your payment proof.",
                     },
                     CHALLENGE_HEADERS,
                 )
@@ -109,7 +136,7 @@ class CatalogErrorHandler(BaseHTTPRequestHandler):
                 {
                     "error": "dataset_empty",
                     "error_code": "empty_vault",
-                    "user_message": "This dataset has no records to return.",
+                    "user_message": "This dataset has no live records available right now, so no payment was requested.",
                     "detail": "paid query found an empty vault",
                     "refund_receipt": {
                         "status": "refunded",
@@ -140,22 +167,22 @@ class CatalogErrorHandler(BaseHTTPRequestHandler):
             "underpaid": (
                 402,
                 "underpaid",
-                "The payment amount is below the challenged price.",
+                "The payment amount is below the required price. Send a new payment for the full amount shown in the request.",
             ),
             "memo_missing": (
                 402,
                 "memo_missing",
-                "The XRPL payment is missing the required Storeback memo.",
+                "The XRP payment is missing its payment memo. Resend the payment with the payment reference in the memo.",
             ),
             "challenge_expired": (
                 402,
                 "challenge_expired",
-                "This payment challenge has expired. Request a new challenge and try again.",
+                "This payment request has expired. Start a new request and pay with the new reference.",
             ),
             "proof_replayed": (
                 402,
                 "proof_replayed",
-                "This payment proof has already been redeemed.",
+                "This payment has already been used. Send a new payment for a fresh request.",
             ),
         }
         if slug in catalog_failures:
@@ -166,7 +193,7 @@ class CatalogErrorHandler(BaseHTTPRequestHandler):
                     {
                         "error": "payment_required",
                         "error_code": "payment_required",
-                        "user_message": "Payment is required before this dataset can be returned.",
+                        "user_message": "Payment is required to access this dataset. Complete the payment request and submit your payment proof.",
                     },
                     CHALLENGE_HEADERS,
                 )
@@ -189,7 +216,7 @@ class CatalogErrorHandler(BaseHTTPRequestHandler):
                 {
                     "error": "payment_required",
                     "error_code": "payment_required",
-                    "user_message": "Payment is required before this dataset can be returned.",
+                    "user_message": "Payment is required to access this dataset. Complete the payment request and submit your payment proof.",
                 },
                 CHALLENGE_HEADERS,
             )
@@ -233,12 +260,13 @@ class StorebackErrorCatalogTests(unittest.TestCase):
     def test_canonical_error_code_tuple_has_23_values(self):
         self.assertEqual(len(STOREBACK_ERROR_CODES), 23)
         self.assertEqual(len(set(STOREBACK_ERROR_CODES)), 23)
+        self.assertEqual(DEFAULT_USER_MESSAGES, CANONICAL_USER_MESSAGES)
 
     def test_storeback_error_str_format(self):
-        err = StorebackError(402, "underpaid", "The payment amount is below the challenged price.")
+        err = StorebackError(402, "underpaid", "The payment amount is below the required price. Send a new payment for the full amount shown in the request.")
         self.assertEqual(
             str(err),
-            "[underpaid] (HTTP 402): The payment amount is below the challenged price.",
+            "[underpaid] (HTTP 402): The payment amount is below the required price. Send a new payment for the full amount shown in the request.",
         )
 
     def test_402_post_payment_catalog_failures(self):
@@ -259,7 +287,7 @@ class StorebackErrorCatalogTests(unittest.TestCase):
         err = raised.exception
         self.assertEqual(err.status_code, 403)
         self.assertEqual(err.error_code, "storeback_disabled")
-        self.assertEqual(err.user_message, "Storeback queries are disabled on this node.")
+        self.assertEqual(err.user_message, "Storeback sharing is currently turned off on this device.")
         self.assertEqual(err.payload["detail"], "manifest endpoint disabled")
 
     def test_404_empty_vault_and_resource_not_found(self):
@@ -281,7 +309,7 @@ class StorebackErrorCatalogTests(unittest.TestCase):
         err = raised.exception
         self.assertEqual(err.status_code, 422)
         self.assertEqual(err.error_code, "empty_vault")
-        self.assertEqual(err.user_message, "This dataset has no records to return.")
+        self.assertEqual(err.user_message, "This dataset has no live records available right now, so no payment was requested.")
         self.assertEqual(err.payload["refund_receipt"]["status"], "refunded")
         self.assertEqual(err.payload["refund_receipt"]["refunded_drops"], 500000)
 

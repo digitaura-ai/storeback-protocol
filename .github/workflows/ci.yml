@@ -58,3 +58,14 @@ jobs:
           node-version: "22"
       - name: Verify inline JavaScript parses
         run: node scripts/check-site-js.mjs
+
+  agent-discovery:
+    name: agent discovery contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate /llms.txt and /.well-known/storeback.json
+        run: node scripts/check-agent-discovery.mjs

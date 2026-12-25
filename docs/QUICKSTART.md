@@ -208,7 +208,7 @@ try:
     client.query("empty-catalog")
 except StorebackError as err:
     print(err.error_code)     # empty_vault
-    print(err.user_message)   # This dataset has no records to return.
+    print(err.user_message)   # This dataset has no live records available right now, so no payment was requested.
     print(err.status_code)    # 422
     print(err.payload)
 ```
