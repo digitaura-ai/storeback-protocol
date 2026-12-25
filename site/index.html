@@ -8,6 +8,8 @@
   <link rel="canonical" href="https://storeback.org/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
   <meta name="color-scheme" content="light dark">
 
@@ -23,6 +25,7 @@
   <meta name="twitter:title" content="Storeback — Open HTTP 402 protocol for paid machine-to-machine data">
   <meta name="twitter:image" content="https://storeback.org/og.png">
 
+  <link rel="preload" href="/assets/fonts/chakra-petch-bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="/assets/fonts/inter-var.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono-var.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/assets/tokens.css">
@@ -141,7 +144,7 @@
           <aside class="readout" aria-labelledby="readout-title">
             <p class="readout-title bracket-label" id="readout-title">[ Settlement readout ]</p>
             <div class="readout-amount">
-              <span class="readout-big" id="ro-drops">— drops</span>
+              <span class="readout-big readout-primary" id="ro-drops">— drops</span>
               <span class="readout-sub"><span id="ro-xrp">— XRP</span><span id="ro-micros">— USDC micros</span></span>
             </div>
             <dl class="readout-list">
