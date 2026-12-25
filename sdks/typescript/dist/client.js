@@ -40,6 +40,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.StorebackClient = exports.XRPL_MEMO_TYPE = exports.DEFAULT_MANIFEST_PATH = exports.DEFAULT_QUERY_PATH = void 0;
 exports.canonicalDigestPayload = canonicalDigestPayload;
 exports.computeDigestHex = computeDigestHex;
+const errors_1 = require("./errors");
 exports.DEFAULT_QUERY_PATH = "/v1/storeback/query";
 exports.DEFAULT_MANIFEST_PATH = "/v1/storeback/manifest";
 exports.XRPL_MEMO_TYPE = "storeback/x402";
@@ -99,6 +100,7 @@ class StorebackClient {
             queryPath: exports.DEFAULT_QUERY_PATH,
             manifestPath: exports.DEFAULT_MANIFEST_PATH,
             slugQueryParam: "slug",
+            autoPay: true,
             ...config,
         };
         this.config.queryPath = normalizePath(this.config.queryPath || exports.DEFAULT_QUERY_PATH);
@@ -122,7 +124,7 @@ class StorebackClient {
         const base = (this.config.baseUrl || "http://localhost:8090").replace(/\/+$/, "");
         const res = await fetch(`${base}${this.config.manifestPath}`, { method: "GET" });
         if (!res.ok) {
-            throw new Error(`Failed to fetch Storeback manifest: ${res.status} ${res.statusText}`);
+            throw (0, errors_1.parseStorebackError)(res.status, await res.text(), res.statusText);
         }
         return (await res.json());
     }
@@ -133,34 +135,9 @@ class StorebackClient {
         const endpointUrl = this.resolveEndpoint(slugOrUrl);
         const res = await fetch(endpointUrl, { method: "GET" });
         if (res.status !== 402) {
-            throw new Error(`Expected HTTP 402 Payment Required, received ${res.status}`);
+            throw (0, errors_1.parseStorebackError)(res.status, await res.text(), res.statusText);
         }
-        const h = res.headers;
-        const drops = parseInt(headerValue(h, "price-drops") || "0", 10);
-        const rawXrp = headerValue(h, "price-xrp");
-        const xrp = parseFloat(rawXrp || (drops / 1000000).toString());
-        const rawMicros = headerValue(h, "price-usdc-micros") ?? headerValue(h, "price-usdc-micro");
-        const rawUsdc = headerValue(h, "price-usdc");
-        const micros = rawMicros !== null
-            ? parseInt(rawMicros, 10)
-            : Math.round(parseFloat(rawUsdc || "0") * 1000000);
-        const usdc = parseFloat(rawUsdc || (micros / 1000000).toString());
-        const authAttr = h.get("www-authenticate") || 'x402 realm="Storeback Sovereign Data Vending"';
-        const realmMatch = authAttr.match(/realm="([^"]+)"/i);
-        return {
-            version: headerValue(h, "version") || "1.2",
-            realm: realmMatch ? realmMatch[1] : "Storeback Sovereign Data Vending",
-            slug: headerValue(h, "slug") || "",
-            priceDrops: drops,
-            priceXrp: xrp,
-            priceUsdcMicros: micros,
-            priceUsdc: usdc,
-            recipientXrpl: headerValue(h, "recipient-xrpl") || "",
-            recipientBaseUsdc: headerValue(h, "recipient-base-usdc") || headerValue(h, "recipient-base") || "",
-            nonce: headerValue(h, "nonce") || "",
-            expiresAt: parseInt(headerValue(h, "expires") || "0", 10),
-            digest: headerValue(h, "digest") || undefined,
-        };
+        return this.challengeFromResponse(res);
     }
     /**
      * Builds a localhost-only simulated proof (`0xDEMO_...`) for local test benches.
@@ -298,21 +275,61 @@ class StorebackClient {
         if (res.status === 200) {
             return (await res.json());
         }
-        else if (res.status === 402) {
-            const body = await res.json().catch(() => ({}));
-            throw new Error(`HTTP 402 Payment Failed: ${body.error || body.verification_error || "Invalid proof"}`);
-        }
-        else {
-            throw new Error(`HTTP Request failed with status ${res.status}: ${res.statusText}`);
-        }
+        throw (0, errors_1.parseStorebackError)(res.status, await res.text(), res.statusText);
+    }
+    hasPaymentMethod() {
+        return Boolean(this.config.paymentSigner || this.config.xrplSecret || this.config.basePrivateKey);
     }
     /**
      * End-to-end RFC-0402 v1.2 query:
      * Probes for `HTTP 402` challenge, signs/obtains `X402Proof`, and returns synthesized JSON.
      */
     async query(slugOrUrl, options = {}) {
-        const proof = options.proof ?? (await this.signAndSubmitPayment(await this.getChallenge(slugOrUrl)));
-        return this.queryWithProof(slugOrUrl, proof, { useXPayment: options.useXPayment });
+        if (!options.proof) {
+            const endpointUrl = this.resolveEndpoint(slugOrUrl);
+            const probe = await fetch(endpointUrl, { method: "GET" });
+            if (probe.status === 200) {
+                return (await probe.json());
+            }
+            if (probe.status !== 402) {
+                throw (0, errors_1.parseStorebackError)(probe.status, await probe.text(), probe.statusText);
+            }
+            if (!this.config.autoPay || !this.hasPaymentMethod()) {
+                throw (0, errors_1.parseStorebackError)(probe.status, await probe.text(), probe.statusText || "Payment Required");
+            }
+            const challenge = await this.challengeFromResponse(probe);
+            const proof = await this.signAndSubmitPayment(challenge);
+            return this.queryWithProof(slugOrUrl, proof, { useXPayment: options.useXPayment });
+        }
+        return this.queryWithProof(slugOrUrl, options.proof, { useXPayment: options.useXPayment });
+    }
+    async challengeFromResponse(res) {
+        const h = res.headers;
+        const drops = parseInt(headerValue(h, "price-drops") || "0", 10);
+        const rawXrp = headerValue(h, "price-xrp");
+        const xrp = parseFloat(rawXrp || (drops / 1000000).toString());
+        const rawMicros = headerValue(h, "price-usdc-micros") ?? headerValue(h, "price-usdc-micro");
+        const rawUsdc = headerValue(h, "price-usdc");
+        const micros = rawMicros !== null
+            ? parseInt(rawMicros, 10)
+            : Math.round(parseFloat(rawUsdc || "0") * 1000000);
+        const usdc = parseFloat(rawUsdc || (micros / 1000000).toString());
+        const authAttr = h.get("www-authenticate") || 'x402 realm="Storeback Sovereign Data Vending"';
+        const realmMatch = authAttr.match(/realm="([^"]+)"/i);
+        return {
+            version: headerValue(h, "version") || "1.2",
+            realm: realmMatch ? realmMatch[1] : "Storeback Sovereign Data Vending",
+            slug: headerValue(h, "slug") || "",
+            priceDrops: drops,
+            priceXrp: xrp,
+            priceUsdcMicros: micros,
+            priceUsdc: usdc,
+            recipientXrpl: headerValue(h, "recipient-xrpl") || "",
+            recipientBaseUsdc: headerValue(h, "recipient-base-usdc") || headerValue(h, "recipient-base") || "",
+            nonce: headerValue(h, "nonce") || "",
+            expiresAt: parseInt(headerValue(h, "expires") || "0", 10),
+            digest: headerValue(h, "digest") || undefined,
+        };
     }
 }
 exports.StorebackClient = StorebackClient;

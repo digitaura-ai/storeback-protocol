@@ -15,6 +15,7 @@ export interface StorebackClientConfig {
     queryPath?: string;
     manifestPath?: string;
     slugQueryParam?: string;
+    autoPay?: boolean;
 }
 export declare const DEFAULT_QUERY_PATH = "/v1/storeback/query";
 export declare const DEFAULT_MANIFEST_PATH = "/v1/storeback/manifest";
@@ -55,6 +56,7 @@ export declare class StorebackClient {
     queryWithProof<T = any>(slugOrUrl: string, proof: X402Proof, options?: {
         useXPayment?: boolean;
     }): Promise<StorebackResponse<T>>;
+    private hasPaymentMethod;
     /**
      * End-to-end RFC-0402 v1.2 query:
      * Probes for `HTTP 402` challenge, signs/obtains `X402Proof`, and returns synthesized JSON.
@@ -63,4 +65,5 @@ export declare class StorebackClient {
         proof?: X402Proof;
         useXPayment?: boolean;
     }): Promise<StorebackResponse<T>>;
+    private challengeFromResponse;
 }

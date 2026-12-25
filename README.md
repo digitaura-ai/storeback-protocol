@@ -8,6 +8,8 @@
 
 **How it works in plain English:** Storeback is an automatic vending machine at your office door. A business runs Storeback on its own computer and charges visiting AI software **$0.50 (or €0.25)** per question to check live stock, song rights, or research. Payment settles in 3 seconds, private files never leave the building, and only safe, approved answers are sent back.
 
+**Start here:** [`docs/QUICKSTART.md`](docs/QUICKSTART.md) — install the Python and TypeScript SDKs and complete a first HTTP 402 `X-Storeback-*` handshake in under 10 minutes.
+
 ---
 
 ## Two-Domain Architecture
@@ -31,6 +33,8 @@ Public specification artifacts (also served from `site/`):
 
 ## Specifications & Schemas
 
+- [`docs/QUICKSTART.md`](docs/QUICKSTART.md) — Python and TypeScript handshake in under 10 minutes
+- [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) — npm, PyPI, and crates.io dry-run and publish checklist
 - [`RFC-0402.md`](RFC-0402.md) — `RFC-0402 v1.2` HTTP 402 Micropayment & Dispute Receipt Wire Specification (`X-Storeback-*` headers)
 - [`schemas/openapi-3.1.yaml`](schemas/openapi-3.1.yaml) — OpenAPI 3.1 contract for query, proof retry, and refund endpoints
 - [`spec/golden-vectors.json`](spec/golden-vectors.json) — Machine-readable challenge, proof, digest, and error vectors

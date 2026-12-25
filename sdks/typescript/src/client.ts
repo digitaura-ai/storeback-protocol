@@ -3,6 +3,7 @@
  * Enables autonomous machine-to-machine micropayments and sovereign data vending.
  */
 
+import { parseStorebackError } from "./errors";
 import { PaymentChain, PaymentSigner, StorebackResponse, X402Challenge, X402Proof } from "./types";
 
 export interface StorebackClientConfig {
@@ -17,6 +18,7 @@ export interface StorebackClientConfig {
   queryPath?: string;
   manifestPath?: string;
   slugQueryParam?: string;
+  autoPay?: boolean;
 }
 
 export const DEFAULT_QUERY_PATH = "/v1/storeback/query";
@@ -94,7 +96,7 @@ export class StorebackClient {
   private config: Required<
     Pick<
       StorebackClientConfig,
-      "baseUrl" | "xrplWssUrl" | "baseRpcUrl" | "preferredChain" | "timeoutMs" | "queryPath" | "manifestPath" | "slugQueryParam"
+      "baseUrl" | "xrplWssUrl" | "baseRpcUrl" | "preferredChain" | "timeoutMs" | "queryPath" | "manifestPath" | "slugQueryParam" | "autoPay"
     >
   > &
     StorebackClientConfig;
@@ -109,6 +111,7 @@ export class StorebackClient {
       queryPath: DEFAULT_QUERY_PATH,
       manifestPath: DEFAULT_MANIFEST_PATH,
       slugQueryParam: "slug",
+      autoPay: true,
       ...config,
     };
     this.config.queryPath = normalizePath(this.config.queryPath || DEFAULT_QUERY_PATH);
@@ -134,7 +137,7 @@ export class StorebackClient {
     const base = (this.config.baseUrl || "http://localhost:8090").replace(/\/+$/, "");
     const res = await fetch(`${base}${this.config.manifestPath}`, { method: "GET" });
     if (!res.ok) {
-      throw new Error(`Failed to fetch Storeback manifest: ${res.status} ${res.statusText}`);
+      throw parseStorebackError(res.status, await res.text(), res.statusText);
     }
     return (await res.json()) as Record<string, any>;
   }
@@ -146,37 +149,9 @@ export class StorebackClient {
     const endpointUrl = this.resolveEndpoint(slugOrUrl);
     const res = await fetch(endpointUrl, { method: "GET" });
     if (res.status !== 402) {
-      throw new Error(`Expected HTTP 402 Payment Required, received ${res.status}`);
+      throw parseStorebackError(res.status, await res.text(), res.statusText);
     }
-
-    const h = res.headers;
-    const drops = parseInt(headerValue(h, "price-drops") || "0", 10);
-    const rawXrp = headerValue(h, "price-xrp");
-    const xrp = parseFloat(rawXrp || (drops / 1_000_000).toString());
-    const rawMicros = headerValue(h, "price-usdc-micros") ?? headerValue(h, "price-usdc-micro");
-    const rawUsdc = headerValue(h, "price-usdc");
-    const micros = rawMicros !== null
-      ? parseInt(rawMicros, 10)
-      : Math.round(parseFloat(rawUsdc || "0") * 1_000_000);
-    const usdc = parseFloat(rawUsdc || (micros / 1_000_000).toString());
-
-    const authAttr = h.get("www-authenticate") || 'x402 realm="Storeback Sovereign Data Vending"';
-    const realmMatch = authAttr.match(/realm="([^"]+)"/i);
-
-    return {
-      version: headerValue(h, "version") || "1.2",
-      realm: realmMatch ? realmMatch[1] : "Storeback Sovereign Data Vending",
-      slug: headerValue(h, "slug") || "",
-      priceDrops: drops,
-      priceXrp: xrp,
-      priceUsdcMicros: micros,
-      priceUsdc: usdc,
-      recipientXrpl: headerValue(h, "recipient-xrpl") || "",
-      recipientBaseUsdc: headerValue(h, "recipient-base-usdc") || headerValue(h, "recipient-base") || "",
-      nonce: headerValue(h, "nonce") || "",
-      expiresAt: parseInt(headerValue(h, "expires") || "0", 10),
-      digest: headerValue(h, "digest") || undefined,
-    };
+    return this.challengeFromResponse(res);
   }
 
   /**
@@ -340,12 +315,14 @@ export class StorebackClient {
 
     if (res.status === 200) {
       return (await res.json()) as StorebackResponse<T>;
-    } else if (res.status === 402) {
-      const body: any = await res.json().catch(() => ({}));
-      throw new Error(`HTTP 402 Payment Failed: ${body.error || body.verification_error || "Invalid proof"}`);
-    } else {
-      throw new Error(`HTTP Request failed with status ${res.status}: ${res.statusText}`);
     }
+    throw parseStorebackError(res.status, await res.text(), res.statusText);
+  }
+
+  private hasPaymentMethod(): boolean {
+    return Boolean(
+      this.config.paymentSigner || this.config.xrplSecret || this.config.basePrivateKey
+    );
   }
 
   /**
@@ -356,7 +333,53 @@ export class StorebackClient {
     slugOrUrl: string,
     options: { proof?: X402Proof; useXPayment?: boolean } = {}
   ): Promise<StorebackResponse<T>> {
-    const proof = options.proof ?? (await this.signAndSubmitPayment(await this.getChallenge(slugOrUrl)));
-    return this.queryWithProof<T>(slugOrUrl, proof, { useXPayment: options.useXPayment });
+    if (!options.proof) {
+      const endpointUrl = this.resolveEndpoint(slugOrUrl);
+      const probe = await fetch(endpointUrl, { method: "GET" });
+      if (probe.status === 200) {
+        return (await probe.json()) as StorebackResponse<T>;
+      }
+      if (probe.status !== 402) {
+        throw parseStorebackError(probe.status, await probe.text(), probe.statusText);
+      }
+      if (!this.config.autoPay || !this.hasPaymentMethod()) {
+        throw parseStorebackError(probe.status, await probe.text(), probe.statusText || "Payment Required");
+      }
+      const challenge = await this.challengeFromResponse(probe);
+      const proof = await this.signAndSubmitPayment(challenge);
+      return this.queryWithProof<T>(slugOrUrl, proof, { useXPayment: options.useXPayment });
+    }
+    return this.queryWithProof<T>(slugOrUrl, options.proof, { useXPayment: options.useXPayment });
+  }
+
+  private async challengeFromResponse(res: Response): Promise<X402Challenge> {
+    const h = res.headers;
+    const drops = parseInt(headerValue(h, "price-drops") || "0", 10);
+    const rawXrp = headerValue(h, "price-xrp");
+    const xrp = parseFloat(rawXrp || (drops / 1_000_000).toString());
+    const rawMicros = headerValue(h, "price-usdc-micros") ?? headerValue(h, "price-usdc-micro");
+    const rawUsdc = headerValue(h, "price-usdc");
+    const micros = rawMicros !== null
+      ? parseInt(rawMicros, 10)
+      : Math.round(parseFloat(rawUsdc || "0") * 1_000_000);
+    const usdc = parseFloat(rawUsdc || (micros / 1_000_000).toString());
+
+    const authAttr = h.get("www-authenticate") || 'x402 realm="Storeback Sovereign Data Vending"';
+    const realmMatch = authAttr.match(/realm="([^"]+)"/i);
+
+    return {
+      version: headerValue(h, "version") || "1.2",
+      realm: realmMatch ? realmMatch[1] : "Storeback Sovereign Data Vending",
+      slug: headerValue(h, "slug") || "",
+      priceDrops: drops,
+      priceXrp: xrp,
+      priceUsdcMicros: micros,
+      priceUsdc: usdc,
+      recipientXrpl: headerValue(h, "recipient-xrpl") || "",
+      recipientBaseUsdc: headerValue(h, "recipient-base-usdc") || headerValue(h, "recipient-base") || "",
+      nonce: headerValue(h, "nonce") || "",
+      expiresAt: parseInt(headerValue(h, "expires") || "0", 10),
+      digest: headerValue(h, "digest") || undefined,
+    };
   }
 }

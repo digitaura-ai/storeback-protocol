@@ -31,7 +31,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/QuerySuccess"
         "402":
-          description: Payment required or settlement rejected
+          description: Payment required or settlement rejected. Bodies include additive `error_code` and `user_message` alongside legacy `error`, `detail`, and `verification_error`.
           headers:
             WWW-Authenticate:
               schema: { type: string }
@@ -61,8 +61,20 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProtocolError"
+        "403":
+          description: Storeback queries disabled on this node
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProtocolError"
         "404":
-          description: Unknown dataset slug
+          description: Unknown dataset slug or empty vault reported as not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProtocolError"
+        "422":
+          description: Empty vault or unprocessable paid query; payload MAY include a refund receipt
           content:
             application/json:
               schema:
@@ -178,9 +190,14 @@ components:
     ProtocolError:
       type: object
       required: [error, message, status_code, protocol]
+      description: |
+        Failed negotiation, settlement, or vault lookup. Hosts SHOULD emit additive
+        `error_code` (stable snake_case) and plain-language `user_message` while
+        retaining legacy keys `error`, `detail`, `message`, and `verification_error`.
       properties:
         error:
           type: string
+          description: Legacy machine code retained for older clients.
           enum:
             - payment_required
             - challenge_expired
@@ -194,13 +211,57 @@ components:
             - unsupported_chain
             - invalid_request
             - unknown_slug
+            - dataset_not_found
+            - dataset_empty
+            - missing_slug
+            - settlement_rejected
+        error_code:
+          type: string
+          description: Stable additive catalog code. Clients SHOULD branch on this field when present.
+          enum:
+            - payment_required
+            - challenge_expired
+            - nonce_unknown
+            - nonce_missing
+            - nonce_consumed
+            - nonce_resource_mismatch
+            - proof_replayed
+            - underpaid
+            - memo_missing
+            - memo_mismatch
+            - recipient_mismatch
+            - invalid_token_contract
+            - insufficient_confirmations
+            - tx_not_validated
+            - rpc_unavailable
+            - simulated_proof_rejected
+            - seller_not_configured
+            - empty_vault
+            - resource_not_found
+            - storeback_disabled
+            - invalid_proof_format
+            - invalid_request
+            - settlement_rejected
+        user_message:
+          type: string
+          description: Plain-language explanation suitable for operators and agent UIs.
         message:
           type: string
+        detail:
+          type: string
+          description: Optional technical detail. Legacy hosts may send this instead of `message`.
+        verification_error:
+          type: string
+          description: Legacy settlement failure text retained for older clients.
         status_code:
           type: integer
         protocol:
           type: string
           const: storeback/1.2
+        refund_receipt:
+          type: object
+          additionalProperties: true
+          description: Optional refund receipt payload on empty-vault or failed paid queries.
     QuerySuccess:
       type: object
       required: [status, resource_slug, data]

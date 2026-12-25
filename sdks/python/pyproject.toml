@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "storeback"
+version = "1.2.0"
+description = "Official zero-dependency Python SDK for the Storeback Protocol (RFC-0402 HTTP 402 micropayment vending)"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Digitaura, Inc.", email = "protocol@digitaura.ai" }]
+keywords = ["storeback", "x402", "rfc-0402", "http-402", "xrpl", "micropayments"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Office/Business :: Financial",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+xrpl = ["xrpl-py>=2.6.0"]
+base = ["eth-account>=0.11.0", "web3>=6.15.0"]
+
+[project.urls]
+Homepage = "https://storeback.org"
+Documentation = "https://github.com/digitaura-ai/storeback-protocol/blob/main/docs/QUICKSTART.md"
+Repository = "https://github.com/digitaura-ai/storeback-protocol"
+Issues = "https://github.com/digitaura-ai/storeback-protocol/issues"
+
+[tool.setuptools.packages.find]
+include = ["storeback*"]

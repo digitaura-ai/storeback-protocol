@@ -13,6 +13,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Run workspace tests
         run: cargo test --workspace
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Reference seller tests
+        run: cargo test --manifest-path cli/reference-seller/Cargo.toml
 
   python:
     name: Python SDK tests
@@ -23,7 +27,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run Python conformance tests
-        run: python -m unittest discover -s sdks/python/tests -v
+        run: |
+          python -m compileall sdks/python/storeback
+          python -m py_compile examples/quickstart.py
+          python -m unittest discover -s sdks/python/tests -v
 
   typescript:
     name: TypeScript SDK build and tests
@@ -38,6 +45,8 @@ jobs:
         run: |
           npm install
           npm test
+          npx tsc -p ../../examples/tsconfig.json
+          npm pack --dry-run
 
   site:
     name: site/index.html JS syntax

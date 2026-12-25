@@ -160,6 +160,8 @@ async fn empty_dataset_returns_422_and_missing_dataset_returns_404() {
     assert_eq!(empty.status, 422);
     let empty_json: Value = serde_json::from_str(&empty.body).unwrap();
     assert_eq!(empty_json["error"], "dataset_empty");
+    assert_eq!(empty_json["error_code"], "empty_vault");
+    assert!(!empty_json["user_message"].as_str().unwrap().is_empty());
     assert!(empty_json.get("data").is_none());
 
     let missing = http_get(
@@ -170,6 +172,8 @@ async fn empty_dataset_returns_422_and_missing_dataset_returns_404() {
     assert_eq!(missing.status, 404);
     let missing_json: Value = serde_json::from_str(&missing.body).unwrap();
     assert_eq!(missing_json["error"], "dataset_not_found");
+    assert_eq!(missing_json["error_code"], "resource_not_found");
+    assert!(!missing_json["user_message"].as_str().unwrap().is_empty());
 }
 
 #[tokio::test]
@@ -223,6 +227,8 @@ async fn paid_query_serves_records_then_rejects_replay_and_expiry() {
         .as_str()
         .unwrap()
         .contains("already redeemed"));
+    assert_eq!(replay_json["error_code"], "proof_replayed");
+    assert!(!replay_json["user_message"].as_str().unwrap().is_empty());
 
     let fresh = http_get(
         &format!(
@@ -250,6 +256,8 @@ async fn paid_query_serves_records_then_rejects_replay_and_expiry() {
         .unwrap()
         .to_ascii_lowercase()
         .contains("ttl"));
+    assert_eq!(expired_json["error_code"], "challenge_expired");
+    assert!(!expired_json["user_message"].as_str().unwrap().is_empty());
 }
 
 #[tokio::test]

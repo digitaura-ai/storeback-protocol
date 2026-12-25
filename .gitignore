@@ -5,3 +5,8 @@
 .DS_Store
 .wrangler/
 **/.wrangler/
+sdks/python/dist/
+sdks/python/build/
+sdks/python/*.egg-info/
+sdks/python/storeback.egg-info/
+*.tgz

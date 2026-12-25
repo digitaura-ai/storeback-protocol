@@ -1,16 +1,26 @@
 {
   "name": "@storeback/sdk",
   "version": "1.2.0",
-  "description": "Official TypeScript SDK for the Storeback Protocol (RFC-0402 v1.2 HTTP 402 Micropayment Vending)",
+  "description": "Official TypeScript SDK for the Storeback Protocol (RFC-0402 HTTP 402 Micropayment Vending)",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    }
+  },
   "files": [
     "dist",
-    "src"
+    "src",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsc",
-    "test": "npm run build && node --test tests/conformance.test.mjs"
+    "test": "npm run build && node --test tests/conformance.test.mjs tests/errors.test.mjs",
+    "prepublishOnly": "npm run build && npm test"
   },
   "keywords": [
     "storeback",
@@ -21,8 +31,20 @@
     "base-usdc",
     "micropayments"
   ],
-  "author": "Digitaura Protocol Working Group",
+  "author": "Digitaura, Inc.",
   "license": "Apache-2.0",
+  "homepage": "https://storeback.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/digitaura-ai/storeback-protocol.git",
+    "directory": "sdks/typescript"
+  },
+  "bugs": {
+    "url": "https://github.com/digitaura-ai/storeback-protocol/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "peerDependencies": {
     "xrpl": ">=3.0.0",
     "ethers": ">=6.0.0"
@@ -36,6 +58,7 @@
     }
   },
   "devDependencies": {
+    "@types/node": "^22.10.0",
     "typescript": "^5.3.0"
   }
 }
