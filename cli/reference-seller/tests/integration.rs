@@ -161,7 +161,10 @@ async fn empty_dataset_returns_422_and_missing_dataset_returns_404() {
     let empty_json: Value = serde_json::from_str(&empty.body).unwrap();
     assert_eq!(empty_json["error"], "dataset_empty");
     assert_eq!(empty_json["error_code"], "empty_vault");
-    assert!(!empty_json["user_message"].as_str().unwrap().is_empty());
+    assert_eq!(
+        empty_json["user_message"].as_str().unwrap(),
+        "This dataset has no live records available right now, so no payment was requested."
+    );
     assert!(empty_json.get("data").is_none());
 
     let missing = http_get(
@@ -173,7 +176,10 @@ async fn empty_dataset_returns_422_and_missing_dataset_returns_404() {
     let missing_json: Value = serde_json::from_str(&missing.body).unwrap();
     assert_eq!(missing_json["error"], "dataset_not_found");
     assert_eq!(missing_json["error_code"], "resource_not_found");
-    assert!(!missing_json["user_message"].as_str().unwrap().is_empty());
+    assert_eq!(
+        missing_json["user_message"].as_str().unwrap(),
+        "The requested dataset is not published on this device. Check the dataset name and try again."
+    );
 }
 
 #[tokio::test]
@@ -228,7 +234,10 @@ async fn paid_query_serves_records_then_rejects_replay_and_expiry() {
         .unwrap()
         .contains("already redeemed"));
     assert_eq!(replay_json["error_code"], "proof_replayed");
-    assert!(!replay_json["user_message"].as_str().unwrap().is_empty());
+    assert_eq!(
+        replay_json["user_message"].as_str().unwrap(),
+        "This payment has already been used. Send a new payment for a fresh request."
+    );
 
     let fresh = http_get(
         &format!(
@@ -257,7 +266,10 @@ async fn paid_query_serves_records_then_rejects_replay_and_expiry() {
         .to_ascii_lowercase()
         .contains("ttl"));
     assert_eq!(expired_json["error_code"], "challenge_expired");
-    assert!(!expired_json["user_message"].as_str().unwrap().is_empty());
+    assert_eq!(
+        expired_json["user_message"].as_str().unwrap(),
+        "This payment request has expired. Start a new request and pay with the new reference."
+    );
 }
 
 #[tokio::test]

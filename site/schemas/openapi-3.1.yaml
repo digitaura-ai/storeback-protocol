@@ -244,7 +244,34 @@ components:
             - settlement_rejected
         user_message:
           type: string
-          description: Plain-language explanation suitable for operators and agent UIs.
+          description: |
+            Plain-language explanation suitable for operators and agent UIs.
+            Hosts SHOULD emit the canonical RFC-0402 v1.2 string for the matching
+            `error_code`. The `error_code` keys are immutable.
+          examples:
+            - Payment is required to access this dataset. Complete the payment request and submit your payment proof.
+            - This payment request has expired. Start a new request and pay with the new reference.
+            - This payment reference was not issued by this seller. Start a new request and pay with the reference it provides.
+            - The payment proof is missing its payment reference. Include the reference from your payment request and try again.
+            - This payment reference has already been used. Start a new request to pay for another query.
+            - This payment request was issued for a different dataset or payment method. Start a new request for the dataset you want.
+            - This payment has already been used. Send a new payment for a fresh request.
+            - The payment amount is below the required price. Send a new payment for the full amount shown in the request.
+            - The XRP payment is missing its payment memo. Resend the payment with the payment reference in the memo.
+            - The payment memo does not match the payment reference. Resend the payment using the exact reference from your request.
+            - The payment was sent to the wrong receiving address or tag. Send payment to the address listed in your request.
+            - The Base payment did not use official USDC. Send official USDC on Base to the address listed in your request.
+            - The Base payment is still waiting for network confirmations. Wait a few seconds and submit the same proof again.
+            - The payment could not be confirmed on the network yet. Wait for it to settle and try again, or send a new payment if it failed.
+            - Unable to reach the payment network to verify this payment. Check your internet connection or try again shortly.
+            - Test or demo payments are not accepted. Send a real XRP or Base USDC payment.
+            - No receiving address is set for this payment method, so payments cannot be accepted yet.
+            - This dataset has no live records available right now, so no payment was requested.
+            - The requested dataset is not published on this device. Check the dataset name and try again.
+            - Storeback sharing is currently turned off on this device.
+            - The payment proof could not be read. Check that the transaction ID and payment reference are formatted properly and try again.
+            - The request could not be processed. Check the details and try again.
+            - The payment could not be verified. Start a new payment request and try again.
         message:
           type: string
         detail:

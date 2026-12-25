@@ -2,11 +2,38 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import test from "node:test";
 import {
+  DEFAULT_USER_MESSAGES,
   STOREBACK_ERROR_CODES,
   StorebackClient,
   StorebackError,
   parseStorebackError,
 } from "../dist/index.js";
+
+const canonicalUserMessages = {
+  payment_required: "Payment is required to access this dataset. Complete the payment request and submit your payment proof.",
+  challenge_expired: "This payment request has expired. Start a new request and pay with the new reference.",
+  nonce_unknown: "This payment reference was not issued by this seller. Start a new request and pay with the reference it provides.",
+  nonce_missing: "The payment proof is missing its payment reference. Include the reference from your payment request and try again.",
+  nonce_consumed: "This payment reference has already been used. Start a new request to pay for another query.",
+  nonce_resource_mismatch: "This payment request was issued for a different dataset or payment method. Start a new request for the dataset you want.",
+  proof_replayed: "This payment has already been used. Send a new payment for a fresh request.",
+  underpaid: "The payment amount is below the required price. Send a new payment for the full amount shown in the request.",
+  memo_missing: "The XRP payment is missing its payment memo. Resend the payment with the payment reference in the memo.",
+  memo_mismatch: "The payment memo does not match the payment reference. Resend the payment using the exact reference from your request.",
+  recipient_mismatch: "The payment was sent to the wrong receiving address or tag. Send payment to the address listed in your request.",
+  invalid_token_contract: "The Base payment did not use official USDC. Send official USDC on Base to the address listed in your request.",
+  insufficient_confirmations: "The Base payment is still waiting for network confirmations. Wait a few seconds and submit the same proof again.",
+  tx_not_validated: "The payment could not be confirmed on the network yet. Wait for it to settle and try again, or send a new payment if it failed.",
+  rpc_unavailable: "Unable to reach the payment network to verify this payment. Check your internet connection or try again shortly.",
+  simulated_proof_rejected: "Test or demo payments are not accepted. Send a real XRP or Base USDC payment.",
+  seller_not_configured: "No receiving address is set for this payment method, so payments cannot be accepted yet.",
+  empty_vault: "This dataset has no live records available right now, so no payment was requested.",
+  resource_not_found: "The requested dataset is not published on this device. Check the dataset name and try again.",
+  storeback_disabled: "Storeback sharing is currently turned off on this device.",
+  invalid_proof_format: "The payment proof could not be read. Check that the transaction ID and payment reference are formatted properly and try again.",
+  invalid_request: "The request could not be processed. Check the details and try again.",
+  settlement_rejected: "The payment could not be verified. Start a new payment request and try again.",
+};
 
 const challengeHeaders = {
   "WWW-Authenticate": 'x402 realm="Storeback Sovereign Data Vending"',
@@ -43,7 +70,7 @@ function startCatalogServer() {
       send(403, {
         error: "disabled",
         error_code: "storeback_disabled",
-        user_message: "Storeback queries are disabled on this node.",
+        user_message: "Storeback sharing is currently turned off on this device.",
         detail: "manifest endpoint disabled",
       });
       return;
@@ -53,7 +80,7 @@ function startCatalogServer() {
       send(404, {
         error: "unknown_slug",
         error_code: "resource_not_found",
-        user_message: "The requested dataset was not found.",
+        user_message: "The requested dataset is not published on this device. Check the dataset name and try again.",
         detail: "no dataset exists for this slug",
       });
       return;
@@ -63,7 +90,7 @@ function startCatalogServer() {
       send(404, {
         error: "dataset_empty",
         error_code: "empty_vault",
-        user_message: "This dataset has no records to return.",
+        user_message: "This dataset has no live records available right now, so no payment was requested.",
         detail: "vault is empty",
       });
       return;
@@ -76,7 +103,7 @@ function startCatalogServer() {
           {
             error: "payment_required",
             error_code: "payment_required",
-            user_message: "Payment is required before this dataset can be returned.",
+            user_message: "Payment is required to access this dataset. Complete the payment request and submit your payment proof.",
           },
           challengeHeaders
         );
@@ -85,7 +112,7 @@ function startCatalogServer() {
       send(422, {
         error: "dataset_empty",
         error_code: "empty_vault",
-        user_message: "This dataset has no records to return.",
+        user_message: "This dataset has no live records available right now, so no payment was requested.",
         detail: "paid query found an empty vault",
         refund_receipt: {
           status: "refunded",
@@ -112,10 +139,10 @@ function startCatalogServer() {
     }
 
     const catalogFailures = {
-      underpaid: "The payment amount is below the challenged price.",
-      memo_missing: "The XRPL payment is missing the required Storeback memo.",
-      challenge_expired: "This payment challenge has expired. Request a new challenge and try again.",
-      proof_replayed: "This payment proof has already been redeemed.",
+      underpaid: "The payment amount is below the required price. Send a new payment for the full amount shown in the request.",
+      memo_missing: "The XRP payment is missing its payment memo. Resend the payment with the payment reference in the memo.",
+      challenge_expired: "This payment request has expired. Start a new request and pay with the new reference.",
+      proof_replayed: "This payment has already been used. Send a new payment for a fresh request.",
     };
     if (catalogFailures[slug]) {
       if (!auth) {
@@ -124,7 +151,7 @@ function startCatalogServer() {
           {
             error: "payment_required",
             error_code: "payment_required",
-            user_message: "Payment is required before this dataset can be returned.",
+            user_message: "Payment is required to access this dataset. Complete the payment request and submit your payment proof.",
           },
           challengeHeaders
         );
@@ -146,7 +173,7 @@ function startCatalogServer() {
         {
           error: "payment_required",
           error_code: "payment_required",
-          user_message: "Payment is required before this dataset can be returned.",
+          user_message: "Payment is required to access this dataset. Complete the payment request and submit your payment proof.",
         },
         challengeHeaders
       );
@@ -189,18 +216,19 @@ test("TypeScript SDK StorebackError catalog", async (t) => {
   await t.test("canonical error code tuple has 23 values", () => {
     assert.equal(STOREBACK_ERROR_CODES.length, 23);
     assert.equal(new Set(STOREBACK_ERROR_CODES).size, 23);
+    assert.deepEqual(DEFAULT_USER_MESSAGES, canonicalUserMessages);
   });
 
   await t.test("StorebackError uses name and formatted message", () => {
     const err = new StorebackError(
       402,
       "underpaid",
-      "The payment amount is below the challenged price."
+      "The payment amount is below the required price. Send a new payment for the full amount shown in the request."
     );
     assert.equal(err.name, "StorebackError");
     assert.equal(
       err.message,
-      "[underpaid] (HTTP 402): The payment amount is below the challenged price."
+      "[underpaid] (HTTP 402): The payment amount is below the required price. Send a new payment for the full amount shown in the request."
     );
   });
 
@@ -227,7 +255,7 @@ test("TypeScript SDK StorebackError catalog", async (t) => {
         assert.equal(err instanceof StorebackError, true);
         assert.equal(err.statusCode, 403);
         assert.equal(err.errorCode, "storeback_disabled");
-        assert.equal(err.userMessage, "Storeback queries are disabled on this node.");
+        assert.equal(err.userMessage, "Storeback sharing is currently turned off on this device.");
         assert.equal(err.payload.detail, "manifest endpoint disabled");
         return true;
       }
@@ -261,7 +289,7 @@ test("TypeScript SDK StorebackError catalog", async (t) => {
       (err) => {
         assert.equal(err.statusCode, 422);
         assert.equal(err.errorCode, "empty_vault");
-        assert.equal(err.userMessage, "This dataset has no records to return.");
+        assert.equal(err.userMessage, "This dataset has no live records available right now, so no payment was requested.");
         assert.equal(err.payload.refund_receipt.status, "refunded");
         assert.equal(err.payload.refund_receipt.refunded_drops, 500000);
         return true;
