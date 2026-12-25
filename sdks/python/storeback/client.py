@@ -11,6 +11,7 @@ import urllib.request
 from typing import Any, Callable, Dict, Optional, Tuple
 from urllib.parse import urlencode
 
+from .errors import parse_storeback_error
 from .models import X402Challenge, X402Proof
 
 PaymentSigner = Callable[[X402Challenge], X402Proof]
@@ -37,6 +38,7 @@ class StorebackClient:
         query_path: str = DEFAULT_QUERY_PATH,
         manifest_path: str = DEFAULT_MANIFEST_PATH,
         slug_query_param: str = "slug",
+        auto_pay: bool = True,
     ):
         self.base_url = base_url.rstrip("/")
         self.xrpl_seed = xrpl_seed
@@ -51,6 +53,7 @@ class StorebackClient:
             manifest_path if manifest_path.startswith("/") else f"/{manifest_path}"
         )
         self.slug_query_param = slug_query_param
+        self.auto_pay = auto_pay
 
     def _http_get(self, url: str, headers: Optional[Dict[str, str]] = None) -> Tuple[int, Dict[str, str], bytes]:
         req_headers = {"User-Agent": "StorebackPythonSDK/1.2.0", **(headers or {})}
@@ -74,16 +77,23 @@ class StorebackClient:
         """Fetches the signed JSON-LD DataCatalog manifest from the configured host."""
         status, _, body = self._http_get(f"{self.base_url}{self.manifest_path}")
         if status != 200:
-            raise RuntimeError(f"Failed to fetch Storeback manifest: HTTP {status}")
+            raise parse_storeback_error(status, body, f"HTTP {status}")
         return json.loads(body.decode("utf-8"))
 
     def get_challenge(self, slug_or_url: str) -> X402Challenge:
         """Sends an unauthenticated probe to retrieve the RFC-0402 v1.2 challenge."""
         endpoint_url = self.resolve_endpoint(slug_or_url)
-        status, hdrs, _ = self._http_get(endpoint_url)
+        status, hdrs, body = self._http_get(endpoint_url)
         if status != 402:
-            raise ValueError(f"Expected HTTP 402 challenge, received status {status}")
+            raise parse_storeback_error(status, body, f"HTTP {status}")
         return X402Challenge.from_headers(hdrs)
+
+    def _has_payment_method(self) -> bool:
+        return bool(
+            self.payment_signer
+            or self.xrpl_seed
+            or self.base_private_key
+        )
 
     @staticmethod
     def create_localhost_simulated_proof(challenge: X402Challenge, chain: str = "xrpl") -> X402Proof:
@@ -229,14 +239,7 @@ class StorebackClient:
         status, _, body = self._http_get(endpoint_url, headers=headers)
         if status == 200:
             return json.loads(body.decode("utf-8"))
-        if status == 402:
-            try:
-                parsed = json.loads(body.decode("utf-8"))
-            except Exception:
-                parsed = {}
-            err = parsed.get("error") or parsed.get("verification_error", "Payment rejected")
-            raise PermissionError(f"HTTP 402 Payment Verification Failed: {err}")
-        raise RuntimeError(f"Storeback query failed with HTTP {status}")
+        raise parse_storeback_error(status, body, f"HTTP {status}")
 
     def query(
         self,
@@ -251,6 +254,14 @@ class StorebackClient:
         3. Re-submits request with cryptographic `X402Proof` and returns synthesized JSON.
         """
         if proof is None:
-            challenge = self.get_challenge(slug_or_url)
+            endpoint_url = self.resolve_endpoint(slug_or_url)
+            status, hdrs, body = self._http_get(endpoint_url)
+            if status == 200:
+                return json.loads(body.decode("utf-8"))
+            if status != 402:
+                raise parse_storeback_error(status, body, f"HTTP {status}")
+            if not self.auto_pay or not self._has_payment_method():
+                raise parse_storeback_error(status, body, "Payment Required")
+            challenge = X402Challenge.from_headers(hdrs)
             proof = self.sign_and_submit_payment(challenge)
         return self.query_with_proof(slug_or_url, proof=proof, use_x_payment=use_x_payment)

@@ -7,6 +7,7 @@
 pub mod announce;
 pub mod challenge;
 pub mod dataset;
+pub mod errors;
 pub mod heartbeat;
 pub mod identity;
 pub mod money;

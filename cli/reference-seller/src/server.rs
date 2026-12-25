@@ -2,6 +2,7 @@
 
 use crate::challenge::{challenge_headers, unix_now, ChallengeStore};
 use crate::dataset::{DatasetCatalog, DatasetLookup};
+use crate::errors::{catalog_error_body, payment_failure_body, payment_required_body};
 use crate::payment::{
     authorize_proof, extract_proof_from_headers, verify_settlement, PaymentError, ReplayGuard,
     SettledAmount, SettlementConfig,
@@ -12,7 +13,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
 use serde::Deserialize;
-use serde_json::json;
+use serde_json::{json, Value};
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
@@ -95,6 +96,8 @@ pub fn router(state: SellerState) -> Router {
     Router::new()
         .route("/health", get(health))
         .route("/v1/vault/storeback/query", get(query))
+        .route("/v1/storeback/query", get(query))
+        .route("/v1/storeback/manifest", get(manifest))
         .with_state(state)
 }
 
@@ -133,6 +136,33 @@ async fn health() -> impl IntoResponse {
     }))
 }
 
+async fn manifest(State(state): State<SellerState>) -> impl IntoResponse {
+    let datasets: Vec<Value> = state
+        .catalog
+        .datasets
+        .values()
+        .map(|dataset| {
+            json!({
+                "@type": "Dataset",
+                "slug": dataset.slug,
+                "title": dataset.title,
+                "record_count": dataset.records.len(),
+                "pricing": {
+                    "amount_drops": state.config.price_drops,
+                    "amount_micros": state.config.price_usdc_micro
+                }
+            })
+        })
+        .collect();
+    Json(json!({
+        "@context": "https://storeback.org/schemas/v1",
+        "@type": "DataCatalog",
+        "protocol_version": "1.2.0",
+        "node_id": state.config.node_id,
+        "datasets": datasets
+    }))
+}
+
 #[derive(Debug, Deserialize)]
 struct QueryParams {
     slug: Option<String>,
@@ -148,6 +178,7 @@ async fn query(
         return json_error(
             StatusCode::UNPROCESSABLE_ENTITY,
             "missing_slug",
+            "invalid_request",
             "",
             "Query parameter slug is required",
         );
@@ -158,6 +189,7 @@ async fn query(
             return json_error(
                 StatusCode::NOT_FOUND,
                 "dataset_not_found",
+                "resource_not_found",
                 &slug,
                 "No dataset exists for this slug",
             );
@@ -166,6 +198,7 @@ async fn query(
             return json_error(
                 StatusCode::UNPROCESSABLE_ENTITY,
                 "dataset_empty",
+                "empty_vault",
                 &slug,
                 "Dataset has no records",
             );
@@ -267,11 +300,7 @@ fn issue_challenge(state: &SellerState, slug: &str) -> Response {
     let challenge = state.challenges.issue(challenge_terms(state, slug));
     let mut response = (
         StatusCode::PAYMENT_REQUIRED,
-        Json(json!({
-            "status": "payment_required",
-            "resource_slug": slug,
-            "error": "payment_required"
-        })),
+        Json(payment_required_body(slug)),
     )
         .into_response();
     apply_challenge_headers(response.headers_mut(), &challenge);
@@ -282,11 +311,7 @@ fn payment_required(state: &SellerState, slug: &str, err: PaymentError) -> Respo
     let challenge = state.challenges.issue(challenge_terms(state, slug));
     let mut response = (
         StatusCode::PAYMENT_REQUIRED,
-        Json(json!({
-            "status": "payment_required",
-            "resource_slug": slug,
-            "verification_error": err.to_string()
-        })),
+        Json(payment_failure_body(slug, &err)),
     )
         .into_response();
     apply_challenge_headers(response.headers_mut(), &challenge);
@@ -304,15 +329,22 @@ fn apply_challenge_headers(headers: &mut HeaderMap, challenge: &crate::challenge
     }
 }
 
-fn json_error(status: StatusCode, error: &str, slug: &str, message: &str) -> Response {
+fn json_error(
+    status: StatusCode,
+    legacy_error: &str,
+    error_code: &str,
+    slug: &str,
+    message: &str,
+) -> Response {
     (
         status,
-        Json(json!({
-            "status": "error",
-            "error": error,
-            "resource_slug": slug,
-            "message": message
-        })),
+        Json(catalog_error_body(
+            status.as_u16(),
+            legacy_error,
+            error_code,
+            slug,
+            message,
+        )),
     )
         .into_response()
 }

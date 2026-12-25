@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, urlparse
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from storeback import StorebackClient, X402Challenge, X402Proof  # noqa: E402
+from storeback import StorebackClient, StorebackError, X402Challenge, X402Proof  # noqa: E402
 from storeback.models import compute_digest_hex  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -261,9 +261,10 @@ class PythonSdkConformanceTests(unittest.TestCase):
         challenge = self.client.get_challenge("inventory-precision-parts")
         proof = X402Proof(chain="xrpl", tx_hash="XRPLTX2", nonce=challenge.nonce)
         self.client.query("inventory-precision-parts", proof=proof)
-        with self.assertRaises(PermissionError) as replayed:
+        with self.assertRaises(StorebackError) as replayed:
             self.client.query("inventory-precision-parts", proof=proof)
-        self.assertIn("nonce_replayed", str(replayed.exception))
+        self.assertEqual(replayed.exception.status_code, 402)
+        self.assertIn(replayed.exception.error_code, ("nonce_consumed", "proof_replayed", "nonce_replayed"))
 
         status, _, body = self.client._http_get(
             self.client.resolve_endpoint("inventory-precision-parts"),

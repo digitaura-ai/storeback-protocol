@@ -4,6 +4,13 @@ version = "0.2.0"
 edition = "2021"
 description = "Storeback Protocol RFC-0402 v1.2 Wire Engine: integer Drops/USDC arithmetic, X-Storeback challenge/proof serialization, HMAC digest, and settlement types"
 license = "Apache-2.0"
+repository = "https://github.com/digitaura-ai/storeback-protocol"
+homepage = "https://storeback.org"
+documentation = "https://docs.rs/x402-engine"
+readme = "README.md"
+keywords = ["storeback", "x402", "http-402", "xrpl", "micropayments"]
+categories = ["web-programming", "api-bindings", "encoding"]
+rust-version = "1.74"
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }

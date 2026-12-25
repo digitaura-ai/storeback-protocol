@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { StorebackClient, canonicalDigestPayload, computeDigestHex } from "../dist/index.js";
+import { StorebackClient, StorebackError, canonicalDigestPayload, computeDigestHex } from "../dist/index.js";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const vectors = JSON.parse(readFileSync(join(repoRoot, "spec", "golden-vectors.json"), "utf8"));
@@ -227,7 +227,12 @@ test("TypeScript SDK conformance against mock X-Storeback server", async (t) => 
     await client.query("inventory-precision-parts", { proof });
     await assert.rejects(
       () => client.query("inventory-precision-parts", { proof }),
-      /nonce_replayed/
+      (err) => {
+        assert.equal(err instanceof StorebackError, true);
+        assert.equal(err.statusCode, 402);
+        assert.ok(["nonce_consumed", "proof_replayed", "nonce_replayed"].includes(err.errorCode));
+        return true;
+      }
     );
   });
 });
