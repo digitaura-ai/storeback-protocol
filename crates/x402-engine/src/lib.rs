@@ -56,6 +56,134 @@ pub enum X402Error {
 
     #[error("Nonce generation failed: {0}")]
     NonceError(String),
+
+    #[error("Invalid amount: {0}")]
+    InvalidAmount(String),
+
+    #[error("Invalid challenge: {0}")]
+    InvalidChallenge(String),
+}
+
+/// Parses a plain decimal string into integer units using `decimals` fractional digits.
+/// Rejects signs, exponents, whitespace, excess precision, and overflow. No floats.
+pub fn parse_decimal_units(raw: &str, decimals: u32) -> Result<u64, X402Error> {
+    if raw.is_empty() {
+        return Err(X402Error::InvalidAmount("amount is empty".into()));
+    }
+    if raw.bytes().any(|b| b.is_ascii_whitespace()) {
+        return Err(X402Error::InvalidAmount(format!(
+            "amount {raw:?} contains whitespace"
+        )));
+    }
+    if raw.starts_with('-') {
+        return Err(X402Error::InvalidAmount(format!(
+            "amount {raw:?} is negative"
+        )));
+    }
+    if raw.starts_with('+') {
+        return Err(X402Error::InvalidAmount(format!(
+            "amount {raw:?} has a sign prefix"
+        )));
+    }
+    if raw.bytes().any(|b| b == b'e' || b == b'E') {
+        return Err(X402Error::InvalidAmount(format!(
+            "amount {raw:?} uses exponent notation"
+        )));
+    }
+    if !raw.bytes().all(|b| b.is_ascii_digit() || b == b'.') {
+        return Err(X402Error::InvalidAmount(format!(
+            "amount {raw:?} is not a plain decimal"
+        )));
+    }
+
+    let mut parts = raw.split('.');
+    let whole = parts.next().unwrap_or("");
+    let frac = parts.next();
+    if parts.next().is_some() {
+        return Err(X402Error::InvalidAmount(format!(
+            "amount {raw:?} has multiple decimal points"
+        )));
+    }
+    if whole.is_empty() && frac.is_none() {
+        return Err(X402Error::InvalidAmount(format!(
+            "amount {raw:?} is not a plain decimal"
+        )));
+    }
+    if let Some(frac_str) = frac {
+        if frac_str.is_empty() {
+            return Err(X402Error::InvalidAmount(format!(
+                "amount {raw:?} has a trailing decimal point"
+            )));
+        }
+        if frac_str.len() as u32 > decimals {
+            return Err(X402Error::InvalidAmount(format!(
+                "amount {raw:?} has more than {decimals} decimal places"
+            )));
+        }
+    }
+
+    let whole_digits = if whole.is_empty() { "0" } else { whole };
+    let whole_val = whole_digits.parse::<u64>().map_err(|_| {
+        X402Error::InvalidAmount(format!("amount {raw:?} overflows u64 units"))
+    })?;
+    let scale = 10u64
+        .checked_pow(decimals)
+        .ok_or_else(|| X402Error::InvalidAmount("decimal scale overflow".into()))?;
+    let mut frac_padded = frac.unwrap_or("").to_string();
+    while (frac_padded.len() as u32) < decimals {
+        frac_padded.push('0');
+    }
+    let frac_val = if frac_padded.is_empty() {
+        0
+    } else {
+        frac_padded.parse::<u64>().map_err(|_| {
+            X402Error::InvalidAmount(format!("amount {raw:?} overflows u64 units"))
+        })?
+    };
+
+    whole_val
+        .checked_mul(scale)
+        .and_then(|scaled| scaled.checked_add(frac_val))
+        .ok_or_else(|| X402Error::InvalidAmount(format!("amount {raw:?} overflows u64 units")))
+}
+
+/// Formats integer units as a decimal string with exactly `decimals` fractional digits.
+pub fn format_decimal_units(units: u64, decimals: u32) -> String {
+    let scale = 10u64.pow(decimals);
+    format!(
+        "{}.{:0width$}",
+        units / scale,
+        units % scale,
+        width = decimals as usize
+    )
+}
+
+fn validate_nonce_expiry(nonce: &str, expires_at: u64) -> Result<(), X402Error> {
+    if nonce.trim().is_empty() {
+        return Err(X402Error::InvalidChallenge(
+            "nonce must be non-empty".into(),
+        ));
+    }
+    if nonce.chars().all(|c| c == '0') {
+        return Err(X402Error::InvalidChallenge(
+            "nonce must not be all zeros".into(),
+        ));
+    }
+    if expires_at == 0 {
+        return Err(X402Error::InvalidChallenge(
+            "expires_at must be non-zero".into(),
+        ));
+    }
+    Ok(())
+}
+
+fn require_recipient(value: String, field: &str) -> Result<String, X402Error> {
+    if value.trim().is_empty() {
+        return Err(X402Error::InvalidChallenge(format!(
+            "{field} must be non-empty"
+        )));
+    }
+    Ok(value)
 }
 
 /// Strongly typed XRP Drops (1 XRP = 1,000,000 Drops).
@@ -75,13 +203,14 @@ impl Drops {
         self.0
     }
 
-    /// Formats drops as a 6-decimal XRP string using integer arithmetic only.
-    pub fn to_xrp_decimal_string(self) -> String {
-        format!(
-            "{}.{:06}",
-            self.0 / Self::DROPS_PER_XRP,
-            self.0 % Self::DROPS_PER_XRP
-        )
+    /// Parses an exact XRP decimal string into drops. Rejects floats' textual pitfalls.
+    pub fn from_xrp_str(value: &str) -> Result<Self, X402Error> {
+        parse_decimal_units(value, 6).map(Drops)
+    }
+
+    /// Formats drops as an exact 6-decimal XRP string using integer arithmetic only.
+    pub fn to_xrp_string(self) -> String {
+        format_decimal_units(self.0, 6)
     }
 
     pub fn checked_add(self, other: Self) -> Result<Self, X402Error> {
@@ -101,7 +230,7 @@ impl Drops {
 
 impl fmt::Display for Drops {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} drops ({} XRP)", self.0, self.to_xrp_decimal_string())
+        write!(f, "{} drops ({} XRP)", self.0, self.to_xrp_string())
     }
 }
 
@@ -121,14 +250,19 @@ impl UsdcMicro {
         self.0
     }
 
-    /// Formats micro-USDC as a decimal string using integer arithmetic only.
-    pub fn to_usdc_decimal_string(self) -> String {
+    /// Parses an exact USDC decimal string into micro-USDC.
+    pub fn from_usdc_str(value: &str) -> Result<Self, X402Error> {
+        parse_decimal_units(value, 6).map(UsdcMicro)
+    }
+
+    /// Formats micro-USDC as an exact decimal string using integer arithmetic only.
+    pub fn to_usdc_string(self) -> String {
         let whole = self.0 / Self::MICROS_PER_USDC;
         let frac = self.0 % Self::MICROS_PER_USDC;
         if frac % 10_000 == 0 {
             format!("{}.{:02}", whole, frac / 10_000)
         } else {
-            format!("{}.{:06}", whole, frac)
+            format_decimal_units(self.0, 6)
         }
     }
 
@@ -153,7 +287,7 @@ impl fmt::Display for UsdcMicro {
             f,
             "{} micros (${} USDC)",
             self.0,
-            self.to_usdc_decimal_string()
+            self.to_usdc_string()
         )
     }
 }
@@ -213,41 +347,104 @@ pub struct X402Challenge {
 }
 
 impl X402Challenge {
-    /// Creates a standard XRPL-priced RFC-0402 v1.2 challenge descriptor
-    /// with a CSPRNG nonce and default 300-second TTL.
-    pub fn new_xrpl(slug: impl Into<String>, price_drops: Drops, recipient_xrpl: String) -> Self {
-        Self::new_xrpl_with_ttl(
-            slug,
-            price_drops,
-            recipient_xrpl,
-            DEFAULT_CHALLENGE_TTL_SECS,
-        )
-        .expect("CSPRNG nonce generation must succeed")
-    }
-
-    /// Creates an XRPL challenge with an explicit TTL, clamped to the protocol maximum.
-    pub fn new_xrpl_with_ttl(
+    /// Creates a standard XRPL-priced RFC-0402 v1.2 challenge descriptor.
+    pub fn new_xrpl(
         slug: impl Into<String>,
         price_drops: Drops,
-        recipient_xrpl: String,
-        ttl_secs: u64,
+        recipient_xrpl: impl Into<String>,
+        nonce: impl Into<String>,
+        expires_at: u64,
     ) -> Result<Self, X402Error> {
-        let ttl = ttl_secs.clamp(1, MAX_CHALLENGE_TTL_SECS);
+        let nonce = nonce.into();
+        validate_nonce_expiry(&nonce, expires_at)?;
         Ok(Self {
             version: PROTOCOL_VERSION.into(),
             realm: "Storeback Sovereign Data Vending".into(),
             slug: slug.into(),
             price_drops,
             price_usdc_micros: UsdcMicro::ZERO,
-            recipient_xrpl,
+            recipient_xrpl: require_recipient(recipient_xrpl.into(), "recipient_xrpl")?,
             recipient_base_usdc: String::new(),
-            nonce: generate_nonce()?,
-            expires_at: unix_now().saturating_add(ttl),
+            nonce,
+            expires_at,
             digest: None,
         })
     }
 
-    /// Creates a dual-rail (XRPL Drops + Base USDC Micros) RFC-0402 v1.2 challenge descriptor
+    /// Creates a Base USDC-priced RFC-0402 v1.2 challenge descriptor.
+    pub fn new_base(
+        slug: impl Into<String>,
+        price_usdc_micros: UsdcMicro,
+        recipient_base_usdc: impl Into<String>,
+        nonce: impl Into<String>,
+        expires_at: u64,
+    ) -> Result<Self, X402Error> {
+        let nonce = nonce.into();
+        validate_nonce_expiry(&nonce, expires_at)?;
+        Ok(Self {
+            version: PROTOCOL_VERSION.into(),
+            realm: "Storeback Sovereign Data Vending".into(),
+            slug: slug.into(),
+            price_drops: Drops::ZERO,
+            price_usdc_micros,
+            recipient_xrpl: String::new(),
+            recipient_base_usdc: require_recipient(
+                recipient_base_usdc.into(),
+                "recipient_base_usdc",
+            )?,
+            nonce,
+            expires_at,
+            digest: None,
+        })
+    }
+
+    /// Creates an XRPL challenge with a CSPRNG nonce and explicit TTL.
+    pub fn new_xrpl_with_ttl(
+        slug: impl Into<String>,
+        price_drops: Drops,
+        recipient_xrpl: impl Into<String>,
+        ttl_secs: u64,
+    ) -> Result<Self, X402Error> {
+        let ttl = ttl_secs.clamp(1, MAX_CHALLENGE_TTL_SECS);
+        Self::new_xrpl(
+            slug,
+            price_drops,
+            recipient_xrpl,
+            generate_nonce()?,
+            unix_now().saturating_add(ttl),
+        )
+    }
+
+    /// Creates a dual-rail (XRPL Drops + Base USDC Micros) RFC-0402 v1.2 challenge descriptor.
+    pub fn try_new_dual_rail(
+        slug: impl Into<String>,
+        price_drops: Drops,
+        recipient_xrpl: impl Into<String>,
+        price_usdc_micros: UsdcMicro,
+        recipient_base_usdc: impl Into<String>,
+        nonce: impl Into<String>,
+        expires_at: u64,
+    ) -> Result<Self, X402Error> {
+        let nonce = nonce.into();
+        validate_nonce_expiry(&nonce, expires_at)?;
+        Ok(Self {
+            version: PROTOCOL_VERSION.into(),
+            realm: "Storeback Sovereign Data Vending".into(),
+            slug: slug.into(),
+            price_drops,
+            price_usdc_micros,
+            recipient_xrpl: require_recipient(recipient_xrpl.into(), "recipient_xrpl")?,
+            recipient_base_usdc: require_recipient(
+                recipient_base_usdc.into(),
+                "recipient_base_usdc",
+            )?,
+            nonce,
+            expires_at,
+            digest: None,
+        })
+    }
+
+    /// Creates a dual-rail challenge, panicking if nonce, expiry, or recipients are invalid.
     pub fn new_dual_rail(
         slug: impl Into<String>,
         price_drops: Drops,
@@ -257,18 +454,16 @@ impl X402Challenge {
         nonce: impl Into<String>,
         expires_at: u64,
     ) -> Self {
-        Self {
-            version: PROTOCOL_VERSION.into(),
-            realm: "Storeback Sovereign Data Vending".into(),
-            slug: slug.into(),
+        Self::try_new_dual_rail(
+            slug,
             price_drops,
+            recipient_xrpl,
             price_usdc_micros,
-            recipient_xrpl: recipient_xrpl.into(),
-            recipient_base_usdc: recipient_base_usdc.into(),
-            nonce: nonce.into(),
+            recipient_base_usdc,
+            nonce,
             expires_at,
-            digest: None,
-        }
+        )
+        .expect("invalid dual-rail challenge")
     }
 
     /// Canonical HMAC payload defined by RFC-0402 v1.2 §3.4
@@ -340,7 +535,7 @@ impl X402Challenge {
             ),
             (
                 "X-Storeback-Price-XRP".into(),
-                self.price_drops.to_xrp_decimal_string(),
+                self.price_drops.to_xrp_string(),
             ),
             (
                 "X-Storeback-Price-USDC-Micros".into(),
@@ -348,7 +543,7 @@ impl X402Challenge {
             ),
             (
                 "X-Storeback-Price-USDC".into(),
-                self.price_usdc_micros.to_usdc_decimal_string(),
+                self.price_usdc_micros.to_usdc_string(),
             ),
             (
                 "X-Storeback-Recipient-XRPL".into(),
@@ -480,7 +675,7 @@ impl X402Proof {
         let mut map: HashMap<String, String> = HashMap::new();
 
         // Support key=value separated by spaces or commas
-        for token in params.split(|c| c == ' ' || c == ',') {
+        for token in params.split([' ', ',']) {
             let part = token.trim();
             if part.is_empty() {
                 continue;
@@ -652,12 +847,12 @@ mod tests {
     fn test_drops_arithmetic() {
         let d1 = Drops::from_drops(500_000);
         assert_eq!(d1.as_u64(), 500_000);
-        assert_eq!(d1.to_xrp_decimal_string(), "0.500000");
+        assert_eq!(d1.to_xrp_string(), "0.500000");
 
         let d2 = Drops::from_drops(250_000);
         let sum = d1.checked_add(d2).unwrap();
         assert_eq!(sum.as_u64(), 750_000);
-        assert_eq!(sum.to_xrp_decimal_string(), "0.750000");
+        assert_eq!(sum.to_xrp_string(), "0.750000");
 
         let diff = sum.checked_sub(d1).unwrap();
         assert_eq!(diff.as_u64(), 250_000);
@@ -669,12 +864,12 @@ mod tests {
     fn test_usdc_micro_arithmetic() {
         let u1 = UsdcMicro::from_micros(100_000);
         assert_eq!(u1.as_u64(), 100_000);
-        assert_eq!(u1.to_usdc_decimal_string(), "0.10");
+        assert_eq!(u1.to_usdc_string(), "0.10");
 
         let u2 = UsdcMicro::from_micros(50_000);
         let sum = u1.checked_add(u2).unwrap();
         assert_eq!(sum.as_u64(), 150_000);
-        assert_eq!(sum.to_usdc_decimal_string(), "0.15");
+        assert_eq!(sum.to_usdc_string(), "0.15");
     }
 
     #[test]
@@ -695,6 +890,12 @@ mod tests {
 
         let headers = challenge.to_headers();
         assert!(headers.iter().any(|(k, _)| k == "X-Storeback-Slug"));
+        assert!(headers
+            .iter()
+            .any(|(k, v)| k == "X-Storeback-Price-XRP" && v == "0.500000"));
+        assert!(headers
+            .iter()
+            .any(|(k, v)| k == "X-Storeback-Price-USDC" && v == "0.10"));
         assert!(!headers.iter().any(|(k, _)| k.starts_with("X-402-")));
         let parsed = X402Challenge::from_headers(&headers).unwrap();
 
@@ -813,11 +1014,13 @@ mod tests {
     #[test]
     fn test_new_xrpl_generates_nonce_and_expiry() {
         let before = unix_now();
-        let challenge = X402Challenge::new_xrpl(
+        let challenge = X402Challenge::new_xrpl_with_ttl(
             "inventory-precision-parts",
             Drops(500_000),
-            "rStorebackNode123".into(),
-        );
+            "rStorebackNode123",
+            DEFAULT_CHALLENGE_TTL_SECS,
+        )
+        .unwrap();
         let after = unix_now();
         assert_eq!(challenge.version, "1.2");
         assert_eq!(challenge.nonce.len(), 32);
@@ -828,6 +1031,106 @@ mod tests {
         assert!(header_val.contains("version=\"1.2\""));
         assert!(header_val.contains("slug=\"inventory-precision-parts\""));
         assert!(header_val.contains("drops=\"500000\""));
+    }
+
+    #[test]
+    fn test_from_xrp_str_and_from_usdc_str_edge_cases() {
+        assert_eq!(Drops::from_xrp_str("0.5").unwrap().as_u64(), 500_000);
+        assert_eq!(Drops::from_xrp_str("0.500000").unwrap().as_u64(), 500_000);
+        assert_eq!(UsdcMicro::from_usdc_str("0.10").unwrap().as_u64(), 100_000);
+        assert_eq!(Drops::from_xrp_str("1").unwrap().to_xrp_string(), "1.000000");
+
+        for bad in ["-0.5", "1e-6", " 0.5", "0.5 ", "0.0000001", ""] {
+            assert!(
+                matches!(Drops::from_xrp_str(bad), Err(X402Error::InvalidAmount(_))),
+                "expected InvalidAmount for {bad:?}"
+            );
+            assert!(
+                matches!(
+                    UsdcMicro::from_usdc_str(bad),
+                    Err(X402Error::InvalidAmount(_))
+                ),
+                "expected InvalidAmount for {bad:?}"
+            );
+        }
+
+        assert!(matches!(
+            Drops::from_xrp_str("18446744073709.551616"),
+            Err(X402Error::InvalidAmount(_))
+        ));
+        assert!(matches!(
+            UsdcMicro::from_usdc_str("18446744073709.551616"),
+            Err(X402Error::InvalidAmount(_))
+        ));
+    }
+
+    #[test]
+    fn test_invalid_challenge_validation() {
+        let expires = 1_760_000_300;
+        assert!(matches!(
+            X402Challenge::new_xrpl("slug", Drops(1), "rRecipient", "", expires),
+            Err(X402Error::InvalidChallenge(_))
+        ));
+        assert!(matches!(
+            X402Challenge::new_xrpl("slug", Drops(1), "rRecipient", "   ", expires),
+            Err(X402Error::InvalidChallenge(_))
+        ));
+        assert!(matches!(
+            X402Challenge::new_xrpl(
+                "slug",
+                Drops(1),
+                "rRecipient",
+                "00000000000000000000000000000000",
+                expires
+            ),
+            Err(X402Error::InvalidChallenge(_))
+        ));
+        assert!(matches!(
+            X402Challenge::new_xrpl(
+                "slug",
+                Drops(1),
+                "rRecipient",
+                "00112233445566778899aabbccddeeff",
+                0
+            ),
+            Err(X402Error::InvalidChallenge(_))
+        ));
+        assert!(matches!(
+            X402Challenge::new_xrpl(
+                "slug",
+                Drops(1),
+                "",
+                "00112233445566778899aabbccddeeff",
+                expires
+            ),
+            Err(X402Error::InvalidChallenge(_))
+        ));
+        assert!(matches!(
+            X402Challenge::new_base(
+                "slug",
+                UsdcMicro(1),
+                "  ",
+                "00112233445566778899aabbccddeeff",
+                expires
+            ),
+            Err(X402Error::InvalidChallenge(_))
+        ));
+        let challenge = X402Challenge::new_xrpl(
+            "inventory-precision-parts",
+            Drops(500_000),
+            "rStorebackNode123",
+            "00112233445566778899aabbccddeeff",
+            expires,
+        )
+        .unwrap();
+        assert_eq!(challenge.version, "1.2");
+        let headers = challenge.to_headers();
+        assert!(headers
+            .iter()
+            .any(|(k, v)| k == "X-Storeback-Price-XRP" && v == "0.500000"));
+        assert!(headers
+            .iter()
+            .any(|(k, v)| k == "X-Storeback-Price-USDC" && v == "0.00"));
     }
 
     #[test]

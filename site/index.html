@@ -860,13 +860,16 @@ const res = await client.query("inventory-precision-parts");</div>
         <p>Zero-float integer types (<code>Drops</code>, <code>UsdcMicro</code>), challenge builders, and refund receipt serializers:</p>
         <div class="sdk-block">cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine
 
-use x402_engine::{Drops, X402Challenge};
+use x402_engine::{generate_nonce, Drops, X402Challenge};
 
+let nonce = generate_nonce().expect("csprng nonce");
 let challenge = X402Challenge::new_xrpl(
     "inventory-precision-parts",
     Drops(500_000),
-    "rSellerWallet...".into(),
-);
+    "rSellerWallet...",
+    nonce,
+    1_760_000_300,
+).expect("valid challenge");
 let hdr = challenge.to_header_value();</div>
       </div>
     </section>

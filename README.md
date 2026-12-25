@@ -84,13 +84,17 @@ console.log(response);
 cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine
 ```
 ```rust
-use x402_engine::{Drops, X402Challenge};
+use x402_engine::{generate_nonce, Drops, X402Challenge};
 
+let nonce = generate_nonce().expect("csprng nonce");
+let expires_at = 1_760_000_300;
 let challenge = X402Challenge::new_xrpl(
     "inventory-precision-parts",
     Drops(500_000),
-    "rSellerWalletAddress...".into(),
-);
+    "rSellerWalletAddress...",
+    nonce,
+    expires_at,
+).expect("valid challenge");
 let header_val = challenge.to_header_value();
 ```
 
