@@ -1,5 +1,5 @@
 """
-Official Storeback Protocol Client (Python — RFC-0402 v1.1)
+Official Storeback Protocol Client (Python — RFC-0402 v1.2)
 Zero-dependency stdlib HTTP client negotiating HTTP 402 challenges and settling
 micropayments over XRPL Drops or Base USDC.
 """
@@ -16,6 +16,9 @@ from .models import X402Challenge, X402Proof
 PaymentSigner = Callable[[X402Challenge], X402Proof]
 
 BASE_MAINNET_USDC_CONTRACT = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+DEFAULT_QUERY_PATH = "/v1/storeback/query"
+DEFAULT_MANIFEST_PATH = "/v1/storeback/manifest"
+XRPL_MEMO_TYPE = "storeback/x402"
 
 
 class StorebackClient:
@@ -31,6 +34,9 @@ class StorebackClient:
         payment_signer: Optional[PaymentSigner] = None,
         preferred_chain: str = "xrpl",
         timeout: int = 15,
+        query_path: str = DEFAULT_QUERY_PATH,
+        manifest_path: str = DEFAULT_MANIFEST_PATH,
+        slug_query_param: str = "slug",
     ):
         self.base_url = base_url.rstrip("/")
         self.xrpl_seed = xrpl_seed
@@ -40,9 +46,14 @@ class StorebackClient:
         self.payment_signer = payment_signer
         self.preferred_chain = preferred_chain
         self.timeout = timeout
+        self.query_path = query_path if query_path.startswith("/") else f"/{query_path}"
+        self.manifest_path = (
+            manifest_path if manifest_path.startswith("/") else f"/{manifest_path}"
+        )
+        self.slug_query_param = slug_query_param
 
     def _http_get(self, url: str, headers: Optional[Dict[str, str]] = None) -> Tuple[int, Dict[str, str], bytes]:
-        req_headers = {"User-Agent": "StorebackPythonSDK/1.1.0", **(headers or {})}
+        req_headers = {"User-Agent": "StorebackPythonSDK/1.2.0", **(headers or {})}
         req = urllib.request.Request(url, headers=req_headers, method="GET")
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
@@ -56,18 +67,18 @@ class StorebackClient:
         """Resolves either a dataset slug or a full HTTP(S) URL into a queryable endpoint."""
         if slug_or_url.startswith("http://") or slug_or_url.startswith("https://"):
             return slug_or_url
-        query_str = urlencode({"slug": slug_or_url})
-        return f"{self.base_url}/v1/vault/storeback/query?{query_str}"
+        query_str = urlencode({self.slug_query_param: slug_or_url})
+        return f"{self.base_url}{self.query_path}?{query_str}"
 
     def get_manifest(self) -> Dict[str, Any]:
         """Fetches the signed JSON-LD DataCatalog manifest from the configured host."""
-        status, _, body = self._http_get(f"{self.base_url}/v1/vault/storeback/manifest")
+        status, _, body = self._http_get(f"{self.base_url}{self.manifest_path}")
         if status != 200:
             raise RuntimeError(f"Failed to fetch Storeback manifest: HTTP {status}")
         return json.loads(body.decode("utf-8"))
 
     def get_challenge(self, slug_or_url: str) -> X402Challenge:
-        """Sends an unauthenticated probe to retrieve the RFC-0402 v1.1 challenge."""
+        """Sends an unauthenticated probe to retrieve the RFC-0402 v1.2 challenge."""
         endpoint_url = self.resolve_endpoint(slug_or_url)
         status, hdrs, _ = self._http_get(endpoint_url)
         if status != 402:
@@ -130,7 +141,7 @@ class StorebackClient:
         client = JsonRpcClient(self.xrpl_rpc_url)
         wallet = Wallet.from_seed(self.xrpl_seed)
         memo_hex = challenge.nonce.encode("utf-8").hex().upper()
-        type_hex = b"storeback/x402".hex().upper()
+        type_hex = XRPL_MEMO_TYPE.encode("utf-8").hex().upper()
         tx = Payment(
             account=wallet.address,
             amount=str(challenge.price_drops),
@@ -223,7 +234,7 @@ class StorebackClient:
                 parsed = json.loads(body.decode("utf-8"))
             except Exception:
                 parsed = {}
-            err = parsed.get("verification_error", "Payment rejected")
+            err = parsed.get("error") or parsed.get("verification_error", "Payment rejected")
             raise PermissionError(f"HTTP 402 Payment Verification Failed: {err}")
         raise RuntimeError(f"Storeback query failed with HTTP {status}")
 

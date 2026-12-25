@@ -1,0 +1,44 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "storeback": "https://storeback.org/schemas/v1#",
+    "schema": "https://schema.org/",
+    "DataCatalog": "schema:DataCatalog",
+    "Dataset": "schema:Dataset",
+    "node_id": "storeback:node_id",
+    "node_subdomain": "storeback:node_subdomain",
+    "catalog_digest": "storeback:catalog_digest",
+    "generated_at": "schema:dateModified",
+    "protocol_version": "storeback:protocol_version",
+    "dataset_count": "storeback:dataset_count",
+    "datasets": "schema:dataset",
+    "identifier": "schema:identifier",
+    "name": "schema:name",
+    "description": "schema:description",
+    "license": "schema:license",
+    "dateModified": "schema:dateModified",
+    "pricing": "storeback:pricing",
+    "xrpl": "storeback:xrpl",
+    "base_usdc": "storeback:base_usdc",
+    "amount_drops": {
+      "@id": "storeback:amount_drops",
+      "@type": "http://www.w3.org/2001/XMLSchema#integer"
+    },
+    "amount_micros": {
+      "@id": "storeback:amount_micros",
+      "@type": "http://www.w3.org/2001/XMLSchema#integer"
+    },
+    "recipient_address": "storeback:recipient_address",
+    "x402_endpoint": "storeback:x402_endpoint",
+    "privacy_guarantee": "storeback:privacy_guarantee",
+    "engine": "storeback:engine",
+    "epsilon": "storeback:epsilon",
+    "tqi_score": "storeback:tqi_score",
+    "metrics": "storeback:metrics",
+    "sovereignty_invariants": "storeback:sovereignty_invariants",
+    "air_gapped_custody": "storeback:air_gapped_custody",
+    "on_device_differential_privacy": "storeback:on_device_differential_privacy",
+    "identity_preserving_linkage": "storeback:identity_preserving_linkage",
+    "zero_cloud_data_residency": "storeback:zero_cloud_data_residency"
+  }
+}

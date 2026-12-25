@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://storeback.org/schemas/datacatalog.json",
   "title": "StorebackDataCatalog",
-  "description": "JSON-LD DataCatalog manifest schema for Storeback autonomous data vending nodes, including 5-Pillar TQI privacy guarantees.",
+  "description": "JSON-LD DataCatalog manifest schema for Storeback autonomous data vending nodes, including 5-Pillar TQI privacy guarantees. Pricing is integer-only (XRPL drops and Base micro-USDC).",
   "type": "object",
   "required": [
     "@context",
@@ -41,7 +42,7 @@
     },
     "protocol_version": {
       "type": "string",
-      "default": "1.1.0"
+      "default": "1.2.0"
     },
     "dataset_count": {
       "type": "integer",
@@ -83,20 +84,31 @@
           },
           "pricing": {
             "type": "object",
+            "additionalProperties": false,
             "properties": {
               "xrpl": {
                 "type": "object",
+                "additionalProperties": false,
+                "required": ["amount_drops", "recipient_address"],
                 "properties": {
-                  "amount_xrp": { "type": "number" },
-                  "amount_drops": { "type": "integer" },
+                  "amount_drops": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Integer XRPL drops (1 XRP = 1,000,000 drops)"
+                  },
                   "recipient_address": { "type": "string" }
                 }
               },
               "base_usdc": {
                 "type": "object",
+                "additionalProperties": false,
+                "required": ["amount_micros", "recipient_address"],
                 "properties": {
-                  "amount_usdc": { "type": "number" },
-                  "amount_micros": { "type": "integer" },
+                  "amount_micros": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Integer Base USDC micro-units (1 USDC = 1,000,000 micros)"
+                  },
                   "recipient_address": { "type": "string" }
                 }
               }
