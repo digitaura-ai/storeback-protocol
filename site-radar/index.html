@@ -4,127 +4,115 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Storeback.io — Live Pay-Per-Query Data Directory &amp; Edge Relay</title>
-  <meta name="description" content="Live node directory and Cloudflare edge relay for Storeback (RFC-0402 v1.1): discover private business datasets AI agents can query per request over XRP Ledger or Base USDC.">
+  <meta name="description" content="Live node directory and Cloudflare edge relay for Storeback (RFC-0402 v1.2): discover private business datasets AI agents can query per request over XRP Ledger or Base USDC.">
   <link rel="canonical" href="https://storeback.io/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
 
-  <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Storeback Network">
   <meta property="og:title" content="Storeback.io — Pay-Per-Query Data Directory for AI Agents">
-  <meta property="og:description" content="Live relay and public manifest directory for RFC-0402 v1.1 datasets hosted on private machines, settled over XRPL Drops and Base USDC.">
+  <meta property="og:description" content="Live relay and public manifest directory for RFC-0402 v1.2 datasets hosted on private machines, settled over XRPL Drops and Base USDC.">
   <meta property="og:url" content="https://storeback.io/">
   <meta property="og:image" content="https://storeback.io/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Storeback.io — Pay-Per-Query Data Directory for Autonomous AI Agents">
 
-  <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Storeback.io — Pay-Per-Query Data Directory for AI Agents">
-  <meta name="twitter:description" content="Live relay and public manifest directory for RFC-0402 v1.1 datasets hosted on private machines.">
+  <meta name="twitter:description" content="Live relay and public manifest directory for RFC-0402 v1.2 datasets hosted on private machines.">
   <meta name="twitter:image" content="https://storeback.io/og.png">
 
-  <style>
-    :root {
-      --bg: #030712;
-      --surface: #0b1120;
-      --card-bg: rgba(15, 23, 42, 0.82);
-      --card-border: rgba(71, 85, 105, 0.55);
-      --accent: #10b981;
-      --accent-strong: #34d399;
-      --accent-soft: rgba(16, 185, 129, 0.14);
-      --amber: #fbbf24;
-      --amber-soft: rgba(251, 191, 36, 0.14);
-      --sky: #38bdf8;
-      --text: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("sb-theme");
+        if (stored === "light" || stored === "dark") {
+          document.documentElement.setAttribute("data-theme", stored);
+        }
+      } catch (_) {}
+    })();
+  </script>
 
+  <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; overflow-x: clip; }
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
+      background: var(--sb-canvas);
+      color: var(--sb-text-primary);
+      font-family: var(--sb-font-sans);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
       padding: 0 1.25rem 4.5rem;
       overflow-x: clip;
+      max-width: 100%;
     }
 
-    a, button, input, select, textarea {
-      font-family: inherit;
-    }
+    a, button, input, select, textarea { font-family: inherit; }
     a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-      outline: 2px solid var(--accent-strong);
+      outline: 2px solid var(--sb-accent-cobalt);
       outline-offset: 2px;
     }
 
-    /* Domain Split Banner */
-    .domain-strip {
-      max-width: 1080px;
-      margin: 0.85rem auto 0;
-      padding: 0.55rem 0.9rem;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid var(--card-border);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem 1rem;
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-    }
-    .domain-strip strong { color: var(--accent-strong); }
-    .domain-strip a {
-      color: var(--sky);
-      text-decoration: none;
+    .sandbox-banner {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      width: calc(100% + 2.5rem);
+      margin: 0 -1.25rem;
+      padding: 0.7rem 1.25rem;
+      border-bottom: var(--sb-border-hairline) solid var(--sb-status-challenge-border);
+      background: var(--sb-status-challenge-surface);
+      color: var(--sb-status-challenge);
+      font-size: 0.9rem;
       font-weight: 600;
     }
-    .domain-strip a:hover { text-decoration: underline; }
+    .sandbox-banner.visible { display: block; }
 
     header {
       max-width: 1080px;
       margin: 0 auto;
-      padding: 1.5rem 0 1.75rem;
+      padding: 1.15rem 0 1.25rem;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 1rem;
-      border-bottom: 1px solid var(--card-border);
+      gap: 0.85rem 1rem;
+      border-bottom: var(--sb-border-hairline) solid var(--sb-border-subtle);
     }
     .logo {
-      font-size: 1.2rem;
+      font-family: var(--sb-font-display);
+      font-size: 1.15rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: var(--sb-tracking-display);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.55rem;
+      min-width: 0;
     }
     .status-dot {
       width: 10px;
       height: 10px;
-      background: var(--accent);
+      background: var(--sb-accent-cobalt);
       border-radius: 50%;
-      box-shadow: 0 0 10px var(--accent);
       flex-shrink: 0;
     }
     .logo-badge {
       font-size: 0.75rem;
-      font-family: var(--font-mono);
-      background: var(--accent-soft);
-      color: var(--accent-strong);
+      font-family: var(--sb-font-mono);
+      font-variant-numeric: tabular-nums;
+      background: var(--sb-accent-cobalt-surface);
+      color: var(--sb-accent-cobalt);
       padding: 0.2rem 0.55rem;
       border-radius: 999px;
-      border: 1px solid rgba(52, 211, 153, 0.35);
+      border: var(--sb-border-hairline) solid var(--sb-accent-cobalt-border);
       font-weight: 600;
       white-space: nowrap;
     }
@@ -132,57 +120,71 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.65rem 1.25rem;
+      gap: 0.55rem 1.1rem;
+      min-width: 0;
     }
     nav a {
-      color: var(--text-secondary);
+      color: var(--sb-text-secondary);
       text-decoration: none;
       font-size: 0.9rem;
-      transition: color 0.15s;
     }
-    nav a:hover { color: var(--text); }
+    nav a:hover { color: var(--sb-text-primary); }
+    nav a[aria-current="page"] {
+      color: var(--sb-accent-cobalt);
+      font-weight: 600;
+    }
+    .theme-toggle {
+      border: var(--sb-border-hairline) solid var(--sb-border-control);
+      background: var(--sb-panel);
+      color: var(--sb-text-primary);
+      border-radius: var(--sb-radius-sm);
+      padding: 0.38rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
-    /* Hero */
     .hero {
       max-width: 920px;
-      margin: 3.25rem auto 2.75rem;
+      margin: 3rem auto 2.5rem;
       text-align: center;
     }
     .hero-eyebrow {
       display: inline-block;
-      font-family: var(--font-mono);
+      font-family: var(--sb-font-mono);
       font-size: 0.78rem;
-      color: var(--accent-strong);
-      background: var(--accent-soft);
-      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--sb-accent-cobalt);
+      background: var(--sb-accent-cobalt-surface);
+      border: var(--sb-border-hairline) solid var(--sb-accent-cobalt-border);
       padding: 0.3rem 0.75rem;
       border-radius: 999px;
       margin-bottom: 1rem;
     }
     .hero h1 {
-      font-size: clamp(1.95rem, 5.2vw, 3.1rem);
+      font-family: var(--sb-font-display);
+      font-size: clamp(1.85rem, 5.2vw, 3.05rem);
       line-height: 1.15;
       font-weight: 800;
-      letter-spacing: -0.03em;
+      letter-spacing: var(--sb-tracking-display);
       margin-bottom: 1.1rem;
     }
     .hero-lead {
       font-size: clamp(1.02rem, 2.4vw, 1.2rem);
-      color: var(--text-secondary);
+      color: var(--sb-text-secondary);
       max-width: 760px;
       margin: 0 auto 0.9rem;
     }
     .hero-example {
       font-size: 0.95rem;
-      color: var(--text-secondary);
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
+      color: var(--sb-text-secondary);
+      background: var(--sb-panel);
+      border: var(--sb-border-hairline) solid var(--sb-border-subtle);
+      border-radius: var(--sb-radius-md);
       padding: 0.75rem 1rem;
       max-width: 740px;
       margin: 0 auto 1.75rem;
     }
-    .hero-example strong { color: var(--text); }
+    .hero-example strong { color: var(--sb-text-primary); }
 
     .cta-group {
       display: flex;
@@ -196,35 +198,34 @@
       justify-content: center;
       gap: 0.4rem;
       padding: 0.78rem 1.35rem;
-      border-radius: 8px;
+      border-radius: var(--sb-radius-sm);
       font-size: 0.95rem;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
-      transition: all 0.15s ease;
-      border: 1px solid transparent;
+      border: var(--sb-border-hairline) solid transparent;
+      max-width: 100%;
     }
     .btn-primary {
-      background: var(--accent);
-      color: #022c22;
+      background: var(--sb-accent-cobalt);
+      color: var(--sb-on-cobalt);
       font-weight: 700;
     }
-    .btn-primary:hover { background: var(--accent-strong); }
+    .btn-primary:hover { background: var(--sb-accent-cobalt-hover); }
     .btn-outline {
-      background: var(--card-bg);
-      color: var(--text);
-      border-color: var(--card-border);
+      background: var(--sb-panel);
+      color: var(--sb-text-primary);
+      border-color: var(--sb-border-control);
     }
-    .btn-outline:hover { border-color: var(--text-secondary); }
+    .btn-outline:hover { border-color: var(--sb-accent-cobalt); color: var(--sb-accent-cobalt); }
 
-    /* Mode Bar (Live vs Simulated Preview) */
     .mode-bar {
       max-width: 1080px;
       margin: 0 auto 1.25rem;
       padding: 0.85rem 1.1rem;
-      border-radius: 12px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
+      border-radius: var(--sb-radius-md);
+      background: var(--sb-panel);
+      border: var(--sb-border-hairline) solid var(--sb-border-subtle);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -237,26 +238,28 @@
       align-items: center;
       gap: 0.6rem;
       font-size: 0.88rem;
-      color: var(--text-secondary);
+      color: var(--sb-text-secondary);
+      min-width: 0;
     }
     .mode-status a {
-      color: var(--sky);
-      font-family: var(--font-mono);
+      color: var(--sb-accent-cobalt);
+      font-family: var(--sb-font-mono);
       font-size: 0.8rem;
+      overflow-wrap: anywhere;
     }
     .mode-toggle {
       display: inline-flex;
       flex-wrap: wrap;
-      background: rgba(3, 7, 18, 0.75);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
+      background: var(--sb-inset);
+      border: var(--sb-border-hairline) solid var(--sb-border-subtle);
+      border-radius: var(--sb-radius-sm);
       padding: 0.2rem;
       gap: 0.2rem;
     }
     .mode-btn {
       border: none;
       background: transparent;
-      color: var(--text-secondary);
+      color: var(--sb-text-secondary);
       font-size: 0.82rem;
       font-weight: 600;
       padding: 0.42rem 0.8rem;
@@ -264,28 +267,14 @@
       cursor: pointer;
     }
     .mode-btn.active-live {
-      background: var(--accent-soft);
-      color: var(--accent-strong);
+      background: var(--sb-accent-cobalt-surface);
+      color: var(--sb-accent-cobalt);
     }
     .mode-btn.active-demo {
-      background: var(--amber-soft);
-      color: var(--amber);
+      background: var(--sb-status-challenge-surface);
+      color: var(--sb-status-challenge);
     }
 
-    .demo-banner {
-      display: none;
-      max-width: 1080px;
-      margin: 0 auto 1.25rem;
-      padding: 0.85rem 1.1rem;
-      border-radius: 10px;
-      background: var(--amber-soft);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      color: #fde68a;
-      font-size: 0.88rem;
-    }
-    .demo-banner.visible { display: block; }
-
-    /* Telemetry Grid */
     .telemetry-grid {
       max-width: 1080px;
       margin: 0 auto 2.75rem;
@@ -294,59 +283,57 @@
       gap: 1rem;
     }
     .stat-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
+      background: var(--sb-panel);
+      border: var(--sb-border-hairline) solid var(--sb-border-subtle);
+      border-radius: var(--sb-radius-md);
       padding: 1.25rem;
+      min-width: 0;
     }
     .stat-val {
       font-size: 1.55rem;
       font-weight: 700;
-      font-family: var(--font-mono);
+      font-family: var(--sb-font-mono);
       font-variant-numeric: tabular-nums;
-      color: var(--text);
+      color: var(--sb-text-primary);
       margin-bottom: 0.25rem;
       overflow-wrap: anywhere;
     }
+    .stat-val.accent { color: var(--sb-accent-cobalt); }
+    .stat-val.challenge { color: var(--sb-status-challenge); }
     .stat-label {
       font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--text-secondary);
+      color: var(--sb-text-secondary);
       font-weight: 600;
     }
     .stat-note {
       font-size: 0.78rem;
-      color: var(--text-muted);
+      color: var(--sb-text-secondary);
       margin-top: 0.35rem;
+      overflow-wrap: anywhere;
     }
-    .stat-note a { color: var(--sky); }
+    .stat-note a { color: var(--sb-accent-cobalt); }
 
-    /* Directory Section */
     .search-section {
       max-width: 1080px;
       margin: 0 auto 3rem;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
+      background: var(--sb-panel);
+      border: var(--sb-border-hairline) solid var(--sb-border-subtle);
+      border-radius: var(--sb-radius-lg);
       padding: 2rem;
     }
-    .search-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 0.75rem;
-      margin-bottom: 1.25rem;
-    }
+    .search-header { margin-bottom: 1.25rem; }
     .search-title {
+      font-family: var(--sb-font-display);
       font-size: 1.3rem;
       font-weight: 700;
+      letter-spacing: var(--sb-tracking-display);
       margin-bottom: 0.25rem;
     }
     .search-subtitle {
       font-size: 0.92rem;
-      color: var(--text-secondary);
+      color: var(--sb-text-secondary);
     }
     .filter-pills {
       display: flex;
@@ -355,19 +342,19 @@
       margin-bottom: 1rem;
     }
     .filter-pill {
-      font-family: var(--font-mono);
+      font-family: var(--sb-font-mono);
       font-size: 0.78rem;
       padding: 0.38rem 0.75rem;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--card-border);
-      color: var(--text-secondary);
+      background: var(--sb-inset);
+      border: var(--sb-border-hairline) solid var(--sb-border-subtle);
+      color: var(--sb-text-secondary);
       cursor: pointer;
     }
     .filter-pill.active {
-      background: var(--accent-soft);
-      border-color: rgba(52, 211, 153, 0.45);
-      color: var(--accent-strong);
+      background: var(--sb-accent-cobalt-surface);
+      border-color: var(--sb-accent-cobalt-border);
+      color: var(--sb-accent-cobalt);
     }
     .visually-hidden {
       position: absolute;
@@ -383,28 +370,25 @@
     .search-box {
       width: 100%;
       padding: 0.9rem 1rem;
-      background: rgba(3, 7, 18, 0.65);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      color: var(--text);
+      background: var(--sb-inset);
+      border: var(--sb-border-hairline) solid var(--sb-border-control);
+      border-radius: var(--sb-radius-sm);
+      color: var(--sb-text-primary);
       font-size: 0.95rem;
       margin-bottom: 1.25rem;
     }
-    .search-box::placeholder { color: var(--text-muted); }
+    .search-box::placeholder { color: var(--sb-text-secondary); }
 
     .empty-live-state {
       padding: 2rem 1.25rem;
-      border: 1px dashed var(--card-border);
-      border-radius: 12px;
+      border: 1px dashed var(--sb-border-control);
+      border-radius: var(--sb-radius-md);
       text-align: center;
-      background: rgba(3, 7, 18, 0.45);
+      background: var(--sb-inset);
     }
-    .empty-live-state h3 {
-      font-size: 1.1rem;
-      margin-bottom: 0.5rem;
-    }
+    .empty-live-state h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
     .empty-live-state p {
-      color: var(--text-secondary);
+      color: var(--sb-text-secondary);
       font-size: 0.92rem;
       max-width: 620px;
       margin: 0 auto 1.25rem;
@@ -412,28 +396,61 @@
 
     .listing-item {
       padding: 1.2rem;
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
+      background: var(--sb-canvas);
+      border: var(--sb-border-hairline) solid var(--sb-border-subtle);
+      border-radius: var(--sb-radius-md);
       margin-bottom: 0.9rem;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 1rem;
     }
+    .listing-pinned {
+      border-color: var(--sb-accent-cobalt-border);
+    }
     .listing-main { min-width: 0; flex: 1; }
+    .listing-slug, .listing-did, .listing-sub, .price-badge, .price-sub, .probe-result, code {
+      font-family: var(--sb-font-mono);
+      font-variant-numeric: tabular-nums;
+    }
     .listing-slug {
-      font-family: var(--font-mono);
       font-size: 0.95rem;
       font-weight: 600;
-      color: var(--sky);
+      color: var(--sb-accent-cobalt);
       overflow-wrap: anywhere;
+    }
+    .listing-sub, .listing-did {
+      font-size: 0.78rem;
+      color: var(--sb-text-secondary);
+      overflow-wrap: anywhere;
+      margin-top: 0.15rem;
     }
     .listing-desc {
       font-size: 0.9rem;
-      color: var(--text-secondary);
-      margin-top: 0.25rem;
+      color: var(--sb-text-secondary);
+      margin-top: 0.35rem;
     }
+    .listing-heartbeat {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.55rem;
+      padding: 0.28rem 0.6rem;
+      border-radius: var(--sb-radius-sm);
+      background: var(--sb-status-heartbeat-surface);
+      border: var(--sb-border-hairline) solid var(--sb-status-heartbeat-border);
+      color: var(--sb-status-heartbeat);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .listing-heartbeat .probe-link { color: var(--sb-status-heartbeat); }
+    .listing-meta {
+      margin-top: 0.55rem;
+      font-size: 0.82rem;
+      color: var(--sb-text-secondary);
+    }
+    .listing-meta .probe-link { color: var(--sb-accent-cobalt); }
     .listing-badges {
       display: flex;
       flex-wrap: wrap;
@@ -442,28 +459,28 @@
     }
     .badge {
       font-size: 0.75rem;
-      font-family: var(--font-mono);
+      font-family: var(--sb-font-mono);
       padding: 0.18rem 0.5rem;
       border-radius: 4px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: var(--text-secondary);
+      background: var(--sb-inset);
+      border: var(--sb-border-hairline) solid var(--sb-border-subtle);
+      color: var(--sb-text-secondary);
     }
-    .badge-accent {
-      background: var(--accent-soft);
-      border-color: rgba(52, 211, 153, 0.4);
-      color: var(--accent-strong);
+    .badge-live, .badge-accent {
+      background: var(--sb-accent-cobalt-surface);
+      border-color: var(--sb-accent-cobalt-border);
+      color: var(--sb-accent-cobalt);
     }
     .badge-demo {
-      background: var(--amber-soft);
-      border-color: rgba(251, 191, 36, 0.45);
-      color: var(--amber);
+      background: var(--sb-status-challenge-surface);
+      border-color: var(--sb-status-challenge-border);
+      color: var(--sb-status-challenge);
       font-weight: 700;
     }
     .badge-verified {
-      background: var(--accent-soft);
-      border-color: rgba(52, 211, 153, 0.45);
-      color: var(--accent-strong);
+      background: var(--sb-status-heartbeat-surface);
+      border-color: var(--sb-status-heartbeat-border);
+      color: var(--sb-status-heartbeat);
       font-weight: 700;
     }
     .listing-price {
@@ -472,19 +489,29 @@
       font-variant-numeric: tabular-nums;
     }
     .price-badge {
-      font-family: var(--font-mono);
       font-weight: 700;
       font-size: 0.95rem;
-      color: var(--accent-strong);
+      color: var(--sb-accent-cobalt);
     }
     .price-sub {
       font-size: 0.76rem;
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
+      color: var(--sb-text-secondary);
       margin-top: 0.15rem;
     }
+    .probe-panel { margin-top: 0.75rem; }
+    .btn-probe { padding: 0.45rem 0.8rem; font-size: 0.82rem; }
+    .probe-result {
+      margin-top: 0.65rem;
+      padding: 0.75rem;
+      background: var(--sb-status-challenge-surface);
+      border: var(--sb-border-hairline) solid var(--sb-status-challenge-border);
+      color: var(--sb-status-challenge);
+      border-radius: var(--sb-radius-sm);
+      font-size: 0.75rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
 
-    /* Two-Sided Action & Onboarding Grid */
     .act-grid {
       max-width: 1080px;
       margin: 0 auto 2.5rem;
@@ -493,28 +520,33 @@
       gap: 1.25rem;
     }
     .act-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
+      background: var(--sb-panel);
+      border: var(--sb-border-hairline) solid var(--sb-border-subtle);
+      border-radius: var(--sb-radius-lg);
       padding: 1.65rem;
+      min-width: 0;
     }
     .act-card h2 {
+      font-family: var(--sb-font-display);
       font-size: 1.2rem;
+      letter-spacing: var(--sb-tracking-display);
       margin-bottom: 0.45rem;
     }
     .act-card p {
       font-size: 0.92rem;
-      color: var(--text-secondary);
+      color: var(--sb-text-secondary);
       margin-bottom: 1rem;
     }
+    .act-card a { color: var(--sb-accent-cobalt); }
     .code-snippet {
-      background: #020617;
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
+      background: var(--sb-inset);
+      border: var(--sb-border-hairline) solid var(--sb-border-subtle);
+      border-radius: var(--sb-radius-sm);
       padding: 0.85rem;
-      font-family: var(--font-mono);
+      font-family: var(--sb-font-mono);
+      font-variant-numeric: tabular-nums;
       font-size: 0.78rem;
-      color: var(--sky);
+      color: var(--sb-text-primary);
       overflow-x: auto;
       margin-bottom: 1rem;
       white-space: pre-wrap;
@@ -529,71 +561,87 @@
     .form-input {
       width: 100%;
       padding: 0.7rem 0.85rem;
-      background: rgba(3, 7, 18, 0.75);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      color: var(--text);
+      background: var(--sb-inset);
+      border: var(--sb-border-hairline) solid var(--sb-border-control);
+      border-radius: var(--sb-radius-sm);
+      color: var(--sb-text-primary);
       font-size: 0.9rem;
     }
     .form-feedback {
       font-size: 0.84rem;
       min-height: 1.25rem;
-      color: var(--accent-strong);
+      color: var(--sb-accent-cobalt);
+    }
+    .path-links {
+      font-size: 0.86rem;
+      color: var(--sb-text-secondary);
+      margin-bottom: 1rem;
     }
 
     footer {
       max-width: 1080px;
       margin: 4rem auto 0;
       padding-top: 2rem;
-      border-top: 1px solid var(--card-border);
+      border-top: var(--sb-border-hairline) solid var(--sb-border-subtle);
       font-size: 0.86rem;
-      color: var(--text-secondary);
+      color: var(--sb-text-secondary);
       display: flex;
       flex-direction: column;
       gap: 0.55rem;
       text-align: center;
     }
-    footer a { color: var(--sky); text-decoration: none; }
+    footer a { color: var(--sb-accent-cobalt); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
 
     @media (max-width: 720px) {
-      body { padding: 0 1rem 3.5rem; }
+      body { padding: 0 0.9rem 3.5rem; }
+      .sandbox-banner {
+        width: calc(100% + 1.8rem);
+        margin: 0 -0.9rem;
+        padding: 0.7rem 0.9rem;
+      }
       header {
         flex-direction: column;
         align-items: flex-start;
-        padding: 1.15rem 0 1.25rem;
-        gap: 0.75rem;
+        padding: 1rem 0 1.1rem;
       }
-      .search-section { padding: 1.25rem; }
+      .search-section { padding: 1.15rem; }
       .listing-item {
         flex-direction: column;
         align-items: flex-start;
-        gap: 0.75rem;
       }
       .listing-price { text-align: left; }
-      .act-card { padding: 1.25rem; }
+      .act-card { padding: 1.15rem; }
+    }
+    @media (max-width: 390px) {
+      body { padding: 0 0.75rem 3rem; }
+      .sandbox-banner {
+        width: calc(100% + 1.5rem);
+        margin: 0 -0.75rem;
+        padding: 0.7rem 0.75rem;
+      }
+      nav { gap: 0.45rem 0.8rem; }
+      .hero { margin: 2rem auto 1.75rem; }
     }
   </style>
 </head>
 <body>
-
-  <div class="domain-strip" role="region" aria-label="Site guide">
-    <span><strong>storeback.io</strong> — Live Edge Relay &amp; Public Node Directory</span>
-    <span>New to Storeback? <a href="https://storeback.org">Visit storeback.org &rarr;</a></span>
+  <div class="sandbox-banner" id="demo-banner" role="status" aria-live="polite">
+    Sandbox Preview — sample manifests, not live relay traffic
   </div>
 
   <header>
     <div class="logo">
       <div class="status-dot" id="relay-dot" title="Checking relay.storeback.io..."></div>
       <span>Storeback Network</span>
-      <span class="logo-badge" id="proto-badge">RFC-0402 v1.1</span>
+      <span class="logo-badge" id="proto-badge">RFC-0402 v1.2</span>
     </div>
     <nav aria-label="Primary">
-      <a href="#radar">Live Telemetry</a>
-      <a href="#directory">Directory</a>
-      <a href="#list-data">List Your Business Data</a>
-      <a href="#query-agent">Query as Agent</a>
-      <a href="https://storeback.org">Overview &amp; Pitch</a>
+      <a href="https://storeback.org">Protocol &amp; SDKs</a>
+      <a href="https://storeback.io" aria-current="page">Live Directory</a>
+      <a href="https://storeback.org/#quickstart">Quickstart</a>
+      <a href="https://storeback.io/llms.txt">llms.txt</a>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme">Dark</button>
     </nav>
   </header>
 
@@ -602,10 +650,10 @@
       <span class="hero-eyebrow">Pay-Per-Query Data Network for AI Agents</span>
       <h1>Discover Private Datasets AI Agents Can Query for Cents</h1>
       <p class="hero-lead">
-        Storeback lets businesses charge AI agents per query for structured data hosted on their own machines — paid automatically in 3 seconds, without uploading your private files to the cloud.
+        Storeback lets businesses charge AI agents per query for structured data hosted on their own machines — paid automatically in 3 seconds, without uploading private files to the cloud.
       </p>
       <p class="hero-example">
-        <strong>Plain example:</strong> A precision machine shop lets visiting procurement agents pay <strong>$0.50</strong> to check real-time alloy stock and lead times directly from the shop's workstation.
+        <strong>Plain example:</strong> A precision machine shop lets visiting procurement agents pay <strong>$0.50</strong> to check real-time alloy stock and lead times directly from the shop workstation.
       </p>
       <div class="cta-group">
         <a href="#list-data" class="btn btn-primary">List Your Business Data</a>
@@ -614,7 +662,6 @@
       </div>
     </section>
 
-    <!-- Live vs Simulated Mode Switch -->
     <div class="mode-bar" aria-label="Telemetry data source">
       <div class="mode-status" id="relay-status-line" aria-live="polite">
         <span id="relay-status-text">Reading live counts from relay.storeback.io...</span>
@@ -622,19 +669,14 @@
       </div>
       <div class="mode-toggle" role="group" aria-label="Directory display mode">
         <button type="button" class="mode-btn active-live" id="btn-mode-live" onclick="setDisplayMode('live')">
-          ● Live Relay Data
+          Live Network
         </button>
         <button type="button" class="mode-btn" id="btn-mode-demo" onclick="setDisplayMode('demo')">
-          Preview Sample Listings (Demo)
+          Simulated Sandbox Preview
         </button>
       </div>
     </div>
 
-    <div class="demo-banner" id="demo-banner" role="status" aria-live="polite">
-      <strong>SIMULATED PREVIEW MODE:</strong> Showing 4 example dataset manifests and sample counters so you can inspect how listings render. Switch back to <strong>Live Relay Data</strong> at any time to view real-time relay counts.
-    </div>
-
-    <!-- Telemetry Radar -->
     <section class="telemetry-grid" id="radar" aria-label="Network metrics">
       <div class="stat-card">
         <div class="stat-val" id="val-nodes">0</div>
@@ -642,12 +684,12 @@
         <div class="stat-note" id="note-nodes">Live count from <a href="https://relay.storeback.io/v1/storeback/directory/manifests" target="_blank" rel="noopener">/directory/manifests</a></div>
       </div>
       <div class="stat-card">
-        <div class="stat-val" id="val-rails" style="color: var(--sky);">XRPL · Base USDC</div>
+        <div class="stat-val accent" id="val-rails">XRPL · Base USDC</div>
         <div class="stat-label" id="lbl-rails">Supported Settlement Rails</div>
         <div class="stat-note" id="note-rails">Direct peer-to-peer wallet settlement</div>
       </div>
       <div class="stat-card">
-        <div class="stat-val" id="val-manifests" style="color: var(--accent-strong);">0</div>
+        <div class="stat-val accent" id="val-manifests">0</div>
         <div class="stat-label">Published Manifests</div>
         <div class="stat-note" id="note-manifests">Signed JSON-LD <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/schemas/datacatalog.json" target="_blank" rel="noopener">DataCatalog</a></div>
       </div>
@@ -657,31 +699,28 @@
         <div class="stat-note" id="note-queries">Live <code>total_queries_served</code> from relay telemetry</div>
       </div>
       <div class="stat-card">
-        <div class="stat-val" id="val-drops" style="color: var(--accent-strong);">0</div>
+        <div class="stat-val accent" id="val-drops">0</div>
         <div class="stat-label">XRPL Drops Settled</div>
         <div class="stat-note" id="note-drops">Live <code>total_xrpl_drops_settled</code> from relay telemetry</div>
       </div>
       <div class="stat-card">
-        <div class="stat-val" style="color: var(--amber);">RFC-0402 §4</div>
+        <div class="stat-val challenge">RFC-0402 §4</div>
         <div class="stat-label">Signed Dispute Receipts</div>
-        <div class="stat-note">Spec &amp; test target: <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/RFC-0402.md#4-hardware-attested-dispute--micro-refund-headers" target="_blank" rel="noopener">RFC-0402 §4</a></div>
+        <div class="stat-note">Spec and test target: <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/RFC-0402.md#4-hardware-attested-dispute--micro-refund-headers" target="_blank" rel="noopener">RFC-0402 §4</a></div>
       </div>
       <div class="stat-card">
-        <div class="stat-val" id="val-residency" style="color: #c084fc;">0 Bytes</div>
+        <div class="stat-val" id="val-residency">0 Bytes</div>
         <div class="stat-label">Relay Payload Caching</div>
         <div class="stat-note">Verified in <a href="https://relay.storeback.io/v1/storeback/health" target="_blank" rel="noopener">relay /health</a></div>
       </div>
     </section>
 
-    <!-- Manifest Directory -->
     <section class="search-section" id="directory">
       <div class="search-header">
-        <div>
-          <h2 class="search-title" id="directory-heading">Live Manifest Directory</h2>
-          <p class="search-subtitle" id="directory-subtitle">
-            Showing active endpoints currently heartbeating to <code>relay.storeback.io</code>.
-          </p>
-        </div>
+        <h2 class="search-title" id="directory-heading">Live Manifest Directory</h2>
+        <p class="search-subtitle" id="directory-subtitle">
+          Showing active endpoints currently heartbeating to <code>relay.storeback.io</code>.
+        </p>
       </div>
 
       <div class="filter-pills" id="filter-pills" role="group" aria-label="Filter manifests">
@@ -696,22 +735,41 @@
         type="search"
         class="search-box"
         id="search-input"
-        placeholder="Search manifests by slug or topic (e.g. 'inventory', 'machining', 'titanium')..."
+        placeholder="Search manifests by slug or topic (e.g. inventory, machining, titanium)..."
         oninput="renderDirectory()"
       />
 
       <div id="listings-container" aria-live="polite"></div>
     </section>
 
-    <!-- Two-Sided Calls to Action -->
     <section class="act-grid" aria-label="Get started">
       <div class="act-card" id="list-data">
         <h2>List Your Data (Node Operators)</h2>
         <p>
-          Have structured inventory, pricing benchmarks, or archival catalogs? Run a Storeback node locally, set a per-query price in XRP or USDC, and announce your signed manifest to <code>relay.storeback.io</code>.
+          Run a Storeback node locally, set a per-query price in XRP or USDC, and announce a signed Ed25519 <code>did:key</code> manifest to <code>relay.storeback.io</code>.
+        </p>
+        <p class="path-links">
+          Quickstart Path A (Reference Seller CLI):
+          <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/docs/QUICKSTART.md">docs/QUICKSTART.md</a>
         </p>
         <div class="code-snippet">POST https://relay.storeback.io/v1/storeback/directory/announce
-{"node_id": "shop_01", "subdomain": "shop01.node.storeback.io", "pricing_drops": 500000}</div>
+Content-Type: application/json
+
+{
+  "node_id": "reference_seller_01",
+  "subdomain": "reference.node.storeback.io",
+  "did": "did:key:z6Mk...",
+  "signature": "&lt;ed25519-hex of node_id|subdomain|catalog_digest|timestamp&gt;",
+  "timestamp": "1766664000",
+  "x402_endpoint": "https://reference.node.storeback.io/v1/vault/storeback/query",
+  "catalog_digest": "sha256:...",
+  "dataset_count": 2,
+  "topics": ["inventory", "catalog"],
+  "pricing_drops": 500000,
+  "pricing_usdc_micro": 500000,
+  "refund_attestation": false,
+  "description": "Reference seller inventory"
+}</div>
 
         <form class="onboard-form" onsubmit="submitInterest(event, 'seller')">
           <label for="seller-email" class="visually-hidden">Work email for node onboarding</label>
@@ -722,23 +780,36 @@
           <div class="form-feedback" id="seller-feedback" aria-live="polite"></div>
         </form>
         <p style="font-size: 0.82rem; margin-top: 0.4rem; margin-bottom: 0;">
-          Prefer direct email? Reach the protocol team at <a href="mailto:protocol@digitaura.ai?subject=Storeback%20Node%20Operator%20Onboarding" style="color: var(--sky);">protocol@digitaura.ai</a>.
+          Prefer direct email? Reach the protocol team at <a href="mailto:protocol@digitaura.ai?subject=Storeback%20Node%20Operator%20Onboarding">protocol@digitaura.ai</a>.
         </p>
       </div>
 
       <div class="act-card" id="query-agent">
         <h2>Query as an Agent (Buyer SDKs)</h2>
         <p>
-          Install the open-source Python, TypeScript, or Rust SDK directly from GitHub to probe <code>HTTP 402</code> challenges, sign XRPL or Base USDC micropayments, and consume structured JSON responses.
+          Probe an unpaid <code>HTTP 402</code> challenge, read canonical <code>X-Storeback-*</code> headers, sign XRPL or Base USDC micropayments, and consume structured JSON.
         </p>
-        <div class="code-snippet"># Python (RFC-0402 v1.1)
+        <p class="path-links">
+          Quickstart Path B (Live demo.storeback.io 402 probe):
+          <a href="https://demo.storeback.io/v1/vault/storeback/query?slug=storeback.demo.benchmark.v1" target="_blank" rel="noopener">demo.storeback.io/v1/vault/storeback/query</a>
+          ·
+          <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/docs/QUICKSTART.md">docs/QUICKSTART.md</a>
+        </p>
+        <div class="code-snippet"># RFC-0402 v1.2 unpaid challenge
+curl -i "https://demo.storeback.io/v1/vault/storeback/query?slug=storeback.demo.benchmark.v1"
+
+# Canonical response headers
+# HTTP/2 402
+# X-Storeback-Version: 1.2
+# X-Storeback-Slug: storeback.demo.benchmark.v1
+# X-Storeback-Price-Drops: 500000
+# X-Storeback-Price-USDC-Micros: 500000
+# X-Storeback-Nonce: &lt;hex&gt;
+# X-Storeback-Expires: &lt;unix-seconds&gt;
+# X-Storeback-Digest: &lt;hmac-sha256&gt;
+
 pip install "git+https://github.com/digitaura-ai/storeback-protocol.git#subdirectory=sdks/python"
-
-# TypeScript / Node.js
-npm install github:digitaura-ai/storeback-protocol
-
-# Rust Wire Crate
-cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</div>
+npm install github:digitaura-ai/storeback-protocol</div>
 
         <form class="onboard-form" onsubmit="submitInterest(event, 'agent_builder')">
           <label for="buyer-email" class="visually-hidden">Developer email for live dataset alerts</label>
@@ -754,20 +825,25 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
 
   <footer>
     <p>
-      <strong>Which site is which?</strong> <strong>storeback.io</strong> is the live Cloudflare edge relay &amp; public directory · <a href="https://storeback.org"><strong>storeback.org</strong></a> is the open RFC-0402 v1.1 protocol specification &amp; SDK documentation.
+      <strong>storeback.io</strong> is the live Cloudflare edge relay and public directory.
+      <a href="https://storeback.org"><strong>storeback.org</strong></a> is the open RFC-0402 v1.2 protocol specification and SDK documentation.
     </p>
     <p>
-      Built &amp; stewarded by <a href="https://getdigitaura.com" target="_blank" rel="noopener">Digitaura, Inc.</a> · Open-source specification &amp; SDKs licensed under <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/LICENSE" target="_blank" rel="noopener">Apache 2.0</a> · <a href="https://github.com/digitaura-ai/storeback-protocol" target="_blank" rel="noopener">GitHub</a> · <a href="mailto:protocol@digitaura.ai">protocol@digitaura.ai</a>
+      Built and stewarded by <a href="https://getdigitaura.com" target="_blank" rel="noopener">Digitaura, Inc.</a>
+      · Open-source specification and SDKs licensed under <a href="https://github.com/digitaura-ai/storeback-protocol/blob/main/LICENSE" target="_blank" rel="noopener">Apache 2.0</a>
+      · <a href="https://github.com/digitaura-ai/storeback-protocol" target="_blank" rel="noopener">GitHub</a>
+      · <a href="mailto:protocol@digitaura.ai">protocol@digitaura.ai</a>
     </p>
   </footer>
 
+  <script type="application/json" id="ssr-radar-bootstrap">null</script>
   <script>
     const SAMPLE_DEMO_LISTINGS = [
       {
         slug: "inventory-precision-parts",
         desc: "Example listing: AS9100D machined alloy stock levels, part tolerances, and lead times.",
         tags: "inventory",
-        badges: ["Laplacian DP (ε=1.0)", "Synthetic Entity Twins"],
+        badges: ["Laplacian DP (e=1.0)", "Synthetic Entity Twins"],
         priceText: "0.50 XRP / 0.50 USDC",
         subText: "500k drops · 500k μUSDC",
         isDemo: true
@@ -794,21 +870,26 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
         slug: "aerospace-metals-benchmark",
         desc: "Example listing: Reference alloy grade specifications and tolerance tables for agent procurement tests.",
         tags: "benchmarks inventory",
-        badges: ["Spec Token Preservation", "RFC-0402 v1.1"],
+        badges: ["Spec Token Preservation", "RFC-0402 v1.2"],
         priceText: "0.50 XRP / 0.50 USDC",
         subText: "500k drops · 500k μUSDC",
         isDemo: true
       }
     ];
 
-    let displayMode = "live"; // Strict live default — zero hardcoded node inflation
+    const DEMO_NODE_ID = "node_digitaura_demo_01";
+    const DEMO_QUERY_URL = "https://demo.storeback.io/v1/vault/storeback/query";
+
+    let displayMode = "live";
     let activeTag = "all";
     let liveManifests = [];
     let liveNodeCount = 0;
     let liveQueriesServed = 0;
     let liveXrplDropsSettled = 0;
     let liveBaseUsdcMicroSettled = 0;
+    let liveVerifiedCount = 0;
     let relayLoaded = false;
+    let ssrHydrated = false;
 
     function asNonNegInt(value) {
       if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
@@ -839,10 +920,42 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
       return Number(value || 0).toLocaleString("en-US");
     }
 
+    function pinDemoNode(manifests) {
+      const demo = [];
+      const rest = [];
+      (manifests || []).forEach((item) => {
+        if (item && item.node_id === DEMO_NODE_ID) demo.push(item);
+        else rest.push(item);
+      });
+      return demo.concat(rest);
+    }
+
+    function currentTheme() {
+      const explicit = document.documentElement.getAttribute("data-theme");
+      if (explicit === "light" || explicit === "dark") return explicit;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+
+    function syncThemeToggle() {
+      const btn = document.getElementById("theme-toggle");
+      if (!btn) return;
+      const theme = currentTheme();
+      btn.textContent = theme === "dark" ? "Light" : "Dark";
+      btn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+    }
+
+    function toggleTheme() {
+      const next = currentTheme() === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("sb-theme", next); } catch (_) {}
+      syncThemeToggle();
+    }
+
     function applyLiveTelemetry() {
       const queriesEl = document.getElementById("val-queries");
       const dropsEl = document.getElementById("val-drops");
       const dropsNote = document.getElementById("note-drops");
+      const manifestsNote = document.getElementById("note-manifests");
       if (queriesEl) queriesEl.textContent = formatCount(liveQueriesServed);
       if (dropsEl) dropsEl.textContent = formatCount(liveXrplDropsSettled);
       if (dropsNote) {
@@ -851,6 +964,9 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
         } else {
           dropsNote.innerHTML = 'Live <code>total_xrpl_drops_settled</code> from relay telemetry';
         }
+      }
+      if (manifestsNote && displayMode === "live") {
+        manifestsNote.textContent = liveVerifiedCount + " verified signature" + (liveVerifiedCount === 1 ? "" : "s") + " · signed JSON-LD DataCatalog";
       }
     }
 
@@ -862,15 +978,17 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
       const heading = document.getElementById("directory-heading");
       const subtitle = document.getElementById("directory-subtitle");
 
+      const statusText = document.getElementById("relay-status-text");
       if (mode === "demo") {
         btnLive.className = "mode-btn";
         btnDemo.className = "mode-btn active-demo";
         banner.classList.add("visible");
-        heading.textContent = "Sample Manifest Preview (Simulated Demo)";
+        heading.textContent = "Sample Manifest Preview";
         subtitle.textContent = "Illustrative example listings showing how node manifests appear once announced.";
-        document.getElementById("val-nodes").textContent = "4 (Demo)";
-        document.getElementById("note-nodes").textContent = "Simulated sample preview (live count: " + liveNodeCount + ")";
-        document.getElementById("val-manifests").textContent = "4 (Demo)";
+        document.getElementById("val-nodes").textContent = "4 (Sandbox)";
+        document.getElementById("note-nodes").textContent = "Simulated sandbox preview (live count: " + liveNodeCount + ")";
+        document.getElementById("val-manifests").textContent = "4 (Sandbox)";
+        if (statusText) statusText.textContent = "Sandbox Preview · live relay count remains " + liveNodeCount;
       } else {
         btnLive.className = "mode-btn active-live";
         btnDemo.className = "mode-btn";
@@ -880,6 +998,9 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
         document.getElementById("val-nodes").textContent = String(liveNodeCount);
         document.getElementById("note-nodes").innerHTML = 'Live count from <a href="https://relay.storeback.io/v1/storeback/directory/manifests" target="_blank" rel="noopener">/directory/manifests</a>';
         document.getElementById("val-manifests").textContent = String(liveManifests.length);
+        if (statusText && relayLoaded) {
+          statusText.textContent = "Relay healthy · " + liveNodeCount + " active node" + (liveNodeCount === 1 ? "" : "s") + " reporting";
+        }
       }
       renderDirectory();
     }
@@ -897,21 +1018,57 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
       const xrp = (drops / 1000000).toFixed(2);
       const usdc = (usdcMicro / 1000000).toFixed(2);
       const topics = Array.isArray(m.topics) ? m.topics : [];
-      const badges = ["LIVE RELAY", ...(topics.slice(0, 2))];
-      if (m.signature_verified === true) {
-        badges.push("verified did:key");
-      }
       return {
+        nodeId: m.node_id || m.subdomain || "live-node",
         slug: m.subdomain || m.node_id || "live-node",
-        desc: m.description || `Live announced endpoint (${m.dataset_count || 1} dataset${(m.dataset_count || 1) === 1 ? "" : "s"}): ${topics.join(", ") || "structured manifest"}.`,
+        desc: m.description || ("Live announced endpoint (" + (m.dataset_count || 1) + " dataset" + ((m.dataset_count || 1) === 1 ? "" : "s") + "): " + (topics.join(", ") || "structured manifest") + "."),
         tags: topics.join(" ").toLowerCase() + " inventory catalog benchmarks",
-        badges,
+        badges: topics.slice(0, 2),
         did: typeof m.did === "string" ? m.did : "",
         signatureVerified: m.signature_verified === true,
-        priceText: `${xrp} XRP / ${usdc} USDC`,
-        subText: `${Math.round(drops / 1000)}k drops · ${Math.round(usdcMicro / 1000)}k μUSDC`,
-        isDemo: false
+        endpoint: typeof m.x402_endpoint === "string" && m.x402_endpoint ? m.x402_endpoint : DEMO_QUERY_URL,
+        priceText: xrp + " XRP / " + usdc + " USDC",
+        subText: Math.round(drops / 1000) + "k drops · " + Math.round(usdcMicro / 1000) + "k μUSDC",
+        isDemo: false,
+        pinned: m.node_id === DEMO_NODE_ID
       };
+    }
+
+    async function probeChallenge(button) {
+      const endpoint = button.getAttribute("data-probe-402") || DEMO_QUERY_URL;
+      const panel = button.parentElement;
+      const result = panel ? panel.querySelector(".probe-result") : null;
+      const url = endpoint + (endpoint.indexOf("?") >= 0 ? "" : "?slug=storeback.demo.benchmark.v1");
+      button.disabled = true;
+      button.textContent = "Probing...";
+      try {
+        const res = await fetch(url, { method: "GET" });
+        const lines = ["HTTP " + res.status + " " + res.statusText];
+        res.headers.forEach((value, key) => {
+          if (key.toLowerCase().indexOf("x-storeback-") === 0) {
+            lines.push(key + ": " + value);
+          }
+        });
+        if (result) {
+          result.hidden = false;
+          result.textContent = lines.join("\n");
+        }
+      } catch (_) {
+        if (result) {
+          result.hidden = false;
+          result.innerHTML = 'Open the live challenge: <a href="' + url + '" target="_blank" rel="noopener">' + url + "</a>";
+        }
+      }
+      button.disabled = false;
+      button.textContent = "Probe HTTP 402";
+    }
+
+    function bindProbeButtons(root) {
+      (root || document).querySelectorAll("[data-probe-402]").forEach((button) => {
+        if (button.dataset.bound === "true") return;
+        button.dataset.bound = "true";
+        button.addEventListener("click", () => probeChallenge(button));
+      });
     }
 
     function renderDirectory() {
@@ -921,27 +1078,18 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
 
       const sourceItems = displayMode === "demo"
         ? SAMPLE_DEMO_LISTINGS
-        : liveManifests.map(normalizeLiveManifest);
+        : pinDemoNode(liveManifests).map(normalizeLiveManifest);
 
       if (displayMode === "live" && sourceItems.length === 0) {
         const empty = document.createElement("div");
         empty.className = "empty-live-state";
-        empty.innerHTML = `
-          <h3>0 Live Nodes Announcing Right Now</h3>
-          <p>
-            The Cloudflare edge relay (<code>relay.storeback.io</code>) is online and healthy, and no public seller nodes have an active 1-hour heartbeat at this moment. We report exact relay counts rather than placeholder numbers.
-          </p>
-          <div class="cta-group">
-            <button type="button" class="btn btn-outline" onclick="setDisplayMode('demo')">Preview 4 Sample Listings (Demo)</button>
-            <a href="#list-data" class="btn btn-primary">Become an Early Node Operator</a>
-          </div>
-        `;
+        empty.innerHTML = "<h3>0 Live Nodes Announcing Right Now</h3><p>The Cloudflare edge relay (<code>relay.storeback.io</code>) is online, and no public seller nodes have an active heartbeat at this moment. Counts stay exact rather than using placeholder numbers.</p><div class=\"cta-group\"><a href=\"#list-data\" class=\"btn btn-primary\">Become an Early Node Operator</a></div>";
         container.appendChild(empty);
         return;
       }
 
       const filtered = sourceItems.filter((item) => {
-        const hay = `${item.slug} ${item.desc} ${item.tags} ${item.badges.join(" ")}`.toLowerCase();
+        const hay = ((item.nodeId || "") + " " + item.slug + " " + item.desc + " " + item.tags + " " + (item.badges || []).join(" ")).toLowerCase();
         const matchesQuery = !query || hay.includes(query);
         const matchesTag = activeTag === "all" || item.tags.includes(activeTag);
         return matchesQuery && matchesTag;
@@ -950,67 +1098,154 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
       if (filtered.length === 0) {
         const none = document.createElement("div");
         none.className = "empty-live-state";
-        none.innerHTML = `<h3>No matching manifests</h3><p>Try clearing your search filter or selecting "All Manifests".</p>`;
+        none.innerHTML = "<h3>No matching manifests</h3><p>Try clearing your search filter or selecting All Manifests.</p>";
         container.appendChild(none);
         return;
       }
 
       filtered.forEach((item) => {
-        const row = document.createElement("div");
-        row.className = "listing-item";
+        const row = document.createElement("article");
+        row.className = "listing-item" + (item.pinned ? " listing-pinned" : "");
+        if (item.nodeId) row.setAttribute("data-node-id", item.nodeId);
 
         const left = document.createElement("div");
         left.className = "listing-main";
 
         const title = document.createElement("div");
         title.className = "listing-slug";
-        title.textContent = item.slug;
+        title.textContent = item.nodeId || item.slug;
+        left.appendChild(title);
+
+        if (item.slug && item.nodeId && item.slug !== item.nodeId) {
+          const sub = document.createElement("div");
+          sub.className = "listing-sub";
+          sub.textContent = item.slug;
+          left.appendChild(sub);
+        }
+
+        if (item.did) {
+          const did = document.createElement("div");
+          did.className = "listing-did";
+          did.textContent = item.did;
+          left.appendChild(did);
+        }
 
         const desc = document.createElement("div");
         desc.className = "listing-desc";
         desc.textContent = item.desc;
+        left.appendChild(desc);
+
+        if (!item.isDemo) {
+          const heartbeat = document.createElement("p");
+          heartbeat.className = item.signatureVerified ? "listing-heartbeat" : "listing-meta";
+          const probeHref = item.endpoint || DEMO_QUERY_URL;
+          if (item.signatureVerified) {
+            heartbeat.innerHTML = 'Verified · Live heartbeat · <a class="probe-link" href="' + probeHref + '" target="_blank" rel="noopener">Test 402 →</a>';
+          } else {
+            heartbeat.innerHTML = 'Live heartbeat pending signature verification · <a class="probe-link" href="' + probeHref + '" target="_blank" rel="noopener">Test 402 →</a>';
+          }
+          left.appendChild(heartbeat);
+        }
 
         const badges = document.createElement("div");
         badges.className = "listing-badges";
-
         if (item.isDemo) {
           const demoBadge = document.createElement("span");
           demoBadge.className = "badge badge-demo";
-          demoBadge.textContent = "SAMPLE DEMO";
+          demoBadge.textContent = "SAMPLE SANDBOX";
           badges.appendChild(demoBadge);
+        } else {
+          const liveBadge = document.createElement("span");
+          liveBadge.className = "badge badge-live";
+          liveBadge.textContent = "LIVE RELAY";
+          badges.appendChild(liveBadge);
         }
-
-        item.badges.forEach((bText, idx) => {
+        (item.badges || []).forEach((bText) => {
           const b = document.createElement("span");
-          if (bText === "verified did:key") {
-            b.className = "badge badge-verified";
-            b.title = item.did || "Relay verified this manifest signature";
-          } else {
-            b.className = idx === 0 && !item.isDemo ? "badge badge-accent" : "badge";
-          }
+          b.className = "badge";
           b.textContent = bText;
           badges.appendChild(b);
         });
-
-        left.appendChild(title);
-        left.appendChild(desc);
+        if (item.signatureVerified) {
+          const verified = document.createElement("span");
+          verified.className = "badge badge-verified";
+          verified.title = item.did || "Relay verified this manifest signature";
+          verified.textContent = "verified did:key";
+          badges.appendChild(verified);
+        }
         left.appendChild(badges);
+
+        if (item.pinned) {
+          const panel = document.createElement("div");
+          panel.className = "probe-panel";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-outline btn-probe";
+          btn.setAttribute("data-probe-402", item.endpoint || DEMO_QUERY_URL);
+          btn.textContent = "Probe HTTP 402";
+          const pre = document.createElement("pre");
+          pre.className = "probe-result";
+          pre.hidden = true;
+          panel.appendChild(btn);
+          panel.appendChild(pre);
+          left.appendChild(panel);
+        }
 
         const right = document.createElement("div");
         right.className = "listing-price";
         const price = document.createElement("div");
         price.className = "price-badge";
         price.textContent = item.priceText;
-        const sub = document.createElement("div");
-        sub.className = "price-sub";
-        sub.textContent = item.subText;
+        const subPrice = document.createElement("div");
+        subPrice.className = "price-sub";
+        subPrice.textContent = item.subText;
         right.appendChild(price);
-        right.appendChild(sub);
+        right.appendChild(subPrice);
 
         row.appendChild(left);
         row.appendChild(right);
         container.appendChild(row);
       });
+
+      bindProbeButtons(container);
+    }
+
+    function applySnapshot(snapshot) {
+      if (!snapshot || typeof snapshot !== "object") return false;
+      liveManifests = Array.isArray(snapshot.manifests) ? pinDemoNode(snapshot.manifests) : [];
+      liveNodeCount = typeof snapshot.nodeCount === "number" ? snapshot.nodeCount : liveManifests.length;
+      liveVerifiedCount = typeof snapshot.verifiedCount === "number"
+        ? snapshot.verifiedCount
+        : liveManifests.filter((item) => item && item.signature_verified === true).length;
+      liveQueriesServed = typeof snapshot.queries === "number" ? snapshot.queries : 0;
+      liveXrplDropsSettled = typeof snapshot.drops === "number" ? snapshot.drops : 0;
+      liveBaseUsdcMicroSettled = typeof snapshot.usdc === "number" ? snapshot.usdc : 0;
+      const statusText = document.getElementById("relay-status-text");
+      if (statusText && snapshot.statusText) statusText.textContent = snapshot.statusText;
+      const dot = document.getElementById("relay-dot");
+      if (dot && snapshot.healthTitle) {
+        dot.title = snapshot.healthTitle;
+        if (snapshot.healthy) dot.setAttribute("data-healthy", "true");
+      }
+      if (snapshot.residency) {
+        const residency = document.getElementById("val-residency");
+        if (residency) residency.textContent = snapshot.residency;
+      }
+      relayLoaded = true;
+      return true;
+    }
+
+    function readSsrBootstrap() {
+      const el = document.getElementById("ssr-radar-bootstrap");
+      if (!el) return false;
+      try {
+        const parsed = JSON.parse(el.textContent || "null");
+        if (!parsed || parsed === null) return false;
+        ssrHydrated = applySnapshot(parsed);
+        return ssrHydrated;
+      } catch (_) {
+        return false;
+      }
     }
 
     async function syncLiveRelay() {
@@ -1025,7 +1260,8 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
           const health = await healthRes.json();
           const dot = document.getElementById("relay-dot");
           if (dot && health.status === "healthy") {
-            dot.title = `Edge Relay Healthy (${health.edge_protocol}) · ${health.timestamp}`;
+            dot.title = "Edge Relay Healthy (" + health.edge_protocol + ") · " + health.timestamp;
+            dot.setAttribute("data-healthy", "true");
           }
           if (health.zero_knowledge && health.zero_knowledge.payload_caching === false) {
             document.getElementById("val-residency").textContent = "0 Bytes";
@@ -1039,14 +1275,19 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
           const manifests = Array.isArray(dir.manifests)
             ? dir.manifests
             : (dir.data && Array.isArray(dir.data.manifests) ? dir.data.manifests : []);
-          liveManifests = isRealLive && Array.isArray(manifests) ? manifests : [];
+          liveManifests = isRealLive && Array.isArray(manifests) ? pinDemoNode(manifests) : [];
           liveNodeCount = typeof dir.total_active_nodes === "number" && isRealLive
             ? dir.total_active_nodes
             : liveManifests.length;
+          liveVerifiedCount = liveManifests.filter((item) => item && item.signature_verified === true).length;
           telemetry = extractTelemetry(dir);
           relayLoaded = true;
-          statusText.textContent = `Relay healthy (x402/1.1) · ${liveNodeCount} active node${liveNodeCount === 1 ? "" : "s"} reporting`;
-        } else {
+          if (displayMode === "live") {
+            statusText.textContent = "Relay healthy · " + liveNodeCount + " active node" + (liveNodeCount === 1 ? "" : "s") + " reporting";
+          } else {
+            statusText.textContent = "Sandbox Preview · live relay count remains " + liveNodeCount;
+          }
+        } else if (!ssrHydrated && displayMode === "live") {
           statusText.textContent = "Relay reachable · 0 active nodes reporting";
         }
 
@@ -1059,14 +1300,22 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
           }
         }
 
-        liveQueriesServed = telemetry ? telemetry.queries : 0;
-        liveXrplDropsSettled = telemetry ? telemetry.drops : 0;
-        liveBaseUsdcMicroSettled = telemetry ? telemetry.usdc : 0;
+        if (telemetry) {
+          liveQueriesServed = telemetry.queries;
+          liveXrplDropsSettled = telemetry.drops;
+          liveBaseUsdcMicroSettled = telemetry.usdc;
+        } else if (!ssrHydrated) {
+          liveQueriesServed = 0;
+          liveXrplDropsSettled = 0;
+          liveBaseUsdcMicroSettled = 0;
+        }
       } catch (_) {
-        statusText.textContent = "Live relay status check offline · showing verified 0 baseline";
-        liveQueriesServed = 0;
-        liveXrplDropsSettled = 0;
-        liveBaseUsdcMicroSettled = 0;
+        if (!ssrHydrated && displayMode === "live") {
+          statusText.textContent = "Live relay status check offline · showing verified 0 baseline";
+          liveQueriesServed = 0;
+          liveXrplDropsSettled = 0;
+          liveBaseUsdcMicroSettled = 0;
+        }
       }
 
       applyLiveTelemetry();
@@ -1083,7 +1332,7 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
       const email = form.email.value.trim();
       const note = form.note.value.trim();
       const feedback = document.getElementById(role === "seller" ? "seller-feedback" : "buyer-feedback");
-      feedback.style.color = "var(--text-secondary)";
+      feedback.style.color = "var(--sb-text-secondary)";
       feedback.textContent = "Submitting...";
 
       try {
@@ -1094,26 +1343,35 @@ cargo add --git https://github.com/digitaura-ai/storeback-protocol x402-engine</
         });
         if (res.ok) {
           const data = await res.json();
-          feedback.style.color = "var(--accent-strong)";
-          feedback.textContent = data.message || "Registered! We will follow up shortly.";
+          feedback.style.color = "var(--sb-accent-cobalt)";
+          feedback.textContent = data.message || "Registered. We will follow up shortly.";
           form.reset();
           return;
         }
-      } catch (_) {
-        // Fallback to mailto prefill if Worker route has not propagated yet
-      }
+      } catch (_) {}
 
       const subject = encodeURIComponent(
         role === "seller" ? "Storeback Early Node Onboarding" : "Storeback Buyer Agent Interest"
       );
-      const body = encodeURIComponent(`Email: ${email}\nRole: ${role}\nNotes: ${note || "N/A"}`);
-      window.location.href = `mailto:protocol@digitaura.ai?subject=${subject}&body=${body}`;
-      feedback.style.color = "var(--accent-strong)";
+      const body = encodeURIComponent("Email: " + email + "\nRole: " + role + "\nNotes: " + (note || "N/A"));
+      window.location.href = "mailto:protocol@digitaura.ai?subject=" + subject + "&body=" + body;
+      feedback.style.color = "var(--sb-accent-cobalt)";
       feedback.textContent = "Opened your email client to protocol@digitaura.ai.";
     }
 
+    document.getElementById("theme-toggle").addEventListener("click", toggleTheme);
+    syncThemeToggle();
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncThemeToggle);
+
+    const hydrated = readSsrBootstrap();
     applyLiveTelemetry();
-    renderDirectory();
+    if (hydrated) {
+      document.getElementById("val-nodes").textContent = String(liveNodeCount);
+      document.getElementById("val-manifests").textContent = String(liveManifests.length);
+      bindProbeButtons(document.getElementById("listings-container"));
+    } else {
+      renderDirectory();
+    }
     syncLiveRelay();
   </script>
 </body>
