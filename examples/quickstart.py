@@ -73,23 +73,41 @@ def run_path_b() -> None:
     node = discover_demo_node()
     endpoint = node["x402_endpoint"]
     print("discovered", node["node_id"], endpoint)
+    if endpoint != "https://demo.storeback.io/v1/vault/storeback/query":
+        raise RuntimeError(f"unexpected demo endpoint: {endpoint}")
     client = StorebackClient(base_url=endpoint, auto_pay=False)
     slug_url = endpoint + "?slug=storeback.demo.benchmark.v1"
+    challenge = client.get_challenge(slug_url)
+    print(
+        "live challenge",
+        challenge.version,
+        challenge.slug or "(headers parsed)",
+        "drops=",
+        challenge.price_drops,
+        "nonce=",
+        challenge.nonce,
+        "digest=",
+        challenge.digest,
+    )
     try:
-        challenge = client.get_challenge(slug_url)
-        print(
-            "live challenge",
-            challenge.slug or "(headers parsed)",
-            "drops=",
-            challenge.price_drops,
-            "nonce=",
-            challenge.nonce,
-        )
+        client.query(slug_url)
+        raise RuntimeError("expected StorebackError payment_required with auto_pay disabled")
     except StorebackError as err:
-        print("live handshake StorebackError:", err)
-    except Exception as err:  # network or TLS failures on the demo host
-        print("live handshake unavailable:", err)
-        print("directory discovery succeeded; complete the paid handshake on Path A")
+        print("caught StorebackError:", err)
+        print(" error_code=", err.error_code)
+        print(" user_message=", err.user_message)
+        if err.error_code not in {"payment_required", "simulated_proof_rejected"}:
+            raise
+    proof = StorebackClient.create_localhost_simulated_proof(challenge)
+    try:
+        client.query(slug_url, proof=proof)
+        raise RuntimeError("expected live demo node to reject 0xDEMO_ proofs")
+    except StorebackError as err:
+        print("caught StorebackError:", err)
+        print(" error_code=", err.error_code)
+        print(" user_message=", err.user_message)
+        if err.error_code not in {"simulated_proof_rejected", "payment_required"}:
+            raise
 
 
 def main() -> int:

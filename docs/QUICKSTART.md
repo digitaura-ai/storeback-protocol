@@ -118,13 +118,13 @@ curl -sS "https://relay.storeback.io/v1/storeback/directory/manifests"
 curl -sS "https://relay.storeback.io/v1/storeback/health"
 ```
 
-Look for `node_digitaura_demo_01` and its `x402_endpoint`, typically:
+Look for `node_digitaura_demo_01` and its `x402_endpoint`:
 
 ```text
-https://demo.node.storeback.io/v1/vault/storeback/query
+https://demo.storeback.io/v1/vault/storeback/query
 ```
 
-Then run a challenge handshake against that endpoint. Live nodes reject `0xDEMO_` proofs, so this path demonstrates discovery plus the unpaid `402` challenge unless you supply a real XRPL or Base signer.
+Then run a challenge handshake against that endpoint. The live demo node returns canonical RFC-0402 v1.2 `X-Storeback-*` headers on `HTTP/2 402`. Live nodes reject `0xDEMO_` proofs with `error_code=simulated_proof_rejected`, so this path demonstrates discovery, the unpaid `402` challenge, and `StorebackError` handling unless you supply a real XRPL or Base signer.
 
 ### Python
 
@@ -143,11 +143,18 @@ endpoint = node["x402_endpoint"]
 print("discovered", node["node_id"], endpoint)
 
 client = StorebackClient(base_url=endpoint, auto_pay=False)
+query_url = endpoint + "?slug=storeback.demo.benchmark.v1"
 try:
-    challenge = client.get_challenge(endpoint + "?slug=storeback.demo.benchmark.v1")
+    challenge = client.get_challenge(query_url)
     print(challenge.slug, challenge.price_drops, challenge.nonce)
+    client.query(query_url)  # auto_pay disabled -> payment_required
 except StorebackError as err:
     print(err.error_code, err.user_message)
+    proof = StorebackClient.create_localhost_simulated_proof(challenge)
+    try:
+        client.query(query_url, proof=proof)
+    except StorebackError as rejected:
+        print(rejected.error_code, rejected.user_message)  # simulated_proof_rejected
 ```
 
 ### TypeScript
@@ -160,9 +167,11 @@ const node = directory.manifests.find((item) => item.node_id === "node_digitaura
 console.log("discovered", node.node_id, node.x402_endpoint);
 
 const client = new StorebackClient({ baseUrl: node.x402_endpoint, autoPay: false });
+const queryUrl = `${node.x402_endpoint}?slug=storeback.demo.benchmark.v1`;
 try {
-  const challenge = await client.getChallenge(`${node.x402_endpoint}?slug=storeback.demo.benchmark.v1`);
+  const challenge = await client.getChallenge(queryUrl);
   console.log(challenge.slug, challenge.priceDrops, challenge.nonce);
+  await client.query(queryUrl); // autoPay disabled -> payment_required
 } catch (err) {
   if (err instanceof StorebackError) {
     console.error(err.errorCode, err.userMessage);
@@ -170,11 +179,20 @@ try {
     throw err;
   }
 }
+try {
+  const challenge = await client.getChallenge(queryUrl);
+  const proof = StorebackClient.createLocalhostSimulatedProof(challenge);
+  await client.query(queryUrl, { proof });
+} catch (err) {
+  if (err instanceof StorebackError) {
+    console.error(err.errorCode, err.userMessage); // simulated_proof_rejected
+  } else {
+    throw err;
+  }
+}
 ```
 
 Set `STOREBACK_QUICKSTART_PATH=b` before running the example scripts to execute Path B after Path A.
-
-If the demo host is temporarily unreachable, Path A is sufficient to complete the handshake locally. Directory discovery against `relay.storeback.io` still confirms the public node listing.
 
 ---
 

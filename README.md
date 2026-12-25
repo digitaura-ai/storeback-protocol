@@ -22,6 +22,7 @@
 Live relay endpoints:
 - Health & rail status: [`https://relay.storeback.io/v1/storeback/health`](https://relay.storeback.io/v1/storeback/health)
 - Active manifest directory: [`https://relay.storeback.io/v1/storeback/directory/manifests`](https://relay.storeback.io/v1/storeback/directory/manifests)
+- Public demo query (`node_digitaura_demo_01`): [`https://demo.storeback.io/v1/vault/storeback/query`](https://demo.storeback.io/v1/vault/storeback/query)
 
 Public specification artifacts (also served from `site/`):
 - Spec: [`https://storeback.org/RFC-0402.md`](https://storeback.org/RFC-0402.md)

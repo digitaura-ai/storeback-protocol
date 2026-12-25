@@ -59,26 +59,53 @@ async function runPathB(): Promise<void> {
     throw new Error("node_digitaura_demo_01 was not listed in the public directory");
   }
   console.log("discovered", node.node_id, node.x402_endpoint);
+  if (node.x402_endpoint !== "https://demo.storeback.io/v1/vault/storeback/query") {
+    throw new Error(`unexpected demo endpoint: ${node.x402_endpoint}`);
+  }
 
   const client = new StorebackClient({ baseUrl: node.x402_endpoint, autoPay: false });
+  const queryUrl = `${node.x402_endpoint}?slug=storeback.demo.benchmark.v1`;
+  const challenge = await client.getChallenge(queryUrl);
+  console.log(
+    "live challenge",
+    challenge.version,
+    challenge.slug || "(headers parsed)",
+    "drops=",
+    challenge.priceDrops,
+    "nonce=",
+    challenge.nonce,
+    "digest=",
+    challenge.digest
+  );
+
   try {
-    const challenge = await client.getChallenge(
-      `${node.x402_endpoint}?slug=storeback.demo.benchmark.v1`
-    );
-    console.log(
-      "live challenge",
-      challenge.slug || "(headers parsed)",
-      "drops=",
-      challenge.priceDrops,
-      "nonce=",
-      challenge.nonce
-    );
+    await client.query(queryUrl);
+    throw new Error("expected StorebackError payment_required with autoPay disabled");
   } catch (err) {
-    if (err instanceof StorebackError) {
-      console.log("live handshake StorebackError:", err.message);
-    } else {
-      console.log("live handshake unavailable:", err);
-      console.log("directory discovery succeeded; complete the paid handshake on Path A");
+    if (!(err instanceof StorebackError)) {
+      throw err;
+    }
+    console.log("caught StorebackError:", err.message);
+    console.log(" error_code=", err.errorCode);
+    console.log(" user_message=", err.userMessage);
+    if (err.errorCode !== "payment_required" && err.errorCode !== "simulated_proof_rejected") {
+      throw err;
+    }
+  }
+
+  const proof = StorebackClient.createLocalhostSimulatedProof(challenge);
+  try {
+    await client.query(queryUrl, { proof });
+    throw new Error("expected live demo node to reject 0xDEMO_ proofs");
+  } catch (err) {
+    if (!(err instanceof StorebackError)) {
+      throw err;
+    }
+    console.log("caught StorebackError:", err.message);
+    console.log(" error_code=", err.errorCode);
+    console.log(" user_message=", err.userMessage);
+    if (err.errorCode !== "simulated_proof_rejected" && err.errorCode !== "payment_required") {
+      throw err;
     }
   }
 }
