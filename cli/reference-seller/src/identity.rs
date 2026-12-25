@@ -136,7 +136,7 @@ impl Identity {
         did_key_from_public_key(&self.public_key_bytes())
     }
 
-    /// HMAC key derived from the node seed. Used only for `X-402-Digest`.
+    /// HMAC key derived from the node seed. Used only for `X-Storeback-Digest`.
     pub fn digest_key(&self) -> [u8; 32] {
         self.signing_key.to_bytes()
     }

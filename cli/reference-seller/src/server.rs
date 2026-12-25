@@ -3,8 +3,8 @@
 use crate::challenge::{challenge_headers, unix_now, ChallengeStore};
 use crate::dataset::{DatasetCatalog, DatasetLookup};
 use crate::payment::{
-    authorize_proof, extract_proof, verify_settlement, PaymentError, ReplayGuard, SettledAmount,
-    SettlementConfig,
+    authorize_proof, extract_proof_from_headers, verify_settlement, PaymentError, ReplayGuard,
+    SettledAmount, SettlementConfig,
 };
 use axum::extract::{ConnectInfo, Query, State};
 use axum::http::{HeaderMap, HeaderName, HeaderValue, StatusCode};
@@ -128,7 +128,7 @@ pub async fn serve(state: SellerState) -> Result<(), std::io::Error> {
 async fn health() -> impl IntoResponse {
     Json(json!({
         "status": "ok",
-        "protocol": "RFC-0402 v1.1",
+        "protocol": "RFC-0402 v1.2",
         "role": "reference-seller"
     }))
 }
@@ -175,11 +175,24 @@ async fn query(
 
     let authorization = header_str(&headers, "authorization");
     let x_payment = header_str(&headers, "x-payment");
-    if authorization.is_none() && x_payment.is_none() {
+    let storeback_proof = header_str(&headers, "x-storeback-proof");
+    let legacy_proof = header_str(&headers, "x-402-proof");
+    if authorization.is_none()
+        && x_payment.is_none()
+        && storeback_proof.is_none()
+        && legacy_proof.is_none()
+    {
         return issue_challenge(&state, &slug);
     }
 
-    let proof = match extract_proof(authorization, x_payment) {
+    let proof = match extract_proof_from_headers(
+        authorization,
+        x_payment,
+        storeback_proof,
+        legacy_proof,
+        header_str(&headers, "x-storeback-nonce"),
+        header_str(&headers, "x-402-nonce"),
+    ) {
         Ok(proof) => proof,
         Err(err) => return payment_required(&state, &slug, err),
     };

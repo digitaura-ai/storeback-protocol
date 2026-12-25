@@ -135,8 +135,32 @@ pub fn parse_x_payment_header(header: &str) -> Result<PaymentProof, PaymentError
     let bytes = base64::engine::general_purpose::STANDARD
         .decode(header.trim())
         .map_err(|e| PaymentError::Malformed(format!("invalid X-PAYMENT base64: {e}")))?;
-    let parsed: XPaymentJson = serde_json::from_slice(&bytes)
-        .map_err(|e| PaymentError::Malformed(format!("invalid X-PAYMENT JSON: {e}")))?;
+    parse_x_payment_json(&bytes)
+}
+
+fn parse_chain(raw: Option<&str>, tx_hash: &str) -> PaymentChain {
+    match raw.map(|s| s.to_ascii_lowercase()).as_deref() {
+        Some("base" | "ethereum" | "evm") => PaymentChain::Base,
+        Some(_) => PaymentChain::Xrpl,
+        None if tx_hash.starts_with("0x") && !tx_hash.starts_with("0xDEMO_") => PaymentChain::Base,
+        None => PaymentChain::Xrpl,
+    }
+}
+
+pub fn parse_proof_header(header: &str) -> Result<PaymentProof, PaymentError> {
+    let trimmed = header.trim();
+    if trimmed.to_ascii_lowercase().starts_with("x402") {
+        return parse_authorization_header(trimmed);
+    }
+    if trimmed.starts_with('{') {
+        return parse_x_payment_json(trimmed.as_bytes());
+    }
+    parse_x_payment_header(trimmed)
+}
+
+fn parse_x_payment_json(bytes: &[u8]) -> Result<PaymentProof, PaymentError> {
+    let parsed: XPaymentJson = serde_json::from_slice(bytes)
+        .map_err(|e| PaymentError::Malformed(format!("invalid payment proof JSON: {e}")))?;
     let tx_hash = parsed
         .tx_hash
         .ok_or_else(|| PaymentError::Malformed("missing tx_hash".into()))?;
@@ -151,26 +175,41 @@ pub fn parse_x_payment_header(header: &str) -> Result<PaymentProof, PaymentError
     })
 }
 
-fn parse_chain(raw: Option<&str>, tx_hash: &str) -> PaymentChain {
-    match raw.map(|s| s.to_ascii_lowercase()).as_deref() {
-        Some("base" | "ethereum" | "evm") => PaymentChain::Base,
-        Some(_) => PaymentChain::Xrpl,
-        None if tx_hash.starts_with("0x") && !tx_hash.starts_with("0xDEMO_") => PaymentChain::Base,
-        None => PaymentChain::Xrpl,
-    }
-}
-
 pub fn extract_proof(
     authorization: Option<&str>,
     x_payment: Option<&str>,
 ) -> Result<PaymentProof, PaymentError> {
-    if let Some(header) = x_payment {
-        return parse_x_payment_header(header);
+    extract_proof_from_headers(authorization, x_payment, None, None, None, None)
+}
+
+/// Accepts canonical `X-Storeback-Proof` and legacy `X-402-Proof`, then
+/// `X-PAYMENT` and `Authorization`. Canonical proof headers win.
+pub fn extract_proof_from_headers(
+    authorization: Option<&str>,
+    x_payment: Option<&str>,
+    storeback_proof: Option<&str>,
+    legacy_proof: Option<&str>,
+    storeback_nonce: Option<&str>,
+    legacy_nonce: Option<&str>,
+) -> Result<PaymentProof, PaymentError> {
+    let mut proof = if let Some(header) = storeback_proof {
+        parse_proof_header(header)?
+    } else if let Some(header) = legacy_proof {
+        parse_proof_header(header)?
+    } else if let Some(header) = x_payment {
+        parse_x_payment_header(header)?
+    } else if let Some(header) = authorization {
+        parse_authorization_header(header)?
+    } else {
+        return Err(PaymentError::MissingProof);
+    };
+
+    if proof.nonce.is_empty() {
+        if let Some(nonce) = storeback_nonce.or(legacy_nonce) {
+            proof.nonce = nonce.to_string();
+        }
     }
-    if let Some(header) = authorization {
-        return parse_authorization_header(header);
-    }
-    Err(PaymentError::MissingProof)
+    Ok(proof)
 }
 
 pub fn is_demo_proof(tx_hash: &str) -> bool {
@@ -325,23 +364,24 @@ async fn verify_xrpl_payment(
 }
 
 fn xrpl_memo_contains_nonce(result: &serde_json::Value, nonce: &str) -> bool {
-    let nonce_hex = hex::encode(nonce.as_bytes()).to_ascii_uppercase();
+    let expected_type = hex::encode("storeback/x402".as_bytes());
+    let expected_data = hex::encode(nonce.as_bytes());
     let Some(memos) = result.get("Memos").and_then(|v| v.as_array()) else {
         return false;
     };
     for memo in memos {
+        let memo_type = memo
+            .pointer("/Memo/MemoType")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
         let data = memo
             .pointer("/Memo/MemoData")
             .and_then(|v| v.as_str())
-            .unwrap_or("")
-            .to_ascii_uppercase();
-        if data == nonce_hex || data.contains(&nonce.to_ascii_uppercase()) {
+            .unwrap_or("");
+        if memo_type.eq_ignore_ascii_case(&expected_type)
+            && data.eq_ignore_ascii_case(&expected_data)
+        {
             return true;
-        }
-        if let Ok(decoded) = hex::decode(&data) {
-            if String::from_utf8_lossy(&decoded).contains(nonce) {
-                return true;
-            }
         }
     }
     false
@@ -470,6 +510,29 @@ mod tests {
         let parsed = parse_x_payment_header(&header).unwrap();
         assert_eq!(parsed.chain, PaymentChain::Base);
         assert_eq!(parsed.nonce, "ffee");
+
+        let canonical = extract_proof_from_headers(
+            None,
+            None,
+            Some("x402 tx_hash=CANON nonce=canonnonce chain=xrpl"),
+            Some("x402 tx_hash=LEGACY nonce=legacynonce chain=xrpl"),
+            None,
+            None,
+        )
+        .unwrap();
+        assert_eq!(canonical.tx_hash, "CANON");
+        assert_eq!(canonical.nonce, "canonnonce");
+
+        let legacy = extract_proof_from_headers(
+            None,
+            None,
+            None,
+            Some("x402 tx_hash=LEGACY nonce=legacynonce chain=xrpl"),
+            None,
+            None,
+        )
+        .unwrap();
+        assert_eq!(legacy.tx_hash, "LEGACY");
     }
 
     #[test]

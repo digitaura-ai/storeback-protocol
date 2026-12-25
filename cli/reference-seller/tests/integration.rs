@@ -119,20 +119,30 @@ async fn unpaid_query_issues_402_challenge_with_csprng_nonce() {
     )
     .await;
     assert_eq!(res.status, 402);
-    assert_eq!(res.header("x-402-version"), Some("1.1"));
-    assert_eq!(res.header("x-402-slug"), Some("inventory-precision-parts"));
-    assert_eq!(res.header("x-402-price-drops"), Some("500000"));
-    assert_eq!(res.header("x-402-price-usdc-micros"), Some("500000"));
+    assert_eq!(res.header("x-storeback-version"), Some("1.2"));
     assert_eq!(
-        res.header("x-402-recipient-xrpl"),
+        res.header("x-storeback-slug"),
+        Some("inventory-precision-parts")
+    );
+    assert_eq!(res.header("x-storeback-price-drops"), Some("500000"));
+    assert_eq!(res.header("x-storeback-price-usdc-micros"), Some("500000"));
+    assert_eq!(
+        res.header("x-storeback-recipient-xrpl"),
         Some("rTestSellerAddress1111111111111111")
     );
-    let nonce = res.header("x-402-nonce").expect("nonce");
+    let nonce = res.header("x-storeback-nonce").expect("nonce");
     assert_eq!(nonce.len(), 32);
     assert!(nonce.bytes().all(|b| b.is_ascii_hexdigit()));
     assert_ne!(nonce, "00000000000000000000000000000000");
-    assert!(res.header("x-402-expires").unwrap().parse::<u64>().unwrap() > 0);
-    assert_eq!(res.header("x-402-digest").unwrap().len(), 64);
+    assert!(
+        res.header("x-storeback-expires")
+            .unwrap()
+            .parse::<u64>()
+            .unwrap()
+            > 0
+    );
+    assert_eq!(res.header("x-storeback-digest").unwrap().len(), 64);
+    assert!(res.header("x-402-version").is_none());
     assert!(res
         .header("www-authenticate")
         .unwrap()
@@ -174,7 +184,7 @@ async fn paid_query_serves_records_then_rejects_replay_and_expiry() {
     )
     .await;
     assert_eq!(challenge.status, 402);
-    let nonce = challenge.header("x-402-nonce").unwrap().to_string();
+    let nonce = challenge.header("x-storeback-nonce").unwrap().to_string();
     let auth = format!("x402 tx_hash=0xDEMO_TESTTX1 nonce={nonce} chain=xrpl");
 
     let paid = http_get(
@@ -222,7 +232,7 @@ async fn paid_query_serves_records_then_rejects_replay_and_expiry() {
         &[],
     )
     .await;
-    let fresh_nonce = fresh.header("x-402-nonce").unwrap().to_string();
+    let fresh_nonce = fresh.header("x-storeback-nonce").unwrap().to_string();
     tokio::time::sleep(Duration::from_secs(3)).await;
     let expired_auth = format!("x402 tx_hash=0xDEMO_TESTTX2 nonce={fresh_nonce} chain=xrpl");
     let expired = http_get(
@@ -240,6 +250,33 @@ async fn paid_query_serves_records_then_rejects_replay_and_expiry() {
         .unwrap()
         .to_ascii_lowercase()
         .contains("ttl"));
+}
+
+#[tokio::test]
+async fn paid_query_accepts_canonical_and_legacy_proof_headers() {
+    let node = start_node(120).await;
+    let url = format!(
+        "{}/v1/vault/storeback/query?slug=inventory-precision-parts",
+        node.base
+    );
+
+    let canonical_challenge = http_get(&url, &[]).await;
+    let canonical_nonce = canonical_challenge
+        .header("x-storeback-nonce")
+        .unwrap()
+        .to_string();
+    let canonical_proof = format!("x402 tx_hash=0xDEMO_CANON nonce={canonical_nonce} chain=xrpl");
+    let canonical_paid = http_get(&url, &[("X-Storeback-Proof", &canonical_proof)]).await;
+    assert_eq!(canonical_paid.status, 200, "{}", canonical_paid.body);
+
+    let legacy_challenge = http_get(&url, &[]).await;
+    let legacy_nonce = legacy_challenge
+        .header("x-storeback-nonce")
+        .unwrap()
+        .to_string();
+    let legacy_proof = format!("x402 tx_hash=0xDEMO_LEGACY nonce={legacy_nonce} chain=xrpl");
+    let legacy_paid = http_get(&url, &[("X-402-Proof", &legacy_proof)]).await;
+    assert_eq!(legacy_paid.status, 200, "{}", legacy_paid.body);
 }
 
 #[tokio::test]

@@ -1,6 +1,6 @@
 //! Minimal Apache-2.0 Storeback reference seller node.
 //!
-//! This crate implements public RFC-0402 v1.1 seller behavior only:
+//! This crate implements public RFC-0402 v1.2 seller behavior only:
 //! Ed25519 `did:key` identity, signed directory announcements, integer
 //! heartbeat telemetry, and an HTTP 402 paid-query server.
 

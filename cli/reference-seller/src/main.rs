@@ -17,7 +17,7 @@ use storeback_reference_seller::server::{serve, SellerConfig, SellerState};
 #[derive(Debug, Parser)]
 #[command(
     name = "storeback-reference-seller",
-    about = "Minimal Apache-2.0 Storeback reference seller node (RFC-0402 v1.1)"
+    about = "Minimal Apache-2.0 Storeback reference seller node (RFC-0402 v1.2)"
 )]
 struct Cli {
     /// TCP port for the paid-query HTTP server
@@ -81,7 +81,7 @@ struct Cli {
     heartbeat_secs: u64,
 
     /// Challenge TTL in seconds
-    #[arg(long, default_value_t = 120)]
+    #[arg(long, default_value_t = 300)]
     challenge_ttl_secs: u64,
 
     /// Accept 0xDEMO_ proofs from loopback clients (local benches)

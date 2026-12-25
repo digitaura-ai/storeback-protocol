@@ -1,6 +1,6 @@
 # Storeback Reference Seller CLI
 
-Minimal Apache-2.0 seller node for the public Storeback directory and RFC-0402 v1.1 HTTP 402 paid queries.
+Minimal Apache-2.0 seller node for the public Storeback directory and RFC-0402 v1.2 HTTP 402 paid queries.
 
 This crate generates its own Ed25519 `did:key` identity, announces a signed manifest to a configurable relay, heartbeats integer telemetry, and serves `GET /v1/vault/storeback/query?slug=...`. Empty or missing datasets return HTTP 404/422. Paying buyers never receive synthetic fallback records.
 
@@ -54,7 +54,7 @@ cargo run -- --no-announce --dataset-file fixtures/sample-dataset.json --keyfile
    `${node_id}|${subdomain}|${catalog_digest}|${timestamp}`  
    with Ed25519 and sends the signed directory payload (`refund_attestation` is `false`).
 3. **Heartbeat.** `POST /v1/storeback/directory/heartbeat` reports unsigned integer deltas: `queries_served_delta`, `xrpl_drops_settled_delta`, `base_usdc_micro_settled_delta`.
-4. **Paid query.** Unpaid requests receive HTTP 402 with canonical `X-402-*` headers, a CSPRNG nonce, and a strict TTL. Replayed nonces or transaction hashes are rejected. Amounts stay in integer drops / micro-USDC.
+4. **Paid query.** Unpaid requests receive HTTP 402 with canonical `X-Storeback-*` headers (`X-Storeback-Version: 1.2`, nonce, expiry, HMAC digest). Incoming proofs may use `Authorization`, `X-PAYMENT`, canonical `X-Storeback-Proof`, or legacy `X-402-Proof` / `X-402-*` aliases. Replayed nonces or transaction hashes are rejected. Amounts stay in integer drops / micro-USDC.
 
 Probe a local node:
 

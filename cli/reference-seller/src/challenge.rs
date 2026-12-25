@@ -10,7 +10,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 type HmacSha256 = Hmac<Sha256>;
 
-pub const DEFAULT_TTL_SECS: u64 = 120;
+pub const PROTOCOL_VERSION: &str = "1.2";
+pub const DEFAULT_TTL_SECS: u64 = 300;
+pub const MAX_TTL_SECS: u64 = 900;
 pub const REALM: &str = "Storeback Sovereign Data Vending";
 
 #[derive(Debug, Clone)]
@@ -45,11 +47,7 @@ pub struct ChallengeStore {
 impl ChallengeStore {
     pub fn new(ttl_secs: u64) -> Self {
         Self {
-            ttl_secs: if ttl_secs == 0 {
-                DEFAULT_TTL_SECS
-            } else {
-                ttl_secs
-            },
+            ttl_secs: clamp_ttl(ttl_secs),
             inner: Mutex::new(HashMap::new()),
         }
     }
@@ -119,14 +117,38 @@ pub fn challenge_expired(expires_at: u64, now: u64) -> bool {
     now >= expires_at
 }
 
+pub fn clamp_ttl(ttl_secs: u64) -> u64 {
+    if ttl_secs == 0 {
+        DEFAULT_TTL_SECS
+    } else {
+        ttl_secs.min(MAX_TTL_SECS)
+    }
+}
+
+/// RFC-0402 v1.2 §3.4 canonical HMAC payload.
+pub fn canonical_digest_payload(
+    slug: &str,
+    price_drops: u64,
+    price_usdc_micro: u64,
+    recipient_xrpl: &str,
+    recipient_base: &str,
+    nonce: &str,
+    expires_at: u64,
+) -> String {
+    format!(
+        "storeback-v1.2-digest\n{PROTOCOL_VERSION}\n{slug}\n{price_drops}\n{price_usdc_micro}\n{recipient_xrpl}\n{recipient_base}\n{nonce}\n{expires_at}"
+    )
+}
+
 pub fn compute_digest(terms: &ChallengeTerms<'_>, nonce: &str, expires_at: u64) -> String {
-    let canonical = format!(
-        "1.1|{}|{}|{}|{}|{}|{nonce}|{expires_at}",
+    let canonical = canonical_digest_payload(
         terms.slug,
         terms.price_drops,
         terms.price_usdc_micro,
         terms.recipient_xrpl,
-        terms.recipient_base
+        terms.recipient_base,
+        nonce,
+        expires_at,
     );
     let mut mac = HmacSha256::new_from_slice(terms.digest_key).expect("HMAC key");
     mac.update(canonical.as_bytes());
@@ -136,40 +158,57 @@ pub fn compute_digest(terms: &ChallengeTerms<'_>, nonce: &str, expires_at: u64) 
 pub fn challenge_headers(challenge: &IssuedChallenge) -> Vec<(String, String)> {
     vec![
         ("WWW-Authenticate".into(), format!("x402 realm=\"{REALM}\"")),
-        ("X-402-Version".into(), "1.1".into()),
-        ("X-402-Slug".into(), challenge.slug.clone()),
+        ("X-Storeback-Version".into(), PROTOCOL_VERSION.into()),
+        ("X-Storeback-Slug".into(), challenge.slug.clone()),
         (
-            "X-402-Price-Drops".into(),
+            "X-Storeback-Price-Drops".into(),
             challenge.price_drops.to_string(),
         ),
         (
-            "X-402-Price-XRP".into(),
+            "X-Storeback-Price-XRP".into(),
             format_xrp_from_drops(challenge.price_drops),
         ),
         (
-            "X-402-Price-USDC-Micros".into(),
+            "X-Storeback-Price-USDC-Micros".into(),
             challenge.price_usdc_micro.to_string(),
         ),
         (
-            "X-402-Price-USDC-Micro".into(),
-            challenge.price_usdc_micro.to_string(),
-        ),
-        (
-            "X-402-Price-USDC".into(),
+            "X-Storeback-Price-USDC".into(),
             format_usdc_from_micro(challenge.price_usdc_micro),
         ),
         (
-            "X-402-Recipient-XRPL".into(),
+            "X-Storeback-Recipient-XRPL".into(),
             challenge.recipient_xrpl.clone(),
         ),
         (
-            "X-402-Recipient-Base-USDC".into(),
+            "X-Storeback-Recipient-Base-USDC".into(),
             challenge.recipient_base.clone(),
         ),
-        ("X-402-Nonce".into(), challenge.nonce.clone()),
-        ("X-402-Expires".into(), challenge.expires_at.to_string()),
-        ("X-402-Digest".into(), challenge.digest.clone()),
+        ("X-Storeback-Nonce".into(), challenge.nonce.clone()),
+        (
+            "X-Storeback-Expires".into(),
+            challenge.expires_at.to_string(),
+        ),
+        ("X-Storeback-Digest".into(), challenge.digest.clone()),
     ]
+}
+
+/// Canonical `X-Storeback-*` wins; legacy `X-402-*` aliases are accepted.
+pub fn lookup_request_header<'a>(
+    headers: &'a [(String, String)],
+    suffix: &str,
+) -> Option<&'a str> {
+    let canonical = format!("x-storeback-{suffix}");
+    let legacy = format!("x-402-{suffix}");
+    headers
+        .iter()
+        .find(|(name, _)| name.eq_ignore_ascii_case(&canonical))
+        .or_else(|| {
+            headers
+                .iter()
+                .find(|(name, _)| name.eq_ignore_ascii_case(&legacy))
+        })
+        .map(|(_, value)| value.as_str())
 }
 
 #[cfg(test)]
@@ -198,7 +237,7 @@ mod tests {
     }
 
     #[test]
-    fn issued_challenge_headers_include_canonical_x402_fields() {
+    fn issued_challenge_headers_include_canonical_storeback_fields() {
         let store = ChallengeStore::new(30);
         let challenge = store.issue(ChallengeTerms {
             slug: "inventory-precision-parts",
@@ -213,14 +252,50 @@ mod tests {
         assert!(!nonce_is_all_zeros(&challenge.nonce));
         let headers = challenge_headers(&challenge);
         let map: HashMap<_, _> = headers.into_iter().collect();
-        assert_eq!(map["X-402-Version"], "1.1");
-        assert_eq!(map["X-402-Slug"], "inventory-precision-parts");
-        assert_eq!(map["X-402-Price-Drops"], "500000");
-        assert_eq!(map["X-402-Price-XRP"], "0.500000");
-        assert_eq!(map["X-402-Price-USDC-Micros"], "500000");
-        assert_eq!(map["X-402-Nonce"], challenge.nonce);
-        assert_eq!(map["X-402-Expires"], "1700000030");
-        assert_eq!(map["X-402-Digest"].len(), 64);
+        assert_eq!(map["X-Storeback-Version"], "1.2");
+        assert_eq!(map["X-Storeback-Slug"], "inventory-precision-parts");
+        assert_eq!(map["X-Storeback-Price-Drops"], "500000");
+        assert_eq!(map["X-Storeback-Price-XRP"], "0.500000");
+        assert_eq!(map["X-Storeback-Price-USDC-Micros"], "500000");
+        assert_eq!(map["X-Storeback-Nonce"], challenge.nonce);
+        assert_eq!(map["X-Storeback-Expires"], "1700000030");
+        assert_eq!(map["X-Storeback-Digest"].len(), 64);
         assert!(map["WWW-Authenticate"].starts_with("x402 realm="));
+        assert!(!map.keys().any(|name| name.starts_with("X-402-")));
+    }
+
+    #[test]
+    fn digest_matches_rfc0402_v12_golden_vector() {
+        let terms = ChallengeTerms {
+            slug: "inventory-precision-parts",
+            price_drops: 500_000,
+            price_usdc_micro: 500_000,
+            recipient_xrpl: "rExampleSellerWalletAddress",
+            recipient_base: "0x000000000000000000000000000000000000dEaD",
+            digest_key: b"0123456789abcdef0123456789abcdef",
+            now: 1_760_000_000,
+        };
+        let digest = compute_digest(&terms, "00112233445566778899aabbccddeeff", 1_760_000_300);
+        assert_eq!(
+            digest,
+            "faee970db196abc3bf3db12f46ab1e967555384b6a1b020251def21ba5a11ff1"
+        );
+    }
+
+    #[test]
+    fn canonical_request_header_wins_over_legacy_alias() {
+        let headers = vec![
+            ("X-Storeback-Nonce".into(), "canonical-nonce".into()),
+            ("X-402-Nonce".into(), "legacy-nonce".into()),
+        ];
+        assert_eq!(
+            lookup_request_header(&headers, "nonce"),
+            Some("canonical-nonce")
+        );
+        let legacy_only = vec![("X-402-Nonce".into(), "legacy-nonce".into())];
+        assert_eq!(
+            lookup_request_header(&legacy_only, "nonce"),
+            Some("legacy-nonce")
+        );
     }
 }

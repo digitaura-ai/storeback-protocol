@@ -54,9 +54,15 @@ pub fn format_xrp_from_drops(drops: u64) -> String {
     format_fixed(drops, 6)
 }
 
-/// Formats micro-USDC as a 6-decimal USDC string using integer division only.
+/// Formats micro-USDC as a USDC display string using integer division only.
 pub fn format_usdc_from_micro(micros: u64) -> String {
-    format_fixed(micros, 6)
+    let whole = micros / 1_000_000;
+    let frac = micros % 1_000_000;
+    if frac % 10_000 == 0 {
+        format!("{whole}.{:02}", frac / 10_000)
+    } else {
+        format_fixed(micros, 6)
+    }
 }
 
 fn format_fixed(units: u64, decimals: u32) -> String {
@@ -83,8 +89,10 @@ mod tests {
         assert_eq!(format_xrp_from_drops(500_000), "0.500000");
         assert_eq!(format_xrp_from_drops(1_000_000), "1.000000");
         assert_eq!(format_xrp_from_drops(1), "0.000001");
-        assert_eq!(format_usdc_from_micro(250_000), "0.250000");
-        assert_eq!(format_usdc_from_micro(0), "0.000000");
+        assert_eq!(format_usdc_from_micro(250_000), "0.25");
+        assert_eq!(format_usdc_from_micro(500_000), "0.50");
+        assert_eq!(format_usdc_from_micro(1), "0.000001");
+        assert_eq!(format_usdc_from_micro(0), "0.00");
     }
 
     #[test]
