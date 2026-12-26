@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Quickstart &amp; Folder Security — Storeback</title>
+  <meta name="description" content="Turnkey Storeback seller quickstart: storeback init, preview, serve, pause, and audit verify, the hardened Docker profile, data adapters, and the six folder security guarantees. Private Mode by default.">
+  <link rel="canonical" href="https://storeback.org/seller-quickstart">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta name="color-scheme" content="light dark">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Storeback">
+  <meta property="og:title" content="Seller Quickstart &amp; Folder Security — Storeback">
+  <meta property="og:description" content="Sell paid, query-scoped HTTP 402 answers from your own folder, database, or API. Private Mode by default. Apache 2.0.">
+  <meta property="og:url" content="https://storeback.org/seller-quickstart">
+  <meta property="og:image" content="https://storeback.org/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Seller Quickstart &amp; Folder Security — Storeback">
+  <meta name="twitter:image" content="https://storeback.org/og.png">
+
+  <link rel="preload" href="/assets/fonts/chakra-petch-bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter-var.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/assets/fonts/jetbrains-mono-var.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/assets/tokens.css">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/seller-docs.css">
+  <script src="/assets/theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav-row">
+      <a class="brand" href="/" aria-label="Storeback home">
+        <svg class="mark" viewBox="206.0 347.0 279.0 206.0" aria-hidden="true" focusable="false"><path class="mark-left" d="M 278.485 348.510 L 351.535 348.510 A 9.000 9.000 0 0 1 358.491 363.221 L 328.671 399.540 A 13.000 13.000 0 0 1 318.623 404.290 L 298.775 404.290 A 10.362 10.362 0 0 0 291.233 421.756 L 346.340 480.259 A 9.000 9.000 0 0 1 339.788 495.430 L 268.209 495.430 A 12.000 12.000 0 0 1 258.971 491.089 L 212.696 435.276 A 10.000 10.000 0 0 1 212.631 422.590 L 269.168 352.947 A 12.000 12.000 0 0 1 278.485 348.510 Z"/><path class="mark-right" d="M 412.295 551.230 L 339.245 551.230 A 9.000 9.000 0 0 1 332.289 536.519 L 362.109 500.200 A 13.000 13.000 0 0 1 372.157 495.450 L 392.005 495.450 A 10.362 10.362 0 0 0 399.547 477.984 L 344.440 419.481 A 9.000 9.000 0 0 1 350.992 404.310 L 422.571 404.310 A 12.000 12.000 0 0 1 431.809 408.651 L 478.084 464.464 A 10.000 10.000 0 0 1 478.149 477.150 L 421.612 546.793 A 12.000 12.000 0 0 1 412.295 551.230 Z"/></svg>
+        <span class="brand-word">Storeback</span>
+        <span class="brand-badge">RFC-0402</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#protocol">Protocol &amp; SDKs</a>
+        <a href="https://storeback.io/">Live Directory</a>
+        <a href="/#quickstart">Quickstart</a>
+        <a href="/seller-quickstart" aria-current="page">Seller Docs</a>
+        <a class="mono-link" href="/llms.txt">llms.txt</a>
+      </nav>
+      <a class="btn btn-primary nav-cta" href="#cli">CLI quickstart</a>
+      <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Dark theme" aria-pressed="false">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <button type="button" class="icon-btn menu-btn" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+        <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Primary mobile" hidden>
+      <a href="/#protocol">Protocol &amp; SDKs</a>
+      <a href="https://storeback.io/">Live Directory</a>
+      <a href="/#quickstart">Quickstart</a>
+      <a href="/seller-quickstart" aria-current="page">Seller Docs</a>
+      <a class="mono-link" href="/llms.txt">llms.txt</a>
+      <a class="btn btn-primary" href="#cli">CLI quickstart</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="docs-hero" id="overview" aria-labelledby="docs-title">
+      <div class="wrap">
+        <p class="eyebrow">[ Seller docs // Turnkey quickstart &amp; folder security ]</p>
+        <h1 class="sb-display" id="docs-title">Seller Quickstart &amp; Folder Security</h1>
+        <p class="hero-lead">Any seller with a local folder of CSV or Parquet files, or a database or API (Postgres, REST, Magento), can answer paid, query-scoped <code>HTTP 402</code> requests from their own machine. Your files are read where they already live; nothing is uploaded to a third-party cloud. Every new seller starts in <strong>Private Mode</strong>.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#cli">CLI quickstart</a>
+          <a class="btn btn-secondary" href="#docker">Hardened Docker profile</a>
+          <a class="btn btn-ghost" href="#guarantees">[ Folder security ]</a>
+        </div>
+        <nav class="docs-toc" aria-label="On this page">
+          <a href="#overview">Overview</a>
+          <a href="#cli">CLI quickstart</a>
+          <a href="#docker">Docker &amp; adapters</a>
+          <a href="#guarantees">6 guarantees</a>
+          <a href="#boundary">Delivery boundary</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="docs-section" aria-labelledby="overview-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">[ 01 // Overview &amp; Private Mode default ]</p>
+          <h2 id="overview-title">Paid answers from data that stays with you</h2>
+          <p>Storeback sellers publish a dataset slug, a price, and a list of approved fields. A buyer or AI agent asks a question, receives an <code>HTTP 402 Payment Required</code> challenge, pays, and retries with proof. The seller returns only the rows and approved columns for that query, capped by your limits.</p>
+        </div>
+        <div class="docs-grid-3">
+          <article class="docs-card">
+            <span class="docs-tag">Local data</span>
+            <h3>Folder, database, or API</h3>
+            <p>The turnkey CLI sets up CSV and Parquet files inside one shared folder. Postgres read-only views, REST endpoints, and Magento catalogs are served through dedicated read-only adapters.</p>
+          </article>
+          <article class="docs-card">
+            <span class="docs-tag docs-tag-acid">Default: private</span>
+            <h3>Private Mode by default</h3>
+            <p><code>storeback init</code> defaults to <code>--visibility private</code> and prints <code>Visibility: Private (not listed in public directory)</code>. The container sets <code>STOREBACK_VISIBILITY=private</code> and <code>STOREBACK_RELAY_OPT_IN=0</code>. Public directory listing is an explicit opt-in, and it cannot be enabled while visibility is private.</p>
+          </article>
+          <article class="docs-card">
+            <span class="docs-tag">Approved buyers only</span>
+            <h3>Authenticate before anything else</h3>
+            <p>In Private Mode the seller checks the buyer's <code>did:key</code> signature and your approved-buyer list before it looks up the dataset or issues a 402 challenge. Unauthenticated, unapproved, and unknown requests all get the same <code>401</code> response. The approved-buyer list fails closed: if it is missing, empty, or unreadable, every private request is rejected.</p>
+          </article>
+        </div>
+        <ol class="steps-list" aria-label="Setup at a glance">
+          <li><div class="step-body"><strong><code>storeback init</code></strong><p>Create your seller identity, pick the file and approved fields, and write the signed catalog manifest.</p></div></li>
+          <li><div class="step-body"><strong><code>storeback preview &lt;dataset&gt;</code></strong><p>See the exact JSON a paying buyer would receive, locally, with no network traffic.</p></div></li>
+          <li><div class="step-body"><strong><code>storeback serve</code></strong><p>Run the seller in the foreground. The hardened container serves HTTP on <code>127.0.0.1:8402</code>.</p></div></li>
+          <li><div class="step-body"><strong><code>storeback pause</code></strong> / <strong><code>storeback audit verify</code></strong><p>Stop sharing instantly: the running container refuses every request with <code>HTTP 503</code> while paused. Then check that your local audit log is intact.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="docs-section" id="cli" aria-labelledby="cli-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">[ 02 // Turnkey CLI quickstart ]</p>
+          <h2 id="cli-title">Five commands from folder to verified audit log</h2>
+          <p>The <code>storeback</code> CLI works interactively or with flags for scripts. Every command that reads state accepts <code>--state-dir</code>, which defaults to <code>./state</code>.</p>
+        </div>
+
+        <article class="cmd" id="cmd-init">
+          <div class="cmd-head"><h3>1 · Set up a dataset</h3><code>storeback init</code></div>
+          <p><code>--folder</code>, <code>--slug</code>, and <code>--file</code> are required. <code>--file</code> is a path relative to the shared folder and must end in <code>.csv</code> or <code>.parquet</code>.</p>
+          <div class="code"><div class="code-head"><span class="code-label">init.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy init.sh">Copy</button></div><pre><code>storeback init \
+  --folder ./seller-data \
+  --slug catalog \
+  --file catalog.csv \
+  --fields sku,name,price_usd,stock</code></pre></div>
+          <p class="out-label">Example output (interactive)</p>
+          <div class="code"><div class="code-head"><span class="code-label">init-output.txt</span><button type="button" class="copy-btn" data-copy aria-label="Copy init-output.txt">Copy</button></div><pre><code>Storeback Seller Setup
+======================
+Seller identity created: did:key:z6Mk...
+Detected columns: sku, name, price_usd, stock, contact_email
+Approved fields (comma-separated, press Enter for all): sku,name,price_usd,stock
+Schema check passed. Only your approved fields can be returned.
+Visibility: Private (not listed in public directory)
+Next step: run "storeback preview catalog" to inspect the exact buyer response.</code></pre></div>
+          <div class="docs-table-wrap">
+            <table class="docs-table">
+              <thead><tr><th scope="col">Flag</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><code>--folder &lt;FOLDER&gt;</code></th><td>required</td><td>Shared folder that holds the dataset files. It is only ever opened read-only.</td></tr>
+                <tr><th scope="row"><code>--slug &lt;SLUG&gt;</code></th><td>required</td><td>Dataset name buyers query and <code>storeback preview</code> takes.</td></tr>
+                <tr><th scope="row"><code>--file &lt;FILE&gt;</code></th><td>required</td><td>Relative path of a <code>.csv</code> or <code>.parquet</code> file inside <code>--folder</code>.</td></tr>
+                <tr><th scope="row"><code>--fields &lt;FIELDS&gt;</code></th><td>asks you</td><td>Comma-separated approved fields. Without it, interactive setup lists the detected columns and asks; pressing Enter approves all of them.</td></tr>
+                <tr><th scope="row"><code>--state-dir &lt;STATE_DIR&gt;</code></th><td><code>./state</code></td><td>Private state directory, created with <code>0700</code> permissions. It must sit outside the shared folder.</td></tr>
+                <tr><th scope="row"><code>--catalog-name &lt;NAME&gt;</code></th><td><code>Storeback Seller Catalog</code></td><td>Name written into the signed JSON-LD catalog manifest.</td></tr>
+                <tr><th scope="row"><code>--rail &lt;RAIL&gt;</code></th><td><code>base-usdc</code></td><td>Settlement rail recorded for the dataset price.</td></tr>
+                <tr><th scope="row"><code>--price-minor &lt;N&gt;</code></th><td><code>500000</code></td><td>Price per query in integer minor units (<code>500000</code> = 0.50 USDC).</td></tr>
+                <tr><th scope="row"><code>--max-rows &lt;N&gt;</code></th><td><code>50</code></td><td>Maximum rows returned per query.</td></tr>
+                <tr><th scope="row"><code>--max-bytes &lt;N&gt;</code></th><td><code>65536</code></td><td>Maximum response size in bytes (64 KB).</td></tr>
+                <tr><th scope="row"><code>--visibility &lt;private|public&gt;</code></th><td><code>private</code></td><td>Private Mode by default. <code>public</code> is an explicit opt-in to directory listing.</td></tr>
+                <tr><th scope="row"><code>--pii-action &lt;remove|keep|abort&gt;</code></th><td>asks you</td><td>What to do when the sensitive-field scan flags a column. Non-interactive setup defaults to <code>remove</code>.</td></tr>
+                <tr><th scope="row"><code>--non-interactive</code></th><td>off</td><td>Never prompts. Without <code>--fields</code>, every detected column is proposed and then scanned.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Setup creates an Ed25519 <code>did:key</code> seller identity and stores the key as <code>seller.key</code> (<code>0600</code>) in the <code>0700</code> state directory, next to <code>storeback_config.json</code>, the signed <code>manifest.jsonld</code>, and the audit log. It then scans the approved columns for email addresses, phone numbers, Social Security numbers, payment card numbers, access keys, and private keys:</p>
+          <div class="code"><div class="code-head"><span class="code-label">pii-warning.txt</span><button type="button" class="copy-btn" data-copy aria-label="Copy pii-warning.txt">Copy</button></div><pre><code>Possible sensitive fields were found in "catalog":
+- contact_email (looks like email addresses)
+Remove these fields from the allowlist, or confirm they are safe to share.
+[R] Remove flagged fields (recommended) · [K] Keep and confirm manually · [A] Abort publish</code></pre></div>
+          <div class="code"><div class="code-head"><span class="code-label">init-non-interactive.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy init-non-interactive.sh">Copy</button></div><pre><code># Scripted setup: flagged fields are removed unless you pass --pii-action keep
+storeback init \
+  --folder ./seller-data \
+  --state-dir ./state \
+  --slug catalog \
+  --file catalog.csv \
+  --fields sku,name,price_usd,stock \
+  --max-rows 50 \
+  --max-bytes 65536 \
+  --non-interactive</code></pre></div>
+        </article>
+
+        <article class="cmd" id="cmd-preview">
+          <div class="cmd-head"><h3>2 · Preview the buyer response</h3><code>storeback preview &lt;dataset&gt;</code></div>
+          <p>Runs the folder adapter's query path and prints the buyer JSON, which the preview labels as the exact response a paying buyer will receive. It is a local dry run: no data is sent and no payment is required.</p>
+          <div class="code"><div class="code-head"><span class="code-label">preview.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy preview.sh">Copy</button></div><pre><code>storeback preview catalog
+storeback preview catalog --state-dir ./state</code></pre></div>
+          <p class="out-label">Example output</p>
+          <div class="code"><div class="code-head"><span class="code-label">preview-output.txt</span><button type="button" class="copy-btn" data-copy aria-label="Copy preview-output.txt">Copy</button></div><pre><code>Local preview — "catalog" (no data sent, no payment required)
+
+{
+  "dataset": "catalog",
+  "fields": [
+    "sku",
+    "name",
+    "price_usd",
+    "stock"
+  ],
+  "row_count": 3,
+  "truncated": false,
+  "rows": [
+    {
+      "name": "Bracket",
+      "price_usd": "12.50",
+      "sku": "A-1",
+      "stock": "40"
+    },
+    {
+      "name": "Washer",
+      "price_usd": "0.75",
+      "sku": "A-2",
+      "stock": "900"
+    },
+    {
+      "name": "Bolt",
+      "price_usd": "0.20",
+      "sku": "A-3",
+      "stock": "1500"
+    }
+  ]
+}
+
+Rows: 3/50 | Bytes: 468/65536
+Approved fields: sku, name, price_usd, stock | Cap: 50 rows max, 64 KB max
+
+Local dry run only — nothing sent over the network
+This is the exact response a paying buyer will receive. Original files are never shared.</code></pre></div>
+        </article>
+
+        <article class="cmd" id="cmd-serve">
+          <div class="cmd-head"><h3>3 · Run the seller</h3><code>storeback serve</code></div>
+          <p>Runs the seller in the foreground and prints the instant-stop reminder. On <code>SIGTERM</code> or <code>SIGINT</code> (Ctrl-C) it records a clean shutdown and flushes and syncs the audit log before exiting. The hardened container profile below is what binds the HTTP endpoint on <code>127.0.0.1:8402</code>.</p>
+          <div class="code"><div class="code-head"><span class="code-label">serve.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy serve.sh">Copy</button></div><pre><code>storeback serve --state-dir ./state</code></pre></div>
+          <p class="out-label">Example output</p>
+          <div class="code"><div class="code-head"><span class="code-label">serve-output.txt</span><button type="button" class="copy-btn" data-copy aria-label="Copy serve-output.txt">Copy</button></div><pre><code>Storeback Seller running (did: did:key:z6Mk..., visibility: private)
+Instant stop: run "storeback pause" or "docker stop storeback-seller"
+Shutdown signal received. Audit log flushed and synced.</code></pre></div>
+        </article>
+
+        <article class="cmd" id="cmd-pause">
+          <div class="cmd-head"><h3>4 · Stop sharing instantly</h3><code>storeback pause</code></div>
+          <p>Writes a private (<code>0600</code>) <code>paused</code> marker in the state directory, appends a <code>sharing_paused</code> audit entry, and seals and syncs the audit log. This is a live kill switch: while the marker exists, the running container checks for <code>/state/paused</code> on every incoming request and answers <code>HTTP 503</code> with <code>error_code: "sharing_paused"</code>, before authentication or any <code>HTTP 402</code> challenge. Paused responses carry zero data, and no adapter is called. <code>storeback resume</code> removes the marker, records <code>sharing_resumed</code>, and serving resumes on the next request without a restart. To stop the container itself, run <code>docker stop storeback-seller</code>.</p>
+          <div class="code"><div class="code-head"><span class="code-label">pause.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy pause.sh">Copy</button></div><pre><code>storeback pause --state-dir ./state
+storeback resume --state-dir ./state
+docker stop storeback-seller</code></pre></div>
+          <p class="out-label">Example output</p>
+          <div class="code"><div class="code-head"><span class="code-label">pause-output.txt</span><button type="button" class="copy-btn" data-copy aria-label="Copy pause-output.txt">Copy</button></div><pre><code>Sharing paused. Incoming requests are now refused, and your local audit log has been sealed. Run "storeback resume" when you are ready to accept requests again.
+
+Sharing resumed. Incoming paid requests are now accepted again.</code></pre></div>
+        </article>
+
+        <article class="cmd" id="cmd-audit">
+          <div class="cmd-head"><h3>5 · Verify the audit log</h3><code>storeback audit verify</code></div>
+          <p>Recomputes every link of the hash-chained <code>audit.jsonl</code> and checks the chain head in <code>audit.head.json</code>, which is signed by your seller <code>did:key</code>. The signed head also catches removed trailing entries. The command exits <code>0</code> when the log is intact and <code>1</code> on a mismatch.</p>
+          <div class="code"><div class="code-head"><span class="code-label">audit-verify.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy audit-verify.sh">Copy</button></div><pre><code>storeback audit verify --state-dir ./state</code></pre></div>
+          <p class="out-label">Example output</p>
+          <div class="code"><div class="code-head"><span class="code-label">audit-output.txt</span><button type="button" class="copy-btn" data-copy aria-label="Copy audit-output.txt">Copy</button></div><pre><code># Intact log (exit code 0)
+Audit log verified. All 4 entries are intact.
+
+# Altered or removed record (exit code 1)
+Audit log mismatch at entry #1. One or more records were altered or removed.</code></pre></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="docs-section" id="docker" aria-labelledby="docker-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">[ 03 // Hardened Docker profile &amp; adapters ]</p>
+          <h2 id="docker-title">Loopback only, read-only data, private state</h2>
+          <p>The hardened seller container publishes port <code>8402</code> on <code>127.0.0.1</code> only, mounts your dataset folder read-only at <code>/data</code>, and keeps keys and logs in <code>/state</code> with <code>0700</code> permissions.</p>
+        </div>
+        <div class="docs-grid-2">
+          <div>
+            <div class="code"><div class="code-head"><span class="code-label">run-hardened.sh</span><button type="button" class="copy-btn" data-copy aria-label="Copy run-hardened.sh">Copy</button></div><pre><code># Hardened launcher: --data-dir and --state-dir are required
+./run-hardened.sh \
+  --data-dir /path/to/seller-folder \
+  --state-dir /path/to/seller-state
+
+# Print the docker run command without starting anything
+./run-hardened.sh --data-dir ./data --state-dir ./state --dry-run</code></pre></div>
+          </div>
+          <div>
+            <div class="code"><div class="code-head"><span class="code-label">docker-compose.yml</span><button type="button" class="copy-btn" data-copy aria-label="Copy docker-compose.yml">Copy</button></div><pre><code>services:
+  storeback-seller:
+    image: storeback-seller:latest
+    container_name: storeback-seller
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    user: "65532:65532"
+    pids_limit: 128
+    mem_limit: 512m
+    init: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    ports:
+      - "127.0.0.1:8402:8402"
+    volumes:
+      - "${STOREBACK_DATA_DIR:-./data}:/data:ro"
+      - "${STOREBACK_STATE_DIR:-./state}:/state"
+    environment:
+      STOREBACK_VISIBILITY: "private"
+      STOREBACK_RELAY_OPT_IN: "0"
+      STOREBACK_CONTAINER_BRIDGE: "1"
+      STOREBACK_BIND_HOST: "0.0.0.0"
+      STOREBACK_BIND_PORT: "8402"
+      STOREBACK_DATA_DIR: "/data"
+      STOREBACK_STATE_DIR: "/state"
+      UMASK: "0077"
+    restart: unless-stopped</code></pre></div>
+          </div>
+        </div>
+
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th scope="col">Control</th><th scope="col">Setting</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Network bind</th><td>Published on the host as <code>127.0.0.1:8402:8402</code>, so only the host's loopback can reach it. Inside the container, the seller listens on <code>0.0.0.0:8402</code> (<code>STOREBACK_BIND_HOST: "0.0.0.0"</code>) under the guarded container bridge (<code>STOREBACK_CONTAINER_BRIDGE: "1"</code>), which lets host loopback traffic reach it across Docker's bridge network. A <code>0.0.0.0</code> bind without <code>STOREBACK_CONTAINER_BRIDGE=1</code> is refused, and any other non-loopback bind is refused unless you opt in with <code>STOREBACK_ALLOW_NON_LOOPBACK=1</code>.</td></tr>
+              <tr><th scope="row">Dataset mount</th><td><code>/data:ro</code>, strictly read-only.</td></tr>
+              <tr><th scope="row">State volume</th><td><code>/state</code> with <code>0700</code> permissions and <code>umask 0077</code>, so new files are owner-only.</td></tr>
+              <tr><th scope="row">Root filesystem</th><td>Read-only (<code>--read-only</code> / <code>read_only: true</code>).</td></tr>
+              <tr><th scope="row">Capabilities</th><td>All dropped (<code>--cap-drop=ALL</code>).</td></tr>
+              <tr><th scope="row">Privileges</th><td>No new privileges (<code>--security-opt=no-new-privileges</code>).</td></tr>
+              <tr><th scope="row">Runtime user</th><td>Non-root <code>65532:65532</code>.</td></tr>
+              <tr><th scope="row">Resource limits</th><td><code>--pids-limit 128</code>, <code>--memory 512m</code>, <code>--init</code>.</td></tr>
+              <tr><th scope="row">Scratch space</th><td><code>--tmpfs /tmp:rw,noexec,nosuid,size=64m</code>.</td></tr>
+              <tr><th scope="row">Visibility</th><td><code>STOREBACK_VISIBILITY=private</code>, <code>STOREBACK_RELAY_OPT_IN=0</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><p><strong>Launcher options:</strong> <code>--data-dir</code>, <code>--state-dir</code>, <code>--port</code> (default <code>8402</code>), <code>--bind-host</code> (host publish address, default <code>127.0.0.1</code>), <code>--allow-non-loopback</code>, <code>--image</code>, and <code>--dry-run</code>. On startup the container prints <code>Instant stop: run 'storeback pause' or 'docker stop storeback-seller' at any time.</code></p></div>
+
+        <h3 class="docs-subhead">Data adapters</h3>
+        <p>Every adapter projects results onto your approved fields and enforces the row and byte caps. Errors are sanitized so upstream hostnames, credentials, and raw error bodies are never returned.</p>
+        <div class="docs-grid-2">
+          <article class="docs-card">
+            <span class="docs-tag">folder-csv · folder-parquet</span>
+            <h3>Folder / CSV / Parquet</h3>
+            <ul>
+              <li>Reads one <code>.csv</code> or <code>.parquet</code> file per dataset slug from the shared folder.</li>
+              <li>Opens files through a path jail that rejects absolute paths, <code>..</code>, hidden files, symlinks, and hard links.</li>
+              <li>Records the schema at setup and fails closed if columns change later.</li>
+              <li>Supports exact-match filters on approved columns and an optional row limit, clamped to <code>max_rows</code>.</li>
+            </ul>
+          </article>
+          <article class="docs-card">
+            <span class="docs-tag">postgres-view</span>
+            <h3>Postgres read-only view</h3>
+            <ul>
+              <li>Reads a single named view (<code>schema.view</code>, default schema <code>public</code>).</li>
+              <li>Runs <code>SET TRANSACTION READ ONLY</code> and a statement timeout, and can verify that read-only mode is enforced.</li>
+              <li>Selects only approved columns; filters are parameterized equality checks on columns you allow.</li>
+              <li>Schema, view, and column names must be plain identifiers.</li>
+            </ul>
+          </article>
+          <article class="docs-card">
+            <span class="docs-tag">rest-proxy</span>
+            <h3>REST / internal API</h3>
+            <ul>
+              <li>GET-only requests to one fixed endpoint on a pinned upstream host.</li>
+              <li>Buyers may pass only the query parameters you declare.</li>
+              <li>Blocks loopback, private, link-local, and cloud-metadata addresses unless you explicitly allow a CIDR, and blocks cross-host redirects.</li>
+              <li>Upstream responses are capped at 1 MiB by default.</li>
+            </ul>
+          </article>
+          <article class="docs-card">
+            <span class="docs-tag">magento-catalog</span>
+            <h3>Magento catalog</h3>
+            <ul>
+              <li>Read-only catalog routes only: <code>/rest/&lt;store&gt;/V1/products</code> and <code>/rest/&lt;store&gt;/V1/products/&lt;sku&gt;</code>.</li>
+              <li>Customer, order, cart, and admin routes are refused.</li>
+              <li>Uses the same pinned-host, SSRF-hardened transport as the REST adapter.</li>
+              <li>Converts decimal prices to exact integer minor units (<code>price_minor</code>).</li>
+            </ul>
+          </article>
+        </div>
+        <div class="callout"><p><strong>Approved buyers:</strong> the container reads <code>/state/allowlist.json</code>. It accepts a JSON list of buyer <code>did:key</code> values, <code>{"allowed_dids": [...]}</code>, or <code>{"buyers": {"did:key:...": ["slug"]}}</code> to limit a buyer to specific datasets.</p></div>
+      </div>
+    </section>
+
+    <section class="docs-section" id="guarantees" aria-labelledby="guarantees-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">[ 04 // Six folder security guarantees ]</p>
+          <h2 id="guarantees-title">What stays protected, and how</h2>
+          <p>Each guarantee below maps to behavior in the turnkey CLI or the hardened container profile.</p>
+        </div>
+        <div class="docs-grid-3">
+          <article class="docs-card guarantee">
+            <span class="guarantee-num">01</span>
+            <h3>Read-only, jailed folder</h3>
+            <p>The dataset folder is mounted <code>:ro</code> in a container with a read-only root filesystem, all capabilities dropped, and no new privileges. The CLI opens files read-only through a path jail that rejects <code>..</code>, absolute paths, hidden files, symlinks, and hard links, and caps file size at 100 MiB by default.</p>
+          </article>
+          <article class="docs-card guarantee">
+            <span class="guarantee-num">02</span>
+            <h3>Zero upload, zero phone-home</h3>
+            <p>Raw files stay on your machine or server. Setup and preview run locally, and preview states that nothing is sent over the network. The seller listens on loopback by default, and keys and logs live in a separate <code>0700</code> state directory that cannot be placed inside the shared folder.</p>
+          </article>
+          <article class="docs-card guarantee">
+            <span class="guarantee-num">03</span>
+            <h3>Approved fields only, checked with preview</h3>
+            <p>Only columns you approve can be returned. Setup scans approved columns for personal data and secrets and offers to remove flagged fields. <code>storeback preview</code> shows the exact buyer JSON locally before you go live, and queries fail closed if the file schema changes after setup.</p>
+          </article>
+          <article class="docs-card guarantee">
+            <span class="guarantee-num">04</span>
+            <h3>Blast-radius caps and Private Mode</h3>
+            <p>Defaults: 50 rows, 64 KB, a 5-second query timeout, and 4 concurrent queries. In Private Mode, requests that are not from an approved, authenticated buyer get a uniform <code>401</code> with no data. An approved buyer that has not paid gets <code>HTTP 402</code> with a payment challenge and no data. The seller starts in Private Mode.</p>
+          </article>
+          <article class="docs-card guarantee">
+            <span class="guarantee-num">05</span>
+            <h3>Buyer authentication and single-use payment proofs</h3>
+            <p>Private buyers sign each request with their <code>did:key</code> over a single-use server nonce and a timestamp within ±60 seconds. A payment proof is bound to the challenge, dataset, and query, and each receipt can be consumed only once. The adapter runs only after both checks pass.</p>
+            <span class="status status-off">Buyer-key response encryption: not in this release</span>
+          </article>
+          <article class="docs-card guarantee">
+            <span class="guarantee-num">06</span>
+            <h3>Tamper-evident audit log and instant off switch</h3>
+            <p>Local events are appended to a hash-chained <code>audit.jsonl</code> with a chain head signed by your seller <code>did:key</code>. Entries record sequence, timestamp, event, transaction hash, rail, amount, slug, rows returned, and buyer. Check it with <code>storeback audit verify</code>. Stop sharing with <code>storeback pause</code>, which makes the running container answer every request with <code>HTTP 503</code> <code>sharing_paused</code> and no data until <code>storeback resume</code>, or stop the container with <code>docker stop storeback-seller</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="docs-section" id="boundary" aria-labelledby="boundary-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-kicker">[ 05 // Delivery boundary ]</p>
+          <h2 id="boundary-title">What the buyer actually receives (not a copy of your file)</h2>
+          <p>Storeback answers a paid query. It does not hand over your file. The buyer leaves with the scoped answer for that one query, and nothing that grants ongoing access.</p>
+        </div>
+        <div class="boundary">
+          <div class="boundary-col boundary-stay">
+            <h3>Stays inside your boundary</h3>
+            <ul>
+              <li><strong>Raw files</strong>The CSV or Parquet file, database tables, and upstream API responses.</li>
+              <li><strong>Directory paths</strong>The shared folder path and file names are never part of a response.</li>
+              <li><strong>Unapproved columns</strong>Any column you did not add to the approved fields, such as contact details.</li>
+              <li><strong>Private keys and secrets</strong><code>seller.key</code>, database credentials, and API or integration tokens in <code>/state</code>.</li>
+              <li><strong>Audit log</strong>The hash-chained audit log and its signed chain head stay on your machine.</li>
+            </ul>
+          </div>
+          <div class="boundary-rail" aria-hidden="true"><span>HTTP 402 boundary</span></div>
+          <div class="boundary-col boundary-cross">
+            <h3>Crosses the wire, per paid query</h3>
+            <ul>
+              <li><strong>Scoped query result</strong>Approved columns only, limited to your row and byte caps, with <code>row_count</code> and <code>truncated</code>. The container's paid HTTP response also echoes the <code>query_hash</code> of the request; the local preview shows the folder adapter's buyer JSON.</li>
+              <li><strong>Payment challenge, then nothing more</strong>An approved buyer who has not paid receives the <code>402</code> challenge. The buyer's payment receipt is verified and consumed once; it is not a key to your files.</li>
+              <li><strong>No ongoing access</strong>No API key, login, or open connection. Every later query needs its own authentication and payment.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout callout-warn"><p><span class="callout-label"><strong>Whole-file download mode is disabled for this release.</strong></span> Setup always writes <code>"allow_whole_file_download": false</code>, and any request that asks for a whole-file download, or any dataset configured to allow one, is rejected with <code>whole-file download mode is disabled</code>.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p><strong>storeback.org</strong> — open RFC-0402 v1.2 specification and SDKs · <a href="https://storeback.io/">storeback.io</a> — live relay and seller directory</p>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/">Protocol</a>
+        <a href="/seller-quickstart" aria-current="page">Seller Docs</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/LICENSE">Apache 2.0</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>
