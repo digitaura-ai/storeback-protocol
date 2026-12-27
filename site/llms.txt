@@ -85,4 +85,6 @@ Standalone Apache 2.0 sellers (`cli/reference-seller/` or custom Rust, Python, o
 
 - [storeback.org](https://storeback.org/): Open RFC-0402 specification site
 - [storeback.io](https://storeback.io/): Live relay radar and public seller directory
+- [Privacy Policy (storeback.org)](https://storeback.org/privacy): How the public Storeback sites and relay handle visitor information
+- [Privacy Policy (storeback.io)](https://storeback.io/privacy): Same Storeback Privacy Policy published on the live directory site
 - [GitHub repository](https://github.com/digitaura-ai/storeback-protocol): Apache 2.0 source, SDKs, schemas, and reference seller
