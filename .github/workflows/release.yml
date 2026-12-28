@@ -68,6 +68,7 @@ jobs:
           python -m build sdks/python
           python -m twine check sdks/python/dist/*
       - name: Publish to PyPI
+        id: publish_pypi
         if: env.DRY_RUN == 'false'
         env:
           PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
@@ -77,11 +78,12 @@ jobs:
             python -m twine upload sdks/python/dist/* --username __token__ --password "$PYPI_API_TOKEN"
           elif [ "$PYPI_TRUSTED_PUBLISHING" = "true" ]; then
             echo "PYPI_TRUSTED_PUBLISHING=true; use the dedicated Trusted Publishing step"
+            echo "use_trusted=true" >> "$GITHUB_OUTPUT"
           else
             echo "PyPI credentials are not configured; skipping publish"
           fi
       - name: Publish with Trusted Publishing
-        if: env.DRY_RUN == 'false' && vars.PYPI_TRUSTED_PUBLISHING == 'true' && secrets.PYPI_API_TOKEN == ''
+        if: env.DRY_RUN == 'false' && steps.publish_pypi.outputs.use_trusted == 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: sdks/python/dist
